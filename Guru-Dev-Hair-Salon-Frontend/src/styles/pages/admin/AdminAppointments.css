@@ -1,0 +1,78 @@
+/* Admin Appointments Calendar Styles */
+
+.appointments-container {
+  min-height: 80vh;
+}
+
+.status-legend-circle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.status-pending { background-color: #3b82f6; }
+.status-confirmed { background-color: #10b981; }
+.status-rejected { background-color: #ef4444; opacity: 0.6; }
+
+.calendar-card {
+  min-height: 600px;
+}
+
+/* Modal Overlay */
+.appointment-modal-overlay {
+  z-index: 1060;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.appointment-modal-card {
+  max-width: 400px;
+}
+
+/* React Big Calendar Overrides */
+.rbc-calendar {
+  font-family: inherit;
+}
+
+.rbc-event {
+  padding: 4px 8px !important;
+}
+
+.rbc-toolbar-label {
+  font-weight: 700;
+  color: #333;
+}
+
+.rbc-btn-group button {
+  border-radius: 6px !important;
+  border: 1px solid #dee2e6 !important;
+  background: #fff !important;
+  color: #666 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  padding: 6px 12px !important;
+  margin-right: 2px;
+}
+
+.rbc-btn-group button.rbc-active {
+  background: #f8f9fa !important;
+  color: #d97706 !important;
+  border-color: #f59e0b !important;
+}
+
+/* Utilities & Animations */
+.transition {
+  transition: all 0.2s ease-in-out;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.x-small {
+  font-size: 0.75rem;
+}

@@ -1,0 +1,63 @@
+/* Admin Dashboard Styles */
+
+.kpi-icon-box {
+  width: 48px;
+  height: 48px;
+}
+
+.kpi-icon-today {
+  background-color: #fff7ed;
+  color: #ea580c;
+}
+
+.kpi-icon-total {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.kpi-icon-revenue {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.kpi-icon-ads {
+  background-color: #faf5ff;
+  color: #9333ea;
+}
+
+.dashboard-chart-container {
+  height: 300px;
+}
+
+.today-schedule-list {
+  max-height: 300px;
+}
+
+.schedule-time-box {
+  min-width: 70px;
+}
+
+.schedule-hour-text {
+  font-size: 12px;
+}
+
+.schedule-period-text {
+  font-size: 10px;
+}
+
+.schedule-service-text {
+  font-size: 11px;
+}
+
+.transition {
+  transition: all 0.3s ease-in-out;
+}
+
+.hover-shadow:hover {
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+  transform: translateY(-2px);
+}
+
+.x-small {
+  font-size: 0.75rem;
+}

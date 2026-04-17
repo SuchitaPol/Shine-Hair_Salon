@@ -1,0 +1,79 @@
+/* Admin Schedules Styles */
+
+.schedules-alert {
+  background-color: #fffcf0;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+.schedules-info-icon {
+  color: #d97706;
+}
+
+.schedules-note-title {
+  color: #d97706;
+}
+
+/* Branch Cards Decorations */
+.schedules-clock-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0.1;
+  transform: translate(20%, -20%);
+}
+
+.schedules-clock-bg-women {
+  color: #f59e0b;
+}
+
+.branch-letter-box {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.branch-letter-men {
+  background-color: #1c1917;
+}
+
+.branch-letter-women {
+  background-color: #d97706;
+}
+
+/* Shift Cards */
+.shift-card-men {
+  background-color: #f8f9fa; /* bg-light */
+}
+
+.shift-card-women {
+  background-color: #fffcf0;
+  border-color: rgba(245, 158, 11, 0.1) !important;
+}
+
+.shift-icon-women {
+  color: #d97706 !important;
+}
+
+.time-pill-admin {
+  background-color: #fff;
+}
+
+.time-pill-women {
+  color: #d97706 !important;
+  border-color: #fef3c7 !important;
+}
+
+/* Utilities & Animations */
+.x-small {
+  font-size: 0.7rem;
+}
+
+.transition-hover {
+  transition: all 0.2s ease-in-out;
+}
+
+.transition-hover:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+  border-color: #dee2e6 !important;
+}

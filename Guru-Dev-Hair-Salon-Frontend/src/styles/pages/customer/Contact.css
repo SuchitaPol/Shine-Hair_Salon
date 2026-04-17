@@ -1,0 +1,42 @@
+/* Contact Page Styles */
+
+.contact-divider-pill {
+  width: 96px;
+  height: 4px;
+  background-color: #f59e0b;
+}
+
+.contact-info-container {
+  background-color: #212529; /* bg-dark */
+}
+
+.contact-blur-decoration {
+  position: absolute;
+  border-radius: 50%;
+  width: 300px;
+  height: 300px;
+  background-color: #f59e0b;
+  top: -150px;
+  right: -150px;
+  filter: blur(80px);
+  opacity: 0.25;
+}
+
+.contact-title-amber {
+  color: #f59e0b;
+}
+
+.contact-icon-box {
+  width: 48px;
+  height: 48px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #f59e0b;
+}
+
+.contact-button-primary {
+  background-color: #d97706 !important;
+}
+
+.contact-textarea {
+  resize: none;
+}

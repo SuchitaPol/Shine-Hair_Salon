@@ -1,0 +1,53 @@
+/* Admin Services Management Styles */
+
+.btn-add-service {
+  background-color: #d97706 !important;
+}
+
+.table-header-admin {
+  background-color: #f8f9fa; /* bg-light */
+}
+
+/* Service Branch Badges */
+.badge-service-men {
+  background-color: rgba(108, 117, 125, 0.1); /* bg-secondary opacity-10 */
+  color: #212529;
+  border-color: rgba(108, 117, 125, 0.25) !important;
+}
+
+.badge-service-women {
+  background-color: rgba(245, 158, 11, 0.1); /* bg-warning opacity-10 */
+  color: #212529;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+.badge-service-unisex {
+  background-color: rgba(13, 110, 253, 0.1); /* bg-primary opacity-10 */
+  color: #0d6efd;
+  border-color: rgba(13, 110, 253, 0.25) !important;
+}
+
+.service-price-admin {
+  color: #d97706;
+}
+
+/* Action Button Hovers */
+.btn-action-edit:hover {
+  background-color: #fef3c7 !important;
+  color: #d97706 !important;
+}
+
+.btn-action-delete:hover {
+  background-color: #fef2f2 !important;
+  color: #dc2626 !important;
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

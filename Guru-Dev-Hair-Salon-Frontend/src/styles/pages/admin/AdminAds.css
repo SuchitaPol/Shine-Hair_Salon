@@ -1,0 +1,67 @@
+/* Admin Advertisements Styles */
+
+.btn-new-ad {
+  background-color: #d97706 !important;
+}
+
+/* Ad Cards */
+.ad-card-active {
+  border-color: #f59e0b !important;
+}
+
+.ad-card-header-active {
+  background-color: #fffcf0 !important;
+  border-color: #fef3c7 !important;
+}
+
+.ad-card-header-inactive {
+  background-color: #f8f9fa !important;
+  border-color: #eee !important;
+}
+
+.text-ad-status-active {
+  color: #d97706 !important;
+  font-size: 10px;
+}
+
+.empty-ads-card {
+  border-style: dashed !important;
+  border-width: 2px !important;
+}
+
+/* Modal Specifics */
+.ad-checkbox {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.ad-textarea {
+  resize: none;
+}
+
+.btn-publish-ad {
+  background-color: #d97706 !important;
+}
+
+/* Utilities & Animations */
+.shadow-hover:hover {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, .1) !important;
+  transform: translateY(-4px);
+}
+
+.transition-all {
+  transition: all 0.3s ease-in-out;
+}
+
+.hover-danger-text:hover {
+  color: #dc2626 !important;
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

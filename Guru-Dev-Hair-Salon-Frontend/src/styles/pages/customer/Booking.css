@@ -1,0 +1,186 @@
+/* Booking Page Styles */
+
+.booking-success-icon {
+  width: 80px;
+  height: 80px;
+  background-color: #ecfdf5;
+  color: #10b981;
+}
+
+.booking-summary-box {
+  max-width: 450px;
+  background-color: #f8f9fa; /* bg-light */
+}
+
+.booking-summary-time {
+  color: #d97706;
+}
+
+/* Progress Tracker */
+.progress-line-container {
+  height: 4px;
+  z-index: 0;
+}
+
+.progress-line-active {
+  background-color: #f59e0b;
+  height: 4px;
+}
+
+.progress-step-circle {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  background-color: #fff;
+  border-color: #dee2e6;
+  color: #6c757d; /* text-muted */
+  transition: all 0.3s ease-in-out;
+}
+
+.progress-step-circle.active {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+
+/* Branch Cards */
+.branch-select-card {
+  border-style: solid;
+  border-width: 2px;
+  background-color: transparent;
+  border-color: #f8f9fa;
+  transition: all 0.2s ease-in-out;
+}
+
+.branch-select-card.active {
+  background-color: #fffcf0;
+  border-color: #f59e0b;
+}
+
+.branch-icon-container {
+  width: 64px;
+  height: 64px;
+}
+
+.branch-icon-women {
+  background-color: #d97706 !important;
+}
+
+/* Service List */
+.service-select-card {
+  border-style: solid;
+  border-width: 2px;
+  background-color: #fff;
+  border-color: #f8f9fa;
+  transition: all 0.2s ease-in-out;
+}
+
+.service-select-card.active {
+  background-color: #fffcf0;
+  border-color: #f59e0b;
+}
+
+.service-price-text {
+  color: #d97706;
+}
+
+/* Date Picker */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #dee2e6;
+  border-radius: 10px;
+}
+
+.date-button {
+  width: 80px;
+  height: 100px;
+  border-style: solid;
+  border-width: 2px;
+  background-color: #fff;
+  color: #222;
+  border-color: #f8f9fa;
+  transition: all 0.2s ease-in-out;
+}
+
+.date-button.active {
+  background-color: #f59e0b;
+  color: #fff;
+  border-color: #f59e0b;
+}
+
+/* Time Slots */
+.time-slot-button {
+  border-style: solid;
+  border-width: 2px;
+  background-color: #fff;
+  border-color: #f8f9fa;
+  color: #212529; /* text-dark */
+  transition: all 0.2s ease-in-out;
+}
+
+.time-slot-button.active {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+
+.time-slot-button:disabled {
+  background-color: #f8f9fa;
+  opacity: 0.5;
+  border-color: #f8f9fa;
+  color: #6c757d;
+}
+
+/* Summary Card in Step 4 */
+.booking-review-summary {
+  background-color: #fffcf0;
+  border-color: #fef3c7;
+}
+
+.review-summary-price {
+  background-color: #d97706;
+  border-color: #d97706;
+}
+
+.confirm-button {
+  background-color: #1c1917;
+}
+
+/* Animations & Utilities */
+.fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.shadow-hover:hover:not(:disabled) {
+  box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,.08) !important;
+  border-color: #f59e0b !important;
+}
+
+.hover-light:hover:not(.active) {
+  background-color: #f8f9fa !important;
+  border-color: #dee2e6 !important;
+}
+
+.group-hover:hover .arrow {
+  transform: translateX(5px);
+}
+
+.arrow {
+  transition: transform 0.2s;
+}
+
+.transition {
+  transition: all 0.2s ease-in-out;
+}
+
+.text-amber {
+  color: #d97706;
+}

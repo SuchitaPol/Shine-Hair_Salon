@@ -1,0 +1,96 @@
+/* Home Page Styles */
+
+.ad-banner {
+  background-color: #fef3c7;
+  border-color: #fde68a;
+}
+
+.pulsate {
+  animation: pulsate 1.5s infinite ease-in-out;
+}
+
+@keyframes pulsate {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.ad-info-circle {
+  width: 24px;
+  height: 24px;
+  background-color: #f59e0b;
+  font-size: 12px;
+}
+
+.hero-gradient-overlay {
+  background: linear-gradient(to right, #1c1917 0%, rgba(28, 25, 23, 0.8) 50%, transparent 100%);
+}
+
+.hero-content {
+  min-height: 85vh;
+}
+
+.text-amber {
+  color: #f59e0b;
+}
+
+.btn-hero-primary {
+  background-color: #d97706 !important;
+}
+
+.backdrop-blur {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.divider-pill {
+  width: 96px;
+  height: 4px;
+  background-color: #f59e0b;
+}
+
+.branch-card-decoration {
+  width: 150px;
+  height: 150px;
+  background-color: rgba(245, 158, 11, 0.1);
+  transform: translate(40%, -40%);
+}
+
+.branch-icon-box {
+  width: 48px;
+  height: 48px;
+}
+
+.branch-icon-women {
+  background-color: #d97706 !important;
+}
+
+.text-branch-primary {
+  color: #d97706;
+}
+
+.featured-services-section {
+  background-color: #fcfcfc;
+}
+
+.price-text {
+  color: #d97706;
+}
+
+.transition {
+  transition: all 0.3s ease-in-out;
+}
+
+.shadow-hover:hover {
+  box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important;
+  transform: translateY(-5px);
+}
+
+.hover-arrow:hover .arrow {
+  transform: translateX(5px);
+}
+
+.arrow {
+  transition: transform 0.2s ease-in-out;
+}

@@ -1,0 +1,62 @@
+/* Admin Layout Styles */
+
+.admin-layout-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease-in-out;
+  z-index: 1050;
+}
+
+.admin-sidebar-header {
+  height: 80px;
+  background-color: #000;
+}
+
+.admin-nav-item {
+  transition: all 0.2s ease-in-out;
+}
+
+.admin-nav-item.active {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+  color: #f59e0b !important;
+}
+
+.admin-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white !important;
+}
+
+.admin-header {
+  height: 80px;
+}
+
+.admin-profile-avatar {
+  width: 32px;
+  height: 32px;
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.admin-content-container {
+  max-width: 1152px;
+}
+
+.mobile-overlay {
+  z-index: 1040;
+}
+
+@media (max-width: 767.98px) {
+  .admin-layout-sidebar:not(.open) {
+    transform: translateX(-100%) !important;
+    position: absolute;
+    height: 100%;
+    left: 0;
+  }
+  
+  .admin-layout-sidebar.open {
+    transform: translateX(0) !important;
+    position: absolute;
+    height: 100%;
+    left: 0;
+  }
+}

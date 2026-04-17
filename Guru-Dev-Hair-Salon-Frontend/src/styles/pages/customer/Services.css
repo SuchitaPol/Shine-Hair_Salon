@@ -1,0 +1,59 @@
+/* Services Page Styles */
+
+.services-divider-pill {
+  width: 96px;
+  height: 4px;
+  background-color: #f59e0b;
+}
+
+.services-branch-header-men {
+  background-color: #212529; /* bg-dark */
+}
+
+.services-branch-header-women {
+  background-color: #fffcf0;
+  border-color: #fef3c7;
+}
+
+.services-icon-box {
+  width: 48px;
+  height: 48px;
+  background-color: #f59e0b;
+}
+
+.services-icon-men {
+  color: #1c1917;
+}
+
+.services-title-women {
+  color: #451a03;
+}
+
+.services-subtitle-women {
+  color: #b45309;
+}
+
+.service-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.service-card:hover {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+}
+
+.service-card:hover .service-name {
+  color: #d97706 !important;
+}
+
+.service-name {
+  transition: color 0.2s ease-in-out;
+}
+
+.transition {
+  transition: all 0.2s ease-in-out;
+}
+
+.text-amber {
+  color: #f59e0b;
+}

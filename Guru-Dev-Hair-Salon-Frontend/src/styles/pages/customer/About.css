@@ -1,0 +1,69 @@
+/* About Page Styles */
+
+.about-hero-header {
+  background-color: #212529; /* bg-dark */
+}
+
+.about-hero-text {
+  max-width: 700px;
+}
+
+.about-image-wrapper {
+  position: relative;
+}
+
+.about-image-decoration {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem; /* rounded-4 */
+  background-color: #f59e0b;
+  top: 16px;
+  left: 16px;
+  z-index: 0;
+}
+
+.about-image {
+  position: relative;
+  z-index: 1;
+  object-fit: cover;
+  height: 400px;
+}
+
+.about-section-divider {
+  width: 96px;
+  height: 4px;
+  background-color: #f59e0b;
+}
+
+.about-card-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.about-card-icon-men {
+  background-color: #1c1917;
+  color: white;
+}
+
+.about-card-icon-women {
+  background-color: #f59e0b;
+  color: white;
+}
+
+.about-women-title {
+  color: #451a03;
+}
+
+.about-shift-row {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.about-shift-row:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}

@@ -1,0 +1,57 @@
+/* Customer Layout Styles */
+
+.customer-layout-header {
+  z-index: 1030;
+}
+
+.customer-nav-container {
+  height: 80px;
+}
+
+.customer-logo-icon {
+  width: 40px;
+  height: 40px;
+  background-color: #d97706;
+}
+
+.customer-brand-luxe {
+  color: #d97706;
+}
+
+.customer-nav-link {
+  transition: all 0.2s ease-in-out;
+}
+
+.customer-nav-link.active {
+  color: #d97706 !important;
+}
+
+.btn-customer-primary {
+  background-color: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
+.customer-nav-mobile-active {
+  background-color: rgba(217, 119, 6, 0.1) !important;
+  color: #d97706 !important;
+}
+
+.footer-brand-icon {
+  color: #d97706;
+}
+
+.hover-warning:hover {
+  color: #d97706 !important;
+}
+
+.hover-white:hover {
+  color: white !important;
+}
+
+.hover-light:hover {
+  background-color: #f8f9fa !important;
+}
+
+.transition {
+  transition: all 0.2s ease-in-out;
+}
