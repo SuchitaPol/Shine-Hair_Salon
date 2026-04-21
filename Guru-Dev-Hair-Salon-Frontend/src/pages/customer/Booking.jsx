@@ -21,7 +21,7 @@ const generateTimeSlots = (branch) => {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
     }
-  } else {
+  } else if (branch === 'Women') {
     // 1 PM to 4 PM
     for (let h = 1; h < 4; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
@@ -55,6 +55,7 @@ export const Booking = () => {
   });
 
   const [isBooked, setIsBooked] = useState(false);
+  const [bookingError, setBookingError] = useState(null);
 
   // Fetch data on mount
   React.useEffect(() => {
@@ -80,8 +81,6 @@ export const Booking = () => {
     fetchData();
   }, [setServices, setAppointments]);
 
-  const availableDates = Array.from({ length: 14 }).map((_, i) => format(addDays(startOfToday(), i), 'yyyy-MM-dd'));
-
   const toggleService = (id) => {
     setSelectedServiceIds(prev => 
       prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]
@@ -96,6 +95,17 @@ export const Booking = () => {
     const mins = parseInt(s.duration) || 0;
     return sum + mins;
   }, 0);
+
+  const getAvailableDatesCount = () => {
+    if (selectedBranch === 'Men') {
+      const hasGroomService = selectedServices.some(s => s.name.toLowerCase().includes('groom'));
+      return hasGroomService ? 90 : 7;
+    }
+    if (selectedBranch === 'Women') return 90; // 3 months
+    return 14;
+  };
+
+  const availableDates = Array.from({ length: getAvailableDatesCount() }).map((_, i) => format(addDays(startOfToday(), i), 'yyyy-MM-dd'));
 
   const availableServices = services.filter(s => 
     selectedBranch ? s.branch === selectedBranch || s.branch === 'Both' : true
@@ -116,6 +126,7 @@ export const Booking = () => {
     if (e && e.preventDefault) e.preventDefault();
     if (selectedBranch && selectedServiceIds.length > 0 && selectedDate && selectedTimeSlot && formData.name && formData.phone) {
       setIsSubmitting(true);
+      setBookingError(null);
       try {
         const newApptRequest = {
           customerName: formData.name,
@@ -133,6 +144,7 @@ export const Booking = () => {
         setIsBooked(true);
       } catch (err) {
         console.error('Booking failed:', err);
+        setBookingError(err.response?.data?.message || 'Booking failed. Please try again or select a different date.');
       } finally {
         setIsSubmitting(false);
       }
@@ -248,47 +260,53 @@ export const Booking = () => {
           </div>
 
           <div className="bg-white rounded-4 shadow-lg border p-4 p-md-5 overflow-hidden position-relative mb-5">
+            {bookingError && (
+              <div className="alert alert-danger mb-4 fade-in" role="alert">
+                {bookingError}
+              </div>
+            )}
+
             {/* Step 1: Branch Selection */}
             {step === 1 && (
               <div className="fade-in">
-                <h2 className="h4 fw-bold text-dark mb-4">Select Salon Branch</h2>
-                <div className="row g-4">
-                  <div className="col-md-6">
+                <h2 className="h4 fw-bold text-dark mb-4 text-center">Select Salon Category</h2>
+                <div className="row g-4 justify-content-center">
+                  <div className="col-md-5">
                     <button
                       onClick={() => { setSelectedBranch('Men'); setStep(2); }}
                       className={`btn w-100 h-100 p-4 rounded-4 group-hover branch-select-card ${
                         selectedBranch === 'Men' ? 'active shadow-sm' : 'hover-light shadow-sm'
                       }`}
                     >
-                      <div className="d-flex align-items-center justify-content-center rounded-3 bg-dark text-white mb-4 shadow-sm branch-icon-container">
+                      <div className="d-flex align-items-center justify-content-center rounded-3 bg-dark text-white mb-4 shadow-sm branch-icon-container mx-auto">
                         <User size={32} />
                       </div>
                       <h3 className="h4 fw-bold text-dark mb-2">Men's Salon</h3>
-                      <p className="text-secondary small mb-4 d-flex align-items-center gap-2">
-                        <Clock size={16} /> 9am - 12pm, 5pm - 8pm
+                      <p className="text-secondary small mb-4 d-flex align-items-center justify-content-center gap-2">
+                        <Clock size={16} /> 7-Day Advance (3 Months for Grooming)
                       </p>
-                      <div className="d-flex align-items-center fw-bold text-warning arrow-transition">
-                        Select Branch <ChevronRight size={18} className="ms-1 arrow" />
+                      <div className="d-flex align-items-center justify-content-center fw-bold text-warning arrow-transition">
+                        Select <ChevronRight size={18} className="ms-1 arrow" />
                       </div>
                     </button>
                   </div>
                   
-                  <div className="col-md-6">
+                  <div className="col-md-5">
                     <button
                       onClick={() => { setSelectedBranch('Women'); setStep(2); }}
                       className={`btn w-100 h-100 p-4 rounded-4 group-hover branch-select-card ${
                         selectedBranch === 'Women' ? 'active shadow-sm' : 'hover-light shadow-sm'
                       }`}
                     >
-                      <div className="d-flex align-items-center justify-content-center rounded-3 text-white mb-4 shadow-sm branch-icon-container branch-icon-women">
+                      <div className="d-flex align-items-center justify-content-center rounded-3 text-white mb-4 shadow-sm branch-icon-container branch-icon-women mx-auto">
                          <User size={32} />
                       </div>
                       <h3 className="h4 fw-bold text-dark mb-2">Women's Salon</h3>
-                      <p className="text-secondary small mb-4 d-flex align-items-center gap-2">
-                        <Clock size={16} /> 1pm - 4pm
+                      <p className="text-secondary small mb-4 d-flex align-items-center justify-content-center gap-2">
+                        <Clock size={16} /> 3-Month Advance
                       </p>
-                      <div className="d-flex align-items-center fw-bold text-warning arrow-transition">
-                        Select Branch <ChevronRight size={18} className="ms-1 arrow" />
+                      <div className="d-flex align-items-center justify-content-center fw-bold text-warning arrow-transition">
+                        Select <ChevronRight size={18} className="ms-1 arrow" />
                       </div>
                     </button>
                   </div>
@@ -405,7 +423,14 @@ export const Booking = () => {
                 </div>
 
                 <div className="mb-5">
-                  <label className="form-label small fw-bold text-muted text-uppercase mb-3">Select Date</label>
+                  <div className="d-flex justify-content-between align-items-end mb-3">
+                    <label className="form-label small fw-bold text-muted text-uppercase mb-0">Select Date</label>
+                    <span className="badge bg-light text-dark border fw-normal">
+                      {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom')) 
+                        ? 'Bookings open for 3 months' 
+                        : 'Bookings open for 7 days'}
+                    </span>
+                  </div>
                   <div className="d-flex gap-2 overflow-auto pb-3 custom-scrollbar">
                     {availableDates.map(date => {
                       const d = parse(date, 'yyyy-MM-dd', new Date());

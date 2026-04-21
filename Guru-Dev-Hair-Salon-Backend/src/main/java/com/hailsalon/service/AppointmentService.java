@@ -42,6 +42,13 @@ public class AppointmentService {
              throw new RuntimeException("One or more services not found");
         }
 
+        // Determine if any selected service is a "Groom" service
+        boolean hasGroomService = allServices.stream()
+                .anyMatch(s -> s.getName().toLowerCase().contains("groom"));
+
+        // Validate appointment date based on branch and service type
+        validateAppointmentDate(requestDto.getAppointmentDate(), requestDto.getBranch(), hasGroomService);
+
         Appointment appointment = new Appointment();
         appointment.setCustomerName(requestDto.getCustomerName());
         appointment.setPhoneNumber(requestDto.getPhoneNumber());
@@ -68,6 +75,33 @@ public class AppointmentService {
                 .collect(Collectors.toList()));
         
         return response;
+    }
+
+    private void validateAppointmentDate(java.time.LocalDate appointmentDate, String branch, boolean hasGroomService) {
+        java.time.LocalDate today = java.time.LocalDate.now();
+        if (appointmentDate.isBefore(today)) {
+            throw new RuntimeException("Appointment date cannot be in the past");
+        }
+
+        if ("Men".equalsIgnoreCase(branch)) {
+            // If it's a Groom service under Men's branch, allow 3 months
+            if (hasGroomService) {
+                java.time.LocalDate maxDate = today.plusMonths(3);
+                if (appointmentDate.isAfter(maxDate)) {
+                    throw new RuntimeException("Groom service bookings are allowed up to 3 months in advance");
+                }
+            } else {
+                java.time.LocalDate maxDate = today.plusDays(7);
+                if (appointmentDate.isAfter(maxDate)) {
+                    throw new RuntimeException("Men's salon bookings are only allowed up to 7 days in advance");
+                }
+            }
+        } else if ("Women".equalsIgnoreCase(branch)) {
+            java.time.LocalDate maxDate = today.plusMonths(3);
+            if (appointmentDate.isAfter(maxDate)) {
+                throw new RuntimeException("Women's salon bookings are allowed up to 3 months in advance");
+            }
+        }
     }
 
     public List<AppointmentResponseDto> getAllAppointments() {
