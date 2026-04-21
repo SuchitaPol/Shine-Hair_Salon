@@ -10,16 +10,13 @@ export const AdminDashboard = () => {
 
   const todayAppointments = appointments.filter(app => {
     try {
-      return isToday(parseISO(app.date)) && app.status === 'Confirmed';
+      return isToday(parseISO(app.appointmentDate)) && app.status?.toUpperCase() === 'CONFIRMED';
     } catch { return false; }
   });
 
   const totalRevenue = appointments
-    .filter(app => app.status === 'Confirmed')
-    .reduce((sum, app) => {
-      const srv = services.find(s => s.id === app.serviceId);
-      return sum + (srv?.price || 0);
-    }, 0);
+    .filter(app => app.status?.toUpperCase() === 'CONFIRMED' || app.status?.toUpperCase() === 'PENDING')
+    .reduce((sum, app) => sum + (app.totalAmount || 0), 0);
 
   const activeAdsCount = ads.filter(ad => ad.active).length;
 
@@ -28,7 +25,7 @@ export const AdminDashboard = () => {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const dateStr = format(d, 'yyyy-MM-dd');
-    const count = appointments.filter(a => a.date === dateStr && a.status === 'Confirmed').length;
+    const count = appointments.filter(a => a.appointmentDate === dateStr && (a.status?.toUpperCase() === 'CONFIRMED' || a.status?.toUpperCase() === 'PENDING')).length;
     return { name: format(d, 'MMM dd'), Bookings: count };
   }).reverse();
 
@@ -55,7 +52,7 @@ export const AdminDashboard = () => {
             <div className="d-flex align-items-center justify-content-between">
               <div>
                 <p className="small fw-bold text-muted text-uppercase mb-1">Total Bookings</p>
-                <h3 className="h2 fw-bold text-dark mb-0">{appointments.filter(a=>a.status === 'Confirmed' || a.status === 'Pending').length}</h3>
+                <h3 className="h2 fw-bold text-dark mb-0">{appointments.filter(a=>a.status?.toUpperCase() === 'CONFIRMED' || a.status?.toUpperCase() === 'PENDING').length}</h3>
               </div>
               <div className="rounded-3 d-flex align-items-center justify-content-center kpi-icon-box kpi-icon-total">
                 <Users size={24} />
@@ -125,16 +122,20 @@ export const AdminDashboard = () => {
               ) : (
                 <div className="d-grid gap-3">
                   {todayAppointments.sort((a,b) => a.timeSlot.localeCompare(b.timeSlot)).map(app => {
-                    const srv = services.find(s => s.id === app.serviceId);
+                    const parsedTime = app.timeSlot.split(' ');
+                    const hourText = parsedTime[0] || '';
+                    const periodText = parsedTime[1] || '';
+                    const serviceNames = app.services?.map(s => s.name).join(' + ') || 'Service';
+                    
                     return (
                       <div key={app.id} className="d-flex align-items-center gap-3 p-3 rounded-3 border bg-light">
                         <div className="bg-white px-2 py-1 rounded border text-center flex-shrink-0 schedule-time-box">
-                          <span className="d-block fw-bold text-dark schedule-hour-text">{app.timeSlot.split(' ')[0]}</span>
-                          <span className="d-block fw-bold text-muted text-uppercase schedule-period-text">{app.timeSlot.split(' ')[1]}</span>
+                          <span className="d-block fw-bold text-dark schedule-hour-text">{hourText}</span>
+                          <span className="d-block fw-bold text-muted text-uppercase schedule-period-text">{periodText}</span>
                         </div>
                         <div>
                           <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
-                          <p className="text-muted mb-0 mt-1 schedule-service-text">{srv?.name} • {app.branch}'s</p>
+                          <p className="text-muted mb-0 mt-1 schedule-service-text">{serviceNames} • {app.branch}'s</p>
                         </div>
                       </div>
                     )

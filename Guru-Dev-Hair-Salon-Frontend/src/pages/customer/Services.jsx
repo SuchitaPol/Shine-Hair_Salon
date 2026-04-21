@@ -1,21 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useSalonStore } from '../../store';
-import { Clock, User, Loader2 } from 'lucide-react';
+import { Clock, User, Loader2, X } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
 import '../../styles/pages/customer/Services.css';
 
 export const Services = () => {
   const { services, setServices } = useSalonStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchServices = async () => {
       setIsLoading(true);
+      setError(null);
       try {
         const data = await getAllServices();
         setServices(data);
-      } catch (error) {
-        console.error('Failed to fetch services:', error);
+      } catch (err) {
+        console.error('Failed to fetch services:', err);
+        setError('Unable to load services at this time. Please try again later.');
+        setServices([]); // Ensure services is empty on error
       } finally {
         setIsLoading(false);
       }
@@ -42,6 +46,20 @@ export const Services = () => {
           <div className="d-flex flex-column align-items-center justify-content-center py-5 gap-3">
             <Loader2 className="animate-spin text-warning" size={48} />
             <p className="text-muted fw-medium">Loading our services menu...</p>
+          </div>
+        ) : error ? (
+          <div className="text-center py-5 px-4 bg-white rounded-4 border shadow-sm mx-auto" style={{ maxWidth: '600px' }}>
+            <div className="services-icon-box bg-danger bg-opacity-10 text-danger mx-auto mb-4" style={{ width: '64px', height: '64px' }}>
+              <X size={32} />
+            </div>
+            <h3 className="h4 fw-bold text-dark mb-3">Service Connection Issue</h3>
+            <p className="text-secondary mb-4">{error}</p>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="btn btn-warning px-4 py-2 rounded-3 fw-bold text-white border-0"
+            >
+              Retry Connection
+            </button>
           </div>
         ) : (
           <div className="row g-5">

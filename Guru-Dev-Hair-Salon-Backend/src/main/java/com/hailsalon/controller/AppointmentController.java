@@ -1,0 +1,35 @@
+package com.hailsalon.controller;
+
+import com.hailsalon.dto.AppointmentRequestDto;
+import com.hailsalon.dto.AppointmentResponseDto;
+import com.hailsalon.entity.AppointmentStatus;
+import com.hailsalon.service.AppointmentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/appointments")
+public class AppointmentController {
+
+    @Autowired
+    private AppointmentService appointmentService;
+
+    @PostMapping
+    public ResponseEntity<AppointmentResponseDto> createAppointment(@RequestBody AppointmentRequestDto requestDto) {
+        return ResponseEntity.ok(appointmentService.createAppointment(requestDto));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AppointmentResponseDto>> getAllAppointments() {
+        return ResponseEntity.ok(appointmentService.getAllAppointments());
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AppointmentResponseDto> updateStatus(@PathVariable Long id, @RequestParam AppointmentStatus status) {
+        return ResponseEntity.ok(appointmentService.updateStatus(id, status));
+    }
+}

@@ -10,6 +10,8 @@ export const AdminServices = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
 
   const [formData, setFormData] = useState({
     name: '', price: '', duration: '', branch: 'Both'
@@ -18,12 +20,15 @@ export const AdminServices = () => {
   // Fetch services on mount
   const fetchServices = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const data = await getAllServices();
       setServices(data);
-    } catch (error) {
-      console.error('Failed to fetch services:', error);
-      toast.error('Failed to load services from server');
+    } catch (err) {
+      console.error('Failed to fetch services:', err);
+      setError('Connection to backend failed. Please ensure the server is running.');
+      setServices([]);
+      // toast.error is handled globally but we set local error for UI
     } finally {
       setIsLoading(false);
     }
@@ -156,7 +161,17 @@ export const AdminServices = () => {
                   </td>
                 </tr>
               ))}
-              {!isLoading && services.length === 0 && (
+              {!isLoading && error && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-5 text-center text-danger border-0">
+                    <div className="d-flex flex-column align-items-center gap-2">
+                      <p className="fw-bold mb-1">Server Error</p>
+                      <p className="small mb-0 opacity-75">{error}</p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !error && services.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center text-muted fst-italic">
                     No services found in database. Click "Add Service" to get started.

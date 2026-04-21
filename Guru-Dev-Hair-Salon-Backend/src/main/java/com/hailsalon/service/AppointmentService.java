@@ -1,0 +1,143 @@
+package com.hailsalon.service;
+
+import com.hailsalon.dto.AppointmentRequestDto;
+import com.hailsalon.dto.AppointmentResponseDto;
+import com.hailsalon.dto.SalonServiceResponseDto;
+import com.hailsalon.entity.Appointment;
+import com.hailsalon.entity.AppointmentStatus;
+import com.hailsalon.entity.SalonService;
+import com.hailsalon.repository.AppointmentRepository;
+import com.hailsalon.repository.AppointmentServiceRepository;
+import com.hailsalon.repository.SalonServiceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+public class AppointmentService {
+
+    @Autowired
+    private AppointmentRepository appointmentRepository;
+
+    @Autowired
+    private AppointmentServiceRepository appointmentServiceRepository;
+
+    @Autowired
+    private SalonServiceRepository salonServiceRepository;
+
+    @Transactional
+    public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
+        if (requestDto.getServiceIds() == null || requestDto.getServiceIds().isEmpty()) {
+            throw new RuntimeException("At least one service ID is required");
+        }
+
+        // Verify all services exist first
+        List<SalonService> allServices = salonServiceRepository.findAllById(requestDto.getServiceIds());
+        if (allServices.size() != requestDto.getServiceIds().size()) {
+             throw new RuntimeException("One or more services not found");
+        }
+
+        Appointment appointment = new Appointment();
+        appointment.setCustomerName(requestDto.getCustomerName());
+        appointment.setPhoneNumber(requestDto.getPhoneNumber());
+        appointment.setBranch(requestDto.getBranch());
+        appointment.setAppointmentDate(requestDto.getAppointmentDate());
+        appointment.setTimeSlot(requestDto.getTimeSlot());
+        appointment.setStatus(AppointmentStatus.PENDING);
+        appointment.setTotalAmount(requestDto.getTotalAmount());
+        appointment.setAmountPaid(requestDto.getAmountPaid());
+        appointment.setEmployeeId(requestDto.getEmployeeId());
+
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        for (Long serviceId : requestDto.getServiceIds()) {
+            com.hailsalon.entity.AppointmentService mapping = new com.hailsalon.entity.AppointmentService(savedAppointment.getId(), serviceId);
+            appointmentServiceRepository.save(mapping);
+        }
+
+        AppointmentResponseDto response = createBaseDto(savedAppointment);
+        response.setServices(allServices.stream()
+                .map(s -> new SalonServiceResponseDto(
+                        s.getId(), s.getName(), s.getPrice(), s.getDuration(),
+                        s.getBranch(), s.getCreatedAt(), s.getUpdatedAt()))
+                .collect(Collectors.toList()));
+        
+        return response;
+    }
+
+    public List<AppointmentResponseDto> getAllAppointments() {
+        List<Appointment> appointments = appointmentRepository.findAllByOrderByAppointmentDateDescCreatedAtDesc();
+        List<SalonService> allServices = salonServiceRepository.findAll();
+        List<com.hailsalon.entity.AppointmentService> allMappings = appointmentServiceRepository.findAll();
+        
+        Map<Long, SalonService> serviceMap = allServices.stream()
+                .collect(Collectors.toMap(SalonService::getId, s -> s, (s1, s2) -> s1));
+
+        Map<Long, List<Long>> appointmentServicesMap = allMappings.stream()
+                .collect(Collectors.groupingBy(
+                        com.hailsalon.entity.AppointmentService::getAppointmentId,
+                        Collectors.mapping(com.hailsalon.entity.AppointmentService::getServiceId, Collectors.toList())
+                ));
+
+        return appointments.stream().map(appt -> {
+            AppointmentResponseDto dto = createBaseDto(appt);
+            List<Long> serviceIds = appointmentServicesMap.getOrDefault(appt.getId(), new ArrayList<>());
+            for (Long sId : serviceIds) {
+                SalonService s = serviceMap.get(sId);
+                if (s != null) {
+                    dto.getServices().add(new SalonServiceResponseDto(
+                            s.getId(), s.getName(), s.getPrice(), s.getDuration(),
+                            s.getBranch(), s.getCreatedAt(), s.getUpdatedAt()));
+                }
+            }
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public AppointmentResponseDto updateStatus(Long id, AppointmentStatus status) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+        
+        appointment.setStatus(status);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+
+        return mapToResponseDto(savedAppointment);
+    }
+
+    private AppointmentResponseDto createBaseDto(Appointment appointment) {
+        AppointmentResponseDto dto = new AppointmentResponseDto();
+        dto.setId(appointment.getId());
+        dto.setCustomerName(appointment.getCustomerName());
+        dto.setPhoneNumber(appointment.getPhoneNumber());
+        dto.setBranch(appointment.getBranch());
+        dto.setAppointmentDate(appointment.getAppointmentDate());
+        dto.setTimeSlot(appointment.getTimeSlot());
+        dto.setStatus(appointment.getStatus());
+        dto.setTotalAmount(appointment.getTotalAmount());
+        dto.setAmountPaid(appointment.getAmountPaid());
+        dto.setEmployeeId(appointment.getEmployeeId());
+        dto.setCreatedAt(appointment.getCreatedAt());
+        dto.setUpdatedAt(appointment.getUpdatedAt());
+        dto.setServices(new ArrayList<>());
+        return dto;
+    }
+
+    private AppointmentResponseDto mapToResponseDto(Appointment appointment) {
+        AppointmentResponseDto dto = createBaseDto(appointment);
+        List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
+        for (com.hailsalon.entity.AppointmentService mapping : mappings) {
+            salonServiceRepository.findById(mapping.getServiceId()).ifPresent(s -> {
+                dto.getServices().add(new SalonServiceResponseDto(
+                        s.getId(), s.getName(), s.getPrice(), s.getDuration(),
+                        s.getBranch(), s.getCreatedAt(), s.getUpdatedAt()));
+            });
+        }
+        return dto;
+    }
+}
