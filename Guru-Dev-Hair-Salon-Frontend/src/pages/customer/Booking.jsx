@@ -11,18 +11,18 @@ import '../../styles/pages/customer/Booking.css';
 const generateTimeSlots = (branch) => {
   const slots = [];
   if (branch === 'Men') {
-    // 9 AM to 12 PM (every 30 mins)
+    // 9 AM to 12 PM (last slot 11:30 AM)
     for (let h = 9; h < 12; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 AM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 AM`);
     }
-    // 5 PM to 8 PM
+    // 5 PM to 8 PM (last slot 7:30 PM)
     for (let h = 5; h < 8; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
     }
   } else if (branch === 'Women') {
-    // 1 PM to 4 PM
+    // 1 PM to 4 PM (last slot 3:30 PM)
     for (let h = 1; h < 4; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
