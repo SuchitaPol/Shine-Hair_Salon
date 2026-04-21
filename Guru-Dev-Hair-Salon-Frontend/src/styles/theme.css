@@ -24,6 +24,13 @@
   --font-weight-normal: 400;
   --ring: #717182;
   --radius: 0.625rem;
+
+  /* Salon Specific Palette */
+  --salon-primary: #FFC81E;
+  --salon-saffron: #E87F24;
+  --salon-blue: #73A5CA;
+  --salon-cream: #FEFDDF;
+  --salon-text-dark: #1F2937;
 }
 
 .dark {
