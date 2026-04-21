@@ -159,24 +159,30 @@ export const Home = () => {
           </div>
 
           <div className="row g-4">
-            {services.slice(0, 3).map(service => (
-              <div key={service.id} className="col-lg-4">
-                <div className="bg-white rounded-4 p-4 shadow-sm border h-100 d-flex flex-column transition shadow-hover">
-                  <div className="d-flex justify-content-between align-items-start mb-4">
-                    <h3 className="h5 fw-bold text-dark mb-0">{service.name}</h3>
-                    <span className="badge bg-light text-secondary rounded-pill px-3 py-2 fw-medium">
-                      {service.branch === 'Both' ? 'Unisex' : `${service.branch}'s`}
-                    </span>
-                  </div>
-                  <div className="mt-auto pt-4 d-flex align-items-center justify-content-between border-top">
-                    <span className="h4 fw-bold mb-0 price-text">₹{service.price}</span>
-                    <span className="small text-muted d-flex align-items-center gap-1">
-                      <Clock size={16} /> {service.duration}
-                    </span>
+            {services.length > 0 ? (
+              services.slice(0, 3).map(service => (
+                <div key={service.id} className="col-lg-4">
+                  <div className="bg-white rounded-4 p-4 shadow-sm border h-100 d-flex flex-column transition shadow-hover">
+                    <div className="d-flex justify-content-between align-items-start mb-4">
+                      <h3 className="h5 fw-bold text-dark mb-0">{service.name}</h3>
+                      <span className="badge bg-light text-secondary rounded-pill px-3 py-2 fw-medium">
+                        {service.branch === 'Both' ? 'Unisex' : `${service.branch}'s`}
+                      </span>
+                    </div>
+                    <div className="mt-auto pt-4 d-flex align-items-center justify-content-between border-top">
+                      <span className="h4 fw-bold mb-0 price-text">₹{service.price}</span>
+                      <span className="small text-muted d-flex align-items-center gap-1">
+                        <Clock size={16} /> {service.duration}
+                      </span>
+                    </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="col-12 text-center py-5">
+                <p className="text-secondary mb-0">Our services list is currently being updated. Please check back soon or visit our branches.</p>
               </div>
-            ))}
+            )}
           </div>
           <div className="mt-5 text-center d-sm-none">
             <Link to="/services" className="btn btn-link fw-bold text-decoration-none d-flex align-items-center justify-content-center gap-1 text-branch-primary">

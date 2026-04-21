@@ -184,3 +184,21 @@
 .text-amber {
   color: #d97706;
 }
+
+/* Back Navigation Button */
+.back-navigation-button {
+  text-decoration: none !important;
+  color: #6b7280 !important; /* text-muted */
+  transition: all 0.2s ease-in-out;
+  padding: 0;
+}
+
+.back-navigation-button:hover {
+  color: #d97706 !important; /* warning color */
+  transform: translateX(-3px);
+}
+
+.back-navigation-button:active {
+  transform: translateX(-1px) scale(0.98);
+}
+
