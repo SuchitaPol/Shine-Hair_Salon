@@ -35,15 +35,18 @@ const EMPLOYEES = [
 const generateTimeSlots = (branch) => {
   const slots = [];
   if (branch === 'Men') {
+    // Morning Session: 9 AM to 12 PM (last slot 11:30 AM)
     for (let h = 9; h < 12; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 AM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 AM`);
     }
+    // Evening Session: 5 PM to 8 PM (last slot 7:30 PM)
     for (let h = 5; h < 8; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
     }
-  } else {
+  } else if (branch === 'Women') {
+    // Afternoon Session: 1 PM to 4 PM (last slot 3:30 PM)
     for (let h = 1; h < 4; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
@@ -80,18 +83,37 @@ export const Booking = () => {
     setSearchParams({ step: nextStep.toString() });
   };
 
-  const [selectedBranch, setSelectedBranch] = useState(null);
-  const [selectedServiceIds, setSelectedServiceIds] = useState([]);
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
-  const [selectedDate, setSelectedDate] = useState(format(startOfToday(), 'yyyy-MM-dd'));
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState(null);
+  // State initialization with persistence
+  const [selectedBranch, setSelectedBranch] = useState(() => localStorage.getItem('booking_branch') || null);
+  const [selectedServiceIds, setSelectedServiceIds] = useState(() => {
+    const saved = localStorage.getItem('booking_serviceIds');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState(() => localStorage.getItem('booking_employeeId') || '');
+  const [selectedDate, setSelectedDate] = useState(() => localStorage.getItem('booking_date') || format(startOfToday(), 'yyyy-MM-dd'));
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState(() => localStorage.getItem('booking_timeSlot') || null);
+  const [formData, setFormData] = useState(() => {
+    const saved = localStorage.getItem('booking_formData');
+    return saved ? JSON.parse(saved) : { name: '', phone: '' };
+  });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({ name: '', phone: '' });
   const [errors, setErrors] = useState({ name: '', phone: '' });
+  const [bookingError, setBookingError] = useState(null);
   const [isBooked, setIsBooked] = useState(false);
   const [monthDropdownOpen, setMonthDropdownOpen] = useState(false);
   const [hoveredService, setHoveredService] = useState(null);
+
+  // Persistence Effects
+  useEffect(() => {
+    if (selectedBranch) localStorage.setItem('booking_branch', selectedBranch);
+    localStorage.setItem('booking_serviceIds', JSON.stringify(selectedServiceIds));
+    localStorage.setItem('booking_employeeId', selectedEmployeeId);
+    localStorage.setItem('booking_date', selectedDate);
+    if (selectedTimeSlot) localStorage.setItem('booking_timeSlot', selectedTimeSlot);
+    localStorage.setItem('booking_formData', JSON.stringify(formData));
+  }, [selectedBranch, selectedServiceIds, selectedEmployeeId, selectedDate, selectedTimeSlot, formData]);
 
   // Validation Patterns
   const nameRegex = /^[a-zA-Z\s]*$/;
@@ -137,8 +159,6 @@ export const Booking = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    // Animate step transition
     if (stepRef.current) {
       stepRef.current.classList.add('step-transition');
       setTimeout(() => stepRef.current?.classList.remove('step-transition'), 500);
@@ -166,7 +186,14 @@ export const Booking = () => {
 
   useEffect(() => {
     if (isBooked) {
-      // Enhanced confetti with multiple bursts
+      // Clear persistence
+      localStorage.removeItem('booking_branch');
+      localStorage.removeItem('booking_serviceIds');
+      localStorage.removeItem('booking_employeeId');
+      localStorage.removeItem('booking_date');
+      localStorage.removeItem('booking_timeSlot');
+      localStorage.removeItem('booking_formData');
+
       confetti({
         particleCount: 150,
         spread: 70,
@@ -192,7 +219,18 @@ export const Booking = () => {
     }
   }, [isBooked]);
 
-  const availableDates = Array.from({ length: 14 }).map((_, i) => format(addDays(startOfToday(), i), 'yyyy-MM-dd'));
+  const selectedServices = services.filter(s => selectedServiceIds.includes(s.id));
+  
+  const getAvailableDatesCount = () => {
+    if (selectedBranch === 'Men') {
+      const hasGroomService = selectedServices.some(s => s.name.toLowerCase().includes('groom'));
+      return hasGroomService ? 90 : 7;
+    }
+    if (selectedBranch === 'Women') return 90;
+    return 14;
+  };
+
+  const availableDates = Array.from({ length: getAvailableDatesCount() }).map((_, i) => format(addDays(startOfToday(), i), 'yyyy-MM-dd'));
 
   const toggleService = (id) => {
     setSelectedServiceIds(prev =>
@@ -200,7 +238,6 @@ export const Booking = () => {
     );
   };
 
-  const selectedServices = services.filter(s => selectedServiceIds.includes(s.id));
   const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
   const advanceAmount = totalPrice / 2;
 
@@ -222,6 +259,7 @@ export const Booking = () => {
   const handleBookingSubmit = async () => {
     if (selectedBranch && selectedServiceIds.length > 0 && selectedDate && selectedTimeSlot && formData.name && formData.phone) {
       setIsSubmitting(true);
+      setBookingError(null);
       try {
         const newApptRequest = {
           customerName: formData.name,
@@ -239,6 +277,7 @@ export const Booking = () => {
         setIsBooked(true);
       } catch (err) {
         console.error('Booking failed:', err);
+        setBookingError(err.response?.data?.message || 'Booking failed. Please try again or select a different date.');
       } finally {
         setIsSubmitting(false);
       }
@@ -441,6 +480,17 @@ export const Booking = () => {
               exit="exit"
               className="booking-card p-4 p-md-5"
             >
+              {bookingError && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="alert alert-danger mb-4 rounded-4 border-0 shadow-sm d-flex align-items-center gap-2"
+                >
+                  <ShieldCheck size={20} />
+                  {bookingError}
+                </motion.div>
+              )}
+
               <AnimatePresence mode="wait">
                 {/* Step 1: Branch Selection */}
                 {step === 1 && (
@@ -675,31 +725,38 @@ export const Booking = () => {
                         <h2 className="fw-bold h3 mb-0">Pick Your Time</h2>
                       </div>
 
-                      <div className="position-relative">
-                        <motion.button
-                          whileHover={{ scale: 1.05 }}
-                          className="btn btn-outline-dark rounded-pill px-3 py-1 dropdown-toggle small fw-bold"
-                          type="button"
-                          onClick={() => setMonthDropdownOpen(!monthDropdownOpen)}
-                        >
-                          {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
-                        </motion.button>
-                        <AnimatePresence>
-                          {monthDropdownOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, y: -10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              className="dropdown-menu show position-absolute end-0 mt-2 shadow-sm border-0 rounded-4 p-2"
-                              style={{ zIndex: 1000, minWidth: '150px' }}
-                            >
-                              <div className="dropdown-item active rounded-3 px-3 py-2 fw-bold" style={{ backgroundColor: 'var(--salon-saffron)', borderColor: 'var(--salon-saffron)', color: 'white' }}>
-                                {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
-                              </div>
-                              <div className="dropdown-item rounded-3 px-3 py-2 text-muted small">More months coming soon...</div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="badge bg-light text-dark border fw-normal d-none d-md-inline-block">
+                          {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom')) 
+                            ? 'Bookings open for 3 months' 
+                            : 'Bookings open for 7 days'}
+                        </span>
+                        <div className="position-relative">
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            className="btn btn-outline-dark rounded-pill px-3 py-1 dropdown-toggle small fw-bold"
+                            type="button"
+                            onClick={() => setMonthDropdownOpen(!monthDropdownOpen)}
+                          >
+                            {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
+                          </motion.button>
+                          <AnimatePresence>
+                            {monthDropdownOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                className="dropdown-menu show position-absolute end-0 mt-2 shadow-sm border-0 rounded-4 p-2"
+                                style={{ zIndex: 1000, minWidth: '150px' }}
+                              >
+                                <div className="dropdown-item active rounded-3 px-3 py-2 fw-bold" style={{ backgroundColor: 'var(--salon-saffron)', borderColor: 'var(--salon-saffron)', color: 'white' }}>
+                                  {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
+                                </div>
+                                <div className="dropdown-item rounded-3 px-3 py-2 text-muted small">More months coming soon...</div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       </div>
                     </div>
 
@@ -737,7 +794,10 @@ export const Booking = () => {
                     </motion.div>
 
                     <div className="time-sessions d-grid gap-5">
-                      {['Morning', 'Evening'].map((session) => (
+                      {['Morning', 'Evening'].filter(s => {
+                         if (selectedBranch === 'Women') return s === 'Evening'; // Simplified for Women (1-4 PM)
+                         return true;
+                      }).map((session) => (
                         <motion.div
                           key={session}
                           variants={itemVariants}
@@ -752,13 +812,16 @@ export const Booking = () => {
                                 >
                                   <Clock size={16} />
                                 </motion.div>
-                                {session} Session
+                                {selectedBranch === 'Women' ? 'Afternoon' : session} Session
                               </h4>
                             </div>
                             <div className="col-md-9">
                               <div className="time-grid">
                                 {getAvailableSlots()
-                                  .filter(s => session === 'Morning' ? s.time.includes('AM') : s.time.includes('PM'))
+                                  .filter(s => {
+                                    if (selectedBranch === 'Women') return s.time.includes('PM');
+                                    return session === 'Morning' ? s.time.includes('AM') : s.time.includes('PM');
+                                  })
                                   .map((slot, idx) => (
                                     <motion.button
                                       key={idx}

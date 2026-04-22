@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+.vscode/
+.idea/
+.eslintcache
+.stylelintcache
+*.log
