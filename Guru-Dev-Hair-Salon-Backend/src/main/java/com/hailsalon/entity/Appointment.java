@@ -49,8 +49,9 @@ public class Appointment {
     @Column(name = "amount_paid")
     private Double amountPaid;
     
-    @Column(name = "employee_id")
-    private Long employeeId;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
 
     @LastModifiedDate
     @Column(name = "updated_at")
@@ -60,7 +61,7 @@ public class Appointment {
     }
 
     public Appointment(String customerName, String phoneNumber, String branch, LocalDate appointmentDate,
-            String timeSlot, Double totalAmount, Double amountPaid, Long employeeId) {
+            String timeSlot, Double totalAmount, Double amountPaid, Employee employee) {
         this.customerName = customerName;
         this.phoneNumber = phoneNumber;
         this.branch = branch;
@@ -68,7 +69,7 @@ public class Appointment {
         this.timeSlot = timeSlot;
         this.totalAmount = totalAmount;
         this.amountPaid = amountPaid;
-        this.employeeId = employeeId;
+        this.employee = employee;
     }
 
     // Getters and Setters
@@ -144,12 +145,12 @@ public class Appointment {
         this.amountPaid = amountPaid;
     }
 
-    public Long getEmployeeId() {
-        return employeeId;
+    public Employee getEmployee() {
+        return employee;
     }
 
-    public void setEmployeeId(Long employeeId) {
-        this.employeeId = employeeId;
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -180,7 +181,7 @@ public class Appointment {
                 ", status=" + status +
                 ", totalAmount=" + totalAmount +
                 ", amountPaid=" + amountPaid +
-                ", employeeId=" + employeeId +
+                ", employee=" + (employee != null ? employee.getId() : null) +
                 '}';
     }
 }

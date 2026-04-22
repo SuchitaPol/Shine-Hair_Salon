@@ -30,6 +30,9 @@ public class AppointmentService {
     @Autowired
     private SalonServiceRepository salonServiceRepository;
 
+    @Autowired
+    private com.hailsalon.repository.EmployeeRepository employeeRepository;
+
     @Transactional
     public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
         if (requestDto.getServiceIds() == null || requestDto.getServiceIds().isEmpty()) {
@@ -58,7 +61,12 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING);
         appointment.setTotalAmount(requestDto.getTotalAmount());
         appointment.setAmountPaid(requestDto.getAmountPaid());
-        appointment.setEmployeeId(requestDto.getEmployeeId());
+        
+        if (requestDto.getEmployeeId() != null) {
+            com.hailsalon.entity.Employee employee = employeeRepository.findById(requestDto.getEmployeeId())
+                    .orElseThrow(() -> new RuntimeException("Employee not found"));
+            appointment.setEmployee(employee);
+        }
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
 
@@ -69,7 +77,7 @@ public class AppointmentService {
 
         AppointmentResponseDto response = createBaseDto(savedAppointment);
         response.setServices(allServices.stream()
-                .map(s -> new SalonServiceResponseDto(
+                .map(s -> new com.hailsalon.dto.SalonServiceResponseDto(
                         s.getId(), s.getName(), s.getPrice(), s.getDuration(),
                         s.getBranch(), s.getCreatedAt(), s.getUpdatedAt()))
                 .collect(Collectors.toList()));
@@ -139,6 +147,7 @@ public class AppointmentService {
         }
     }
 
+    @Transactional(readOnly = true)
     public List<AppointmentResponseDto> getAllAppointments() {
         List<Appointment> appointments = appointmentRepository.findAllByOrderByAppointmentDateDescCreatedAtDesc();
         List<SalonService> allServices = salonServiceRepository.findAll();
@@ -190,13 +199,28 @@ public class AppointmentService {
         dto.setStatus(appointment.getStatus());
         dto.setTotalAmount(appointment.getTotalAmount());
         dto.setAmountPaid(appointment.getAmountPaid());
-        dto.setEmployeeId(appointment.getEmployeeId());
+        
+        if (appointment.getEmployee() != null) {
+            com.hailsalon.entity.Employee emp = appointment.getEmployee();
+            dto.setEmployeeId(emp.getId());
+            
+            com.hailsalon.dto.EmployeeResponseDto empDto = new com.hailsalon.dto.EmployeeResponseDto();
+            empDto.setId(emp.getId());
+            empDto.setName(emp.getName());
+            empDto.setRole(emp.getRole());
+            empDto.setSkills(emp.getSkills());
+            empDto.setAvailability(emp.getAvailability());
+            empDto.setBranch(emp.getBranch());
+            dto.setEmployee(empDto);
+        }
+        
         dto.setCreatedAt(appointment.getCreatedAt());
         dto.setUpdatedAt(appointment.getUpdatedAt());
         dto.setServices(new ArrayList<>());
         return dto;
     }
 
+    @Transactional(readOnly = true)
     private AppointmentResponseDto mapToResponseDto(Appointment appointment) {
         AppointmentResponseDto dto = createBaseDto(appointment);
         List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());

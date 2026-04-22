@@ -18,6 +18,7 @@ public class AppointmentResponseDto {
     private Double totalAmount;
     private Double amountPaid;
     private Long employeeId;
+    private EmployeeResponseDto employee;
     private List<SalonServiceResponseDto> services;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -111,6 +112,14 @@ public class AppointmentResponseDto {
 
     public void setEmployeeId(Long employeeId) {
         this.employeeId = employeeId;
+    }
+
+    public EmployeeResponseDto getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeResponseDto employee) {
+        this.employee = employee;
     }
 
     public LocalDateTime getCreatedAt() {

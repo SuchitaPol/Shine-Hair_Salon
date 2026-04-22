@@ -10,6 +10,7 @@ import { Contact } from "../pages/customer/Contact";
 import { AdminDashboard } from "../pages/admin/AdminDashboard";
 import { AdminAppointments } from "../pages/admin/AdminAppointments";
 import { AdminServices } from "../pages/admin/AdminServices";
+import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
 import { AdminAds } from "../pages/admin/AdminAdvertisements";
 import { SalonProvider } from "../store";
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           { index: true, Component: AdminDashboard },
           { path: "appointments", Component: AdminAppointments },
           { path: "services", Component: AdminServices },
+          { path: "employees", Component: AdminEmployees },
           { path: "schedules", Component: AdminSchedules },
           { path: "ads", Component: AdminAds },
         ],

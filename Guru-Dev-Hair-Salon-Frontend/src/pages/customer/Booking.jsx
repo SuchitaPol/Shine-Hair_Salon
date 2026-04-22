@@ -4,11 +4,13 @@ import { format, addDays, startOfToday, parse } from 'date-fns';
 import { CheckCircle2, ChevronRight, Clock, MapPin, User, Scissors, Loader2, ChevronLeft, QrCode } from 'lucide-react';
 
 import { getAllServices } from '../../api/salonServiceApi';
+import { getAllEmployees } from '../../api/employeeApi';
 import { createAppointment, getAllAppointments } from '../../api/appointmentApi';
 import '../../styles/pages/customer/Booking.css';
 
 // Hardcoded logic for prototype based on SRS
 const generateTimeSlots = (branch) => {
+// ... (keep generateTimeSlots)
   const slots = [];
   if (branch === 'Men') {
     // 9 AM to 12 PM (last slot 11:30 AM)
@@ -31,14 +33,8 @@ const generateTimeSlots = (branch) => {
   return slots;
 };
 
-const EMPLOYEES = [
-  { id: 1, name: "Alexander Pierce (Senior Stylist)" },
-  { id: 2, name: "Sarah Jenkins (Color Specialist)" },
-  { id: 3, name: "Michael Chang (Master Barber)" }
-];
-
 export const Booking = () => {
-  const { services, setServices, appointments, setAppointments, bookAppointment } = useSalonStore();
+  const { services, setServices, employees, setEmployees, appointments, setAppointments, bookAppointment } = useSalonStore();
   
   const [step, setStep] = useState(1);
   const [selectedBranch, setSelectedBranch] = useState(null);
@@ -63,23 +59,22 @@ export const Booking = () => {
       setIsLoading(true);
       
       try {
-        const srvData = await getAllServices();
+        const [srvData, empData, apptData] = await Promise.all([
+          getAllServices(),
+          getAllEmployees(),
+          getAllAppointments()
+        ]);
         setServices(srvData);
-      } catch (err) {
-        console.error('Failed to fetch services:', err);
-      }
-
-      try {
-        const apptData = await getAllAppointments();
+        setEmployees(empData);
         setAppointments(apptData);
       } catch (err) {
-        console.error('Failed to fetch appointments:', err);
+        console.error('Failed to fetch data:', err);
       } finally {
         setIsLoading(false);
       }
     };
     fetchData();
-  }, [setServices, setAppointments]);
+  }, [setServices, setEmployees, setAppointments]);
 
   const toggleService = (id) => {
     setSelectedServiceIds(prev => 
@@ -197,7 +192,7 @@ export const Booking = () => {
                 {selectedEmployeeId && (
                   <div className="d-flex justify-content-between">
                     <span className="text-muted small fw-bold text-uppercase">Professional</span>
-                    <span className="fw-bold text-dark">{EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId?.toString())?.name}</span>
+                    <span className="fw-bold text-dark">{employees.find(e => e.id.toString() === selectedEmployeeId?.toString())?.name}</span>
                   </div>
                 )}
               </div>
@@ -375,8 +370,8 @@ export const Booking = () => {
                               onChange={(e) => setSelectedEmployeeId(e.target.value)}
                             >
                               <option value="">No preference</option>
-                              {EMPLOYEES.map(emp => (
-                                <option key={emp.id} value={emp.id}>{emp.name}</option>
+                              {employees.filter(emp => emp.branch === 'Both' || emp.branch === selectedBranch).map(emp => (
+                                <option key={emp.id} value={emp.id}>{emp.name} ({emp.role})</option>
                               ))}
                             </select>
                           </div>
@@ -567,7 +562,7 @@ export const Booking = () => {
                         <p className="small text-dark mb-1 fw-medium">{selectedServices.map(s => s.name).join(', ')}</p>
                         {selectedEmployeeId && (
                           <p className="small text-secondary mb-0 mt-2">
-                            <Scissors size={14} className="me-1" /> Professional: <span className="fw-medium text-dark">{EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId?.toString())?.name}</span>
+                            <Scissors size={14} className="me-1" /> Professional: <span className="fw-medium text-dark">{employees.find(e => e.id.toString() === selectedEmployeeId?.toString())?.name}</span>
                           </p>
                         )}
                       </div>

@@ -1,0 +1,67 @@
+.emp-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+}
+
+.badge-service-men {
+    background-color: #f3f4f6;
+    color: #374151;
+    border-color: #d1d5db !important;
+}
+
+.badge-service-women {
+    background-color: #fff7ed;
+    color: #9a3412;
+    border-color: #ffedd5 !important;
+}
+
+.badge-service-unisex {
+    background-color: #f0fdf4;
+    color: #166534;
+    border-color: #dcfce7 !important;
+}
+
+.transition-all {
+    transition: all 0.2s ease-in-out;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+.tracking-wider {
+    letter-spacing: 0.05em;
+}
+
+/* Modal animation */
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-add-employee {
+    transition: transform 0.2s;
+}
+
+.btn-add-employee:hover {
+    transform: translateY(-1px);
+}
+
+.btn-action-edit:hover {
+    color: #f59e0b !important;
+    background-color: #fffbeb;
+}
+
+.btn-action-delete:hover {
+    color: #ef4444 !important;
+    background-color: #fef2f2;
+}

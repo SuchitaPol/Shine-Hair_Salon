@@ -11,8 +11,7 @@ export const SalonContext = createContext(undefined);
 
 export const SalonProvider = ({ children }) => {
   const [services, setServices] = useState([]);
-
-
+  const [employees, setEmployees] = useState([]);
   const [appointments, setAppointments] = useState([]);
 
 
@@ -47,8 +46,8 @@ export const SalonProvider = ({ children }) => {
 
   return (
     <SalonContext.Provider value={{
-      services, appointments, ads,
-      setServices, setAppointments,
+      services, employees, appointments, ads,
+      setServices, setEmployees, setAppointments,
       addService, updateService, deleteService,
       bookAppointment, updateAppointmentStatus, cancelAppointment,
       addAd, deleteAd
