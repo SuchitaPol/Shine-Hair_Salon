@@ -1,0 +1,13 @@
+.metadata/
+.settings/
+.project
+.classpath
+target/
+bin/
+*.class
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+Booking.jsx.before_pull
