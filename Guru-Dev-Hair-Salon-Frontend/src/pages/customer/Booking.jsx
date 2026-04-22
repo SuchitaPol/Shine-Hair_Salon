@@ -36,11 +36,13 @@ const generateTimeSlots = (branch) => {
   const slots = [];
   if (branch === 'Men') {
     // 9 AM to 12 PM (last slot 11:30 AM)
+    // Morning Session: 9 AM to 12 PM (last slot 11:30 AM)
     for (let h = 9; h < 12; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 AM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 AM`);
     }
     // 5 PM to 8 PM (last slot 7:30 PM)
+    // Evening Session: 5 PM to 8 PM (last slot 7:30 PM)
     for (let h = 5; h < 8; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
@@ -219,7 +221,7 @@ export const Booking = () => {
   }, [isBooked]);
 
   const selectedServices = services.filter(s => selectedServiceIds.includes(s.id));
-  
+
   const getAvailableDatesCount = () => {
     if (selectedBranch === 'Men') {
       const hasGroomService = selectedServices.some(s => s.name.toLowerCase().includes('groom'));
@@ -480,7 +482,7 @@ export const Booking = () => {
               className="booking-card p-4 p-md-5"
             >
               {bookingError && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   className="alert alert-danger mb-4 rounded-4 border-0 shadow-sm d-flex align-items-center gap-2"
@@ -530,7 +532,7 @@ export const Booking = () => {
                             {branch === 'Men' ? 'Expert Barbering & Styling' : 'Premium Hair & Beauty Care'}
                           </p>
                           <p className="text-secondary small mb-0 d-flex align-items-center justify-content-center gap-2">
-                            <Clock size={16} /> 
+                            <Clock size={16} />
                             {branch === 'Men' ? '7-Day Advance (3 Months for Grooming)' : '3-Month Advance'}
                           </p>
                           <motion.div
@@ -723,8 +725,8 @@ export const Booking = () => {
                         <h2 className="fw-bold h3 mb-0">Pick Your Time</h2>
                       </div>
                       <span className="badge bg-light text-dark border fw-normal d-none d-md-inline-block">
-                        {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom')) 
-                          ? 'Bookings open for 3 months' 
+                        {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom'))
+                          ? 'Bookings open for 3 months'
                           : 'Bookings open for 7 days'}
                       </span>
                     </div>
@@ -757,8 +759,8 @@ export const Booking = () => {
 
                     <div className="time-sessions d-grid gap-5">
                       {['Morning', 'Evening'].filter(s => {
-                         if (selectedBranch === 'Women') return s === 'Evening'; // Afternoon for women
-                         return true;
+                        if (selectedBranch === 'Women') return s === 'Evening'; // Afternoon for women
+                        return true;
                       }).map((session) => (
                         <motion.div key={session} variants={itemVariants} className="session">
                           <div className="row align-items-start">
