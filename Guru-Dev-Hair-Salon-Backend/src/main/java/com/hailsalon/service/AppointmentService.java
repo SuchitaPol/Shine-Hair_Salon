@@ -42,6 +42,13 @@ public class AppointmentService {
              throw new RuntimeException("One or more services not found");
         }
 
+        // Determine if any selected service is a "Groom" service
+        boolean hasGroomService = allServices.stream()
+                .anyMatch(s -> s.getName().toLowerCase().contains("groom"));
+
+        // Validate appointment date based on branch and service type
+        validateAppointmentDate(requestDto.getAppointmentDate(), requestDto.getBranch(), hasGroomService);
+
         Appointment appointment = new Appointment();
         appointment.setCustomerName(requestDto.getCustomerName());
         appointment.setPhoneNumber(requestDto.getPhoneNumber());
@@ -68,6 +75,68 @@ public class AppointmentService {
                 .collect(Collectors.toList()));
         
         return response;
+    }
+
+    private void validateTimeSlot(String timeSlot, String branch) {
+        if (timeSlot == null || timeSlot.isEmpty()) {
+            throw new RuntimeException("Time slot is required");
+        }
+
+        // Example slots: "09:00 AM", "05:30 PM"
+        String upperSlot = timeSlot.toUpperCase();
+        boolean isAM = upperSlot.contains("AM");
+        boolean isPM = upperSlot.contains("PM");
+        
+        // Extract hour (handling 09:00 AM -> 9, 12:00 PM -> 12, 05:00 PM -> 5)
+        int hour = Integer.parseInt(upperSlot.split(":")[0].trim());
+
+        if ("Men".equalsIgnoreCase(branch)) {
+            // Men's: 9 AM - 12 PM (Morning) and 5 PM - 8 PM (Evening)
+            // 9, 10, 11 AM are valid. 12 PM is the start of afternoon (usually excluded or inclusive). 
+            // 5, 6, 7 PM are valid.
+            boolean validMorning = isAM && (hour >= 9 && hour < 12);
+            boolean validEvening = isPM && (hour >= 5 && hour < 8);
+            
+            // Special case for 12:00 PM (often considered the end of morning session)
+            // If the user meant UP TO 12:00 PM, then 11:30 is the last slot.
+            
+            if (!validMorning && !validEvening) {
+                throw new RuntimeException("Men's Salon bookings are only allowed between 9:00 AM - 12:00 PM and 5:00 PM - 8:00 PM");
+            }
+        } else if ("Women".equalsIgnoreCase(branch)) {
+            // Women's: 1 PM - 4 PM
+            boolean validAfternoon = isPM && (hour >= 1 && hour < 4);
+            if (!validAfternoon) {
+                throw new RuntimeException("Women's Salon bookings are only allowed between 1:00 PM - 4:00 PM");
+            }
+        }
+    }
+
+    private void validateAppointmentDate(java.time.LocalDate appointmentDate, String branch, boolean hasGroomService) {
+        java.time.LocalDate today = java.time.LocalDate.now();
+        if (appointmentDate.isBefore(today)) {
+            throw new RuntimeException("Appointment date cannot be in the past");
+        }
+
+        if ("Men".equalsIgnoreCase(branch)) {
+            // If it's a Groom service under Men's branch, allow 3 months
+            if (hasGroomService) {
+                java.time.LocalDate maxDate = today.plusMonths(3);
+                if (appointmentDate.isAfter(maxDate)) {
+                    throw new RuntimeException("Groom service bookings are allowed up to 3 months in advance");
+                }
+            } else {
+                java.time.LocalDate maxDate = today.plusDays(7);
+                if (appointmentDate.isAfter(maxDate)) {
+                    throw new RuntimeException("Men's salon bookings are only allowed up to 7 days in advance");
+                }
+            }
+        } else if ("Women".equalsIgnoreCase(branch)) {
+            java.time.LocalDate maxDate = today.plusMonths(3);
+            if (appointmentDate.isAfter(maxDate)) {
+                throw new RuntimeException("Women's salon bookings are allowed up to 3 months in advance");
+            }
+        }
     }
 
     public List<AppointmentResponseDto> getAllAppointments() {
