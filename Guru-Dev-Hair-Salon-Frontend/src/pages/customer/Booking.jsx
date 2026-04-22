@@ -35,18 +35,18 @@ const EMPLOYEES = [
 const generateTimeSlots = (branch) => {
   const slots = [];
   if (branch === 'Men') {
-    // Morning Session: 9 AM to 12 PM (last slot 11:30 AM)
+    // 9 AM to 12 PM (last slot 11:30 AM)
     for (let h = 9; h < 12; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 AM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 AM`);
     }
-    // Evening Session: 5 PM to 8 PM (last slot 7:30 PM)
+    // 5 PM to 8 PM (last slot 7:30 PM)
     for (let h = 5; h < 8; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
     }
   } else if (branch === 'Women') {
-    // Afternoon Session: 1 PM to 4 PM (last slot 3:30 PM)
+    // 1 PM to 4 PM (last slot 3:30 PM)
     for (let h = 1; h < 4; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 PM`);
@@ -83,7 +83,7 @@ export const Booking = () => {
     setSearchParams({ step: nextStep.toString() });
   };
 
-  // State initialization with persistence
+  // State initialization with persistence from localStorage
   const [selectedBranch, setSelectedBranch] = useState(() => localStorage.getItem('booking_branch') || null);
   const [selectedServiceIds, setSelectedServiceIds] = useState(() => {
     const saved = localStorage.getItem('booking_serviceIds');
@@ -102,10 +102,9 @@ export const Booking = () => {
   const [errors, setErrors] = useState({ name: '', phone: '' });
   const [bookingError, setBookingError] = useState(null);
   const [isBooked, setIsBooked] = useState(false);
-  const [monthDropdownOpen, setMonthDropdownOpen] = useState(false);
   const [hoveredService, setHoveredService] = useState(null);
 
-  // Persistence Effects
+  // Sync state to localStorage
   useEffect(() => {
     if (selectedBranch) localStorage.setItem('booking_branch', selectedBranch);
     localStorage.setItem('booking_serviceIds', JSON.stringify(selectedServiceIds));
@@ -186,7 +185,7 @@ export const Booking = () => {
 
   useEffect(() => {
     if (isBooked) {
-      // Clear persistence
+      // Clear persistence on success
       localStorage.removeItem('booking_branch');
       localStorage.removeItem('booking_serviceIds');
       localStorage.removeItem('booking_employeeId');
@@ -226,7 +225,7 @@ export const Booking = () => {
       const hasGroomService = selectedServices.some(s => s.name.toLowerCase().includes('groom'));
       return hasGroomService ? 90 : 7;
     }
-    if (selectedBranch === 'Women') return 90;
+    if (selectedBranch === 'Women') return 90; // 3 months
     return 14;
   };
 
@@ -527,8 +526,12 @@ export const Booking = () => {
                             <User size={32} />
                           </motion.div>
                           <h3 className="fw-bold mb-2">{branch}'s Salon</h3>
-                          <p className="text-muted small mb-0">
+                          <p className="text-muted small mb-3">
                             {branch === 'Men' ? 'Expert Barbering & Styling' : 'Premium Hair & Beauty Care'}
+                          </p>
+                          <p className="text-secondary small mb-0 d-flex align-items-center justify-content-center gap-2">
+                            <Clock size={16} /> 
+                            {branch === 'Men' ? '7-Day Advance (3 Months for Grooming)' : '3-Month Advance'}
                           </p>
                           <motion.div
                             className="mt-4 text-saffron fw-bold d-flex align-items-center justify-content-center gap-2"
@@ -537,7 +540,6 @@ export const Booking = () => {
                             Select <ArrowRight size={16} />
                           </motion.div>
 
-                          {/* Animated border glow */}
                           {selectedBranch === branch && (
                             <motion.div
                               className="branch-glow"
@@ -621,7 +623,6 @@ export const Booking = () => {
                                 </motion.div>
                               </div>
 
-                              {/* Service card shine effect */}
                               {hoveredService === service.id && (
                                 <motion.div
                                   className="card-shine"
@@ -674,10 +675,7 @@ export const Booking = () => {
                           </div>
                         </div>
                         <div className="d-flex justify-content-between align-items-center pt-3 border-top">
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                          >
+                          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                             <div className="text-muted small fw-bold">TOTAL ESTIMATE</div>
                             <motion.div
                               className="h3 fw-bold text-saffron mb-0"
@@ -724,46 +722,14 @@ export const Booking = () => {
                         </motion.button>
                         <h2 className="fw-bold h3 mb-0">Pick Your Time</h2>
                       </div>
-
-                      <div className="d-flex align-items-center gap-2">
-                        <span className="badge bg-light text-dark border fw-normal d-none d-md-inline-block">
-                          {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom')) 
-                            ? 'Bookings open for 3 months' 
-                            : 'Bookings open for 7 days'}
-                        </span>
-                        <div className="position-relative">
-                          <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            className="btn btn-outline-dark rounded-pill px-3 py-1 dropdown-toggle small fw-bold"
-                            type="button"
-                            onClick={() => setMonthDropdownOpen(!monthDropdownOpen)}
-                          >
-                            {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
-                          </motion.button>
-                          <AnimatePresence>
-                            {monthDropdownOpen && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="dropdown-menu show position-absolute end-0 mt-2 shadow-sm border-0 rounded-4 p-2"
-                                style={{ zIndex: 1000, minWidth: '150px' }}
-                              >
-                                <div className="dropdown-item active rounded-3 px-3 py-2 fw-bold" style={{ backgroundColor: 'var(--salon-saffron)', borderColor: 'var(--salon-saffron)', color: 'white' }}>
-                                  {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM')}
-                                </div>
-                                <div className="dropdown-item rounded-3 px-3 py-2 text-muted small">More months coming soon...</div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </div>
+                      <span className="badge bg-light text-dark border fw-normal d-none d-md-inline-block">
+                        {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom')) 
+                          ? 'Bookings open for 3 months' 
+                          : 'Bookings open for 7 days'}
+                      </span>
                     </div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="date-scroller mb-5"
-                    >
+                    <motion.div variants={itemVariants} className="date-scroller mb-5 custom-scrollbar">
                       {availableDates.map((date, index) => {
                         const d = parse(date, 'yyyy-MM-dd', new Date());
                         const isSelected = selectedDate === date;
@@ -772,7 +738,7 @@ export const Booking = () => {
                             key={date}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.02 }}
+                            transition={{ delay: index * 0.01 }}
                             whileHover={{ y: -5 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
@@ -782,11 +748,7 @@ export const Booking = () => {
                             <span className="fw-bold h5 mb-0">{format(d, 'dd')}</span>
                             <span className="small opacity-75">{format(d, 'MMM')}</span>
                             {isSelected && (
-                              <motion.div
-                                className="date-indicator"
-                                layoutId="dateIndicator"
-                                transition={{ type: "spring", bounce: 0.2 }}
-                              />
+                              <motion.div className="date-indicator" layoutId="dateIndicator" />
                             )}
                           </motion.div>
                         );
@@ -795,24 +757,14 @@ export const Booking = () => {
 
                     <div className="time-sessions d-grid gap-5">
                       {['Morning', 'Evening'].filter(s => {
-                         if (selectedBranch === 'Women') return s === 'Evening'; // Simplified for Women (1-4 PM)
+                         if (selectedBranch === 'Women') return s === 'Evening'; // Afternoon for women
                          return true;
                       }).map((session) => (
-                        <motion.div
-                          key={session}
-                          variants={itemVariants}
-                          className="session"
-                        >
+                        <motion.div key={session} variants={itemVariants} className="session">
                           <div className="row align-items-start">
                             <div className="col-md-3">
                               <h4 className="h6 fw-bold text-muted text-uppercase mb-3 d-flex align-items-center gap-2">
-                                <motion.div
-                                  animate={{ rotate: session === 'Morning' ? [0, 15, -15, 0] : 0 }}
-                                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                                >
-                                  <Clock size={16} />
-                                </motion.div>
-                                {selectedBranch === 'Women' ? 'Afternoon' : session} Session
+                                <Clock size={16} /> {selectedBranch === 'Women' ? 'Afternoon' : session} Session
                               </h4>
                             </div>
                             <div className="col-md-9">
@@ -825,11 +777,6 @@ export const Booking = () => {
                                   .map((slot, idx) => (
                                     <motion.button
                                       key={idx}
-                                      initial={{ opacity: 0, scale: 0.8 }}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      transition={{ delay: idx * 0.02 }}
-                                      whileHover={slot.available ? { scale: 1.05, y: -2 } : {}}
-                                      whileTap={slot.available ? { scale: 0.95 } : {}}
                                       disabled={!slot.available}
                                       onClick={() => { setSelectedTimeSlot(slot.time); goToStep(4); }}
                                       className={`time-slot ${selectedTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled-slot' : ''}`}
@@ -871,17 +818,8 @@ export const Booking = () => {
                     <div className="row g-4">
                       <motion.div variants={itemVariants} className="col-12">
                         <label className="form-label small fw-bold text-muted text-uppercase mb-3">Full Name</label>
-                        <motion.div
-                          className={`input-group-premium ${errors.name ? 'border-danger shadow-none' : ''}`}
-                          whileFocus={{ scale: 1.01 }}
-                          animate={formData.name ? { borderColor: 'var(--salon-primary)' } : {}}
-                        >
-                          <motion.div
-                            className="input-icon-wrapper"
-                            animate={formData.name ? { color: 'var(--salon-saffron)' } : {}}
-                          >
-                            <User size={20} />
-                          </motion.div>
+                        <div className={`input-group-premium ${errors.name ? 'border-danger' : ''}`}>
+                          <div className="input-icon-wrapper"><User size={20} /></div>
                           <input
                             type="text"
                             className="input-custom"
@@ -889,34 +827,14 @@ export const Booking = () => {
                             value={formData.name}
                             onChange={handleNameChange}
                           />
-                        </motion.div>
-                        <AnimatePresence>
-                          {errors.name && (
-                            <motion.div
-                              initial={{ opacity: 0, y: -10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              className="text-saffron x-small fw-bold mt-2 ps-2"
-                            >
-                              {errors.name}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        </div>
+                        {errors.name && <div className="text-saffron x-small fw-bold mt-2">{errors.name}</div>}
                       </motion.div>
 
                       <motion.div variants={itemVariants} className="col-12">
                         <label className="form-label small fw-bold text-muted text-uppercase mb-3">Phone Number</label>
-                        <motion.div
-                          className={`input-group-premium mb-2 ${errors.phone ? 'border-danger shadow-none' : ''}`}
-                          whileFocus={{ scale: 1.01 }}
-                          animate={formData.phone.length === 10 && !errors.phone ? { borderColor: 'var(--salon-primary)' } : {}}
-                        >
-                          <motion.div
-                            className="input-icon-wrapper"
-                            animate={formData.phone.length === 10 ? { color: 'var(--salon-saffron)' } : {}}
-                          >
-                            <Phone size={20} />
-                          </motion.div>
+                        <div className={`input-group-premium ${errors.phone ? 'border-danger' : ''}`}>
+                          <div className="input-icon-wrapper"><Phone size={20} /></div>
                           <input
                             type="tel"
                             className="input-custom"
@@ -924,24 +842,13 @@ export const Booking = () => {
                             value={formData.phone}
                             onChange={handlePhoneChange}
                           />
-                        </motion.div>
-                        <AnimatePresence>
-                          {errors.phone && (
-                            <motion.div
-                              initial={{ opacity: 0, y: -10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              className="text-saffron x-small fw-bold mt-1 ps-2"
-                            >
-                              {errors.phone}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        </div>
+                        {errors.phone && <div className="text-saffron x-small fw-bold mt-1">{errors.phone}</div>}
                       </motion.div>
 
-                      <motion.div variants={itemVariants} className="col-12">
+                      <motion.div variants={itemVariants} className="col-12 mt-5">
                         <motion.button
-                          whileHover={isFormValid() ? { scale: 1.02, y: -2 } : {}}
+                          whileHover={isFormValid() ? { scale: 1.02 } : {}}
                           whileTap={isFormValid() ? { scale: 0.98 } : {}}
                           disabled={!isFormValid()}
                           onClick={() => goToStep(5)}
@@ -973,123 +880,69 @@ export const Booking = () => {
                       >
                         <ChevronLeft />
                       </motion.button>
-                      <h2 className="fw-bold h3 mb-0">Final Step</h2>
+                      <h2 className="fw-bold h3 mb-0">Final Review</h2>
                     </div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="summary-box-premium text-start mb-5"
-                    >
+                    <motion.div variants={itemVariants} className="summary-box-premium text-start mb-5">
                       <div className="d-flex justify-content-between align-items-center mb-4">
-                        <h4 className="fw-bold h5 mb-0">Booking Review</h4>
-                        <motion.div
-                          className="info-badge"
-                          initial={{ x: 20, opacity: 0 }}
-                          animate={{ x: 0, opacity: 1 }}
-                          transition={{ delay: 0.2 }}
-                        >
-                          <CheckCircle2 size={14} className="text-success" /> Verified Details
-                        </motion.div>
+                        <h4 className="fw-bold h5 mb-0">Appointment Summary</h4>
+                        <div className="info-badge"><CheckCircle2 size={14} className="text-success" /> Validated</div>
                       </div>
 
                       <div className="summary-info-grid">
-                        {[
-                          { label: 'Client', value: formData.name, sub: formData.phone },
-                          { label: 'Stylist', value: EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available' },
-                          { label: 'Location', value: `${selectedBranch}'s Salon` },
-                          { label: 'Schedule', value: `${format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM do')} @ ${selectedTimeSlot}` }
-                        ].map((item, idx) => (
-                          <motion.div
-                            key={item.label}
-                            variants={itemVariants}
-                            custom={idx}
-                            className="info-item"
-                          >
-                            <span className="info-item-label">{item.label}</span>
-                            <span className="info-item-value">{item.value}</span>
-                            {item.sub && <span className="small text-muted">{item.sub}</span>}
-                          </motion.div>
-                        ))}
-                      </div>
-
-                      <span className="summary-section-label">Selected Services</span>
-                      <div className="service-summary-list">
-                        {selectedServices.map((s, idx) => (
-                          <motion.div
-                            key={s.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: idx * 0.1 }}
-                            className="service-summary-row"
-                          >
-                            <span className="text-secondary">{s.name}</span>
-                            <motion.span
-                              className="fw-bold"
-                              whileHover={{ scale: 1.1 }}
-                            >
-                              ₹{s.price}
-                            </motion.span>
-                          </motion.div>
-                        ))}
-                      </div>
-
-                      <motion.div
-                        className="advance-due-card"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        <div>
-                          <div className="small fw-bold text-muted text-uppercase mb-1">Advance to Pay</div>
-                          <div className="small text-secondary">50% of ₹{totalPrice} total</div>
+                        <div className="info-item">
+                          <span className="info-item-label">Client</span>
+                          <span className="info-item-value">{formData.name}</span>
+                          <span className="small text-muted">{formData.phone}</span>
                         </div>
-                        <motion.div
-                          className="advance-due-amount"
-                          initial={{ scale: 1 }}
-                          animate={{ scale: [1, 1.05, 1] }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                        >
-                          ₹{advanceAmount}
-                        </motion.div>
-                      </motion.div>
+                        <div className="info-item">
+                          <span className="info-item-label">Stylist</span>
+                          <span className="info-item-value">{EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</span>
+                        </div>
+                        <div className="info-item">
+                          <span className="info-item-label">Location</span>
+                          <span className="info-item-value">{selectedBranch}'s Salon</span>
+                        </div>
+                        <div className="info-item">
+                          <span className="info-item-label">Schedule</span>
+                          <span className="info-item-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM do')} @ {selectedTimeSlot}</span>
+                        </div>
+                      </div>
+
+                      <span className="summary-section-label">Services</span>
+                      <div className="service-summary-list">
+                        {selectedServices.map((s) => (
+                          <div key={s.id} className="service-summary-row">
+                            <span className="text-secondary">{s.name}</span>
+                            <span className="fw-bold">₹{s.price}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="advance-due-card">
+                        <div>
+                          <div className="small fw-bold text-muted text-uppercase mb-1">Advance Payable</div>
+                          <div className="small text-secondary">50% security deposit</div>
+                        </div>
+                        <div className="advance-due-amount">₹{advanceAmount}</div>
+                      </div>
                     </motion.div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="qr-container"
-                      whileHover={{ scale: 1.05, rotate: [0, -1, 1, 0] }}
-                      transition={{ type: "spring", stiffness: 200 }}
+                    <motion.div variants={itemVariants} className="qr-container mb-5">
+                      <QrCode size={180} strokeWidth={1.5} className="text-dark" />
+                      <p className="mt-3 small fw-bold text-uppercase text-muted">Scan to pay ₹{advanceAmount}</p>
+                    </motion.div>
+
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={handleBookingSubmit}
+                      disabled={isSubmitting}
+                      className="btn-premium w-100 py-4"
                     >
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.5 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.3, type: "spring" }}
-                      >
-                        <QrCode size={180} strokeWidth={1.5} className="text-dark" />
-                      </motion.div>
-                      <p className="mt-3 small fw-bold text-uppercase text-muted">Scan with any UPI App</p>
-                    </motion.div>
-
-                    <div className="mt-4 pt-4 border-top">
-                      <motion.button
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={handleBookingSubmit}
-                        disabled={isSubmitting}
-                        className="btn-premium w-100 py-4"
-                      >
-                        {isSubmitting ? (
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                            style={{ display: 'inline-block' }}
-                          >
-                            <Loader2 size={24} className="me-2" />
-                          </motion.div>
-                        ) : null}
-                        {isSubmitting ? 'Processing...' : 'Complete Booking'}
-                      </motion.button>
-                      <p className="text-muted small mt-3">By clicking, you agree to our booking terms.</p>
-                    </div>
+                      {isSubmitting ? <Loader2 size={24} className="animate-spin me-2" /> : null}
+                      {isSubmitting ? 'Confirming...' : 'Complete Booking'}
+                    </motion.button>
                   </motion.div>
                 )}
               </AnimatePresence>
