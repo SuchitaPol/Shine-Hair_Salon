@@ -6,8 +6,8 @@
 }
 
 .kpi-icon-today {
-  background-color: #fff7ed;
-  color: #ea580c;
+  background-color: var(--salon-primary-light);
+  color: var(--salon-primary);
 }
 
 .kpi-icon-total {

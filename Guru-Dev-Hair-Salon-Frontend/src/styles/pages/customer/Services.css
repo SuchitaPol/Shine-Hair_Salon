@@ -1,59 +1,171 @@
 /* Services Page Styles */
 
-.services-divider-pill {
-  width: 96px;
+/* Services Page Styles */
+
+.services-page {
+  background-color: #ffffff;
+  background-image: radial-gradient(var(--salon-primary-light) 0.5px, transparent 0.5px);
+  background-size: 30px 30px;
+  background-attachment: fixed;
+}
+
+.services-hero {
+  background-color: #f8f9fa;
+  padding: 120px 0;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.services-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--salon-primary-light) 0%, var(--salon-accent) 100%);
+  clip-path: polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%);
+  opacity: 0.1;
+  z-index: 1;
+}
+
+.mt-n5 {
+  margin-top: -60px !important;
+}
+
+.service-category-header {
+  position: relative;
+  padding-bottom: 20px;
+  margin-bottom: 40px;
+}
+
+.category-title {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--salon-dark);
+  margin-bottom: 5px;
+}
+
+.category-subtitle {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--salon-primary);
+  font-weight: 700;
+}
+
+.category-divider {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 80px;
   height: 4px;
-  background-color: #f59e0b;
+  background: linear-gradient(to right, var(--salon-primary), var(--salon-accent));
+  border-radius: 2px;
 }
 
-.services-branch-header-men {
-  background-color: #212529; /* bg-dark */
+.service-list-item {
+  background: white;
+  padding: 30px;
+  border-radius: 0;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  border-bottom: 1px solid #f0f0f0;
+  position: relative;
 }
 
-.services-branch-header-women {
-  background-color: #fffcf0;
-  border-color: #fef3c7;
+.service-list-item:hover {
+  background-color: #fafafa;
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+  border-bottom-color: var(--salon-primary);
+  z-index: 2;
 }
 
-.services-icon-box {
-  width: 48px;
-  height: 48px;
-  background-color: #f59e0b;
+.service-list-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--salon-dark);
+  font-family: var(--font-heading);
 }
 
-.services-icon-men {
-  color: #1c1917;
+.service-list-dots {
+  flex-grow: 1;
+  border-bottom: 1px solid #eee;
+  margin: 0 20px;
+  margin-bottom: 8px;
 }
 
-.services-title-women {
-  color: #451a03;
+.service-list-price {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--salon-dark);
 }
 
-.services-subtitle-women {
-  color: #b45309;
+.service-list-meta {
+  font-size: 13px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
 }
 
-.service-card {
-  transition: all 0.2s ease-in-out;
+.service-list-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  background-color: var(--salon-primary-light);
+  color: var(--salon-primary);
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-left: 15px;
 }
 
-.service-card:hover {
-  border-color: #f59e0b !important;
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+.icon-box-luxe {
+  width: 60px;
+  height: 60px;
+  background: white;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  color: var(--salon-primary);
+  margin-bottom: 20px;
 }
 
-.service-card:hover .service-name {
-  color: #d97706 !important;
+.text-brand-primary {
+  color: var(--salon-primary) !important;
 }
 
-.service-name {
-  transition: color 0.2s ease-in-out;
+.animate-spin {
+  animation: spin 1s linear infinite;
 }
 
-.transition {
-  transition: all 0.2s ease-in-out;
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.text-amber {
-  color: #f59e0b;
+@media (max-width: 991px) {
+  .category-title {
+    font-size: 2rem;
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

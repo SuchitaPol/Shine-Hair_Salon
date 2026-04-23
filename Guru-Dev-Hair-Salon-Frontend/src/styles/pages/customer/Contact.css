@@ -1,42 +1,179 @@
 /* Contact Page Styles */
 
-.contact-divider-pill {
-  width: 96px;
-  height: 4px;
-  background-color: #f59e0b;
+.contact-page {
+  background-color: #ffffff;
+  /* Using the palette for subtle background depth */
+  background-image: radial-gradient(circle at 0% 0%, rgba(255, 212, 0, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 100% 100%, rgba(255, 95, 0, 0.05) 0%, transparent 50%);
 }
 
-.contact-info-container {
-  background-color: #212529; /* bg-dark */
+.contact-card-wrapper {
+  border: 1px solid #ffd400 !important;
+  box-shadow: 0 20px 40px rgba(255, 95, 0, 0.05);
 }
 
-.contact-blur-decoration {
+.contact-info-panel {
+  /* Gradient using the palette: #ff5f00 to #ff8c00 */
+  background: linear-gradient(135deg, #ff5f00 0%, #ff8c00 100%);
+  color: white !important;
+  position: relative;
+  z-index: 1;
+}
+
+.contact-info-panel h3, 
+.contact-info-panel h4, 
+.contact-info-panel p,
+.contact-info-panel span {
+  color: white !important;
+}
+
+.contact-panel-bg {
   position: absolute;
-  border-radius: 50%;
-  width: 300px;
-  height: 300px;
-  background-color: #f59e0b;
-  top: -150px;
-  right: -150px;
-  filter: blur(80px);
-  opacity: 0.25;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Using #ffc300 for the overlay glow */
+  background: radial-gradient(circle at top left, #ffc300 0%, transparent 70%);
+  opacity: 0.3;
+  z-index: -1;
 }
 
-.contact-title-amber {
-  color: #f59e0b;
+.section-tag {
+  display: inline-block;
+  padding: 0.5rem 1.5rem;
+  background: #ff5f00;
+  color: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-radius: 50px;
+  margin-bottom: 1.5rem;
 }
 
-.contact-icon-box {
+.icon-box-small {
   width: 48px;
   height: 48px;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #f59e0b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
 }
 
-.contact-button-primary {
-  background-color: #d97706 !important;
+.contact-info-item:hover .icon-box-small {
+  /* Using #ffd400 for hover contrast */
+  background: #ffd400;
+  color: #ff5f00 !important;
+  transform: scale(1.1);
+  border-color: #ffd400;
 }
 
-.contact-textarea {
-  resize: none;
+.footer-social-link {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.footer-social-link:hover {
+  background: #ffc300 !important;
+  color: #ff5f00 !important;
+  transform: translateY(-3px);
+}
+
+.schedule-item {
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.schedule-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.schedule-label {
+  color: #ffd400 !important;
+  font-weight: 700;
+}
+
+/* Form Styles Refinement */
+.contact-form-side {
+  background-color: #ffffff;
+}
+
+.form-label-brand {
+  color: #ff5f00; /* Primary color for labels */
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.form-control-custom {
+  /* Very light version of #ffd400 for input background */
+  background-color: #fffdf0 !important;
+  border: 1px solid #ffd400 !important;
+  color: #1a1a1a !important;
+  transition: all 0.3s ease !important;
+  font-size: 0.95rem !important;
+}
+
+.form-control-custom:focus {
+  background-color: white !important;
+  border-color: #ff5f00 !important;
+  box-shadow: 0 8px 20px rgba(255, 95, 0, 0.1) !important;
+}
+
+.text-gold {
+  color: #ff8c00 !important;
+  font-weight: 800 !important;
+}
+
+.contact-subtitle {
+  color: #ff8c00;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.btn-brand-submit {
+  background: linear-gradient(to right, #ff5f00, #ff8c00);
+  border: none;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.btn-brand-submit:hover {
+  background: linear-gradient(to right, #ff8c00, #ffc300);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(255, 95, 0, 0.2);
+  color: white;
+}
+
+@media (max-width: 991px) {
+  .contact-info-panel {
+    order: 2;
+  }
+}
+
+.tracking-widest {
+  letter-spacing: 0.15em;
+}
+
+.tracking-wider {
+  letter-spacing: 0.05em;
 }

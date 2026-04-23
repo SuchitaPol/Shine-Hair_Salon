@@ -233,8 +233,8 @@ export const AdminServices = () => {
                   className="form-select border-light bg-light rounded-3 shadow-none p-2"
                 >
                   <option value="Both">Both Branches</option>
-                  <option value="Men">Men's Salon Only</option>
-                  <option value="Women">Women's Salon Only</option>
+                  <option value="Men">Man Saloon Only</option>
+                  <option value="Women">Women Saloon Only</option>
                 </select>
               </div>
               <div className="d-flex gap-2 pt-3">

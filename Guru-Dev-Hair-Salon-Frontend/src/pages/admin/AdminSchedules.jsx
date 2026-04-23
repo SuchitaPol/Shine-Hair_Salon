@@ -30,7 +30,7 @@ export const AdminSchedules = () => {
             
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
               <span className="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white shadow-sm branch-letter-box branch-letter-men">M</span>
-              Men's Salon Schedule
+              Man Saloon Schedule
             </h3>
             
             <div className="d-grid gap-3">
@@ -76,7 +76,7 @@ export const AdminSchedules = () => {
             
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
               <span className="rounded-3 d-flex align-items-center justify-content-center fw-bold text-white shadow-sm branch-letter-box branch-letter-women">W</span>
-              Women's Salon Schedule
+              Women Saloon Schedule
             </h3>
             
             <div className="d-grid gap-3">

@@ -1,17 +1,18 @@
 /* Admin Advertisements Styles */
 
 .btn-new-ad {
-  background-color: #d97706 !important;
+  background-color: var(--salon-primary) !important;
+  color: white !important;
 }
 
 /* Ad Cards */
 .ad-card-active {
-  border-color: #f59e0b !important;
+  border-color: var(--salon-accent) !important;
 }
 
 .ad-card-header-active {
-  background-color: #fffcf0 !important;
-  border-color: #fef3c7 !important;
+  background-color: var(--salon-cream) !important;
+  border-color: var(--salon-primary-light) !important;
 }
 
 .ad-card-header-inactive {
@@ -20,7 +21,8 @@
 }
 
 .text-ad-status-active {
-  color: #d97706 !important;
+  color: var(--salon-dark) !important;
+  font-weight: 600;
   font-size: 10px;
 }
 
@@ -40,7 +42,8 @@
 }
 
 .btn-publish-ad {
-  background-color: #d97706 !important;
+  background-color: var(--salon-primary) !important;
+  color: white !important;
 }
 
 /* Utilities & Animations */

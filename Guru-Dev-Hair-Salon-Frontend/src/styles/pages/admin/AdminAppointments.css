@@ -63,8 +63,9 @@
 
 .rbc-btn-group button.rbc-active {
   background: #f8f9fa !important;
-  color: #d97706 !important;
-  border-color: #f59e0b !important;
+  color: var(--salon-dark) !important;
+  border-color: var(--salon-accent) !important;
+  font-weight: 800 !important;
 }
 
 /* Utilities & Animations */

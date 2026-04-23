@@ -1,7 +1,7 @@
 /* Admin Services Management Styles */
 
 .btn-add-service {
-  background-color: #d97706 !important;
+  background-color: var(--salon-primary) !important;
 }
 
 .table-header-admin {
@@ -16,25 +16,20 @@
 }
 
 .badge-service-women {
-  background-color: rgba(245, 158, 11, 0.1); /* bg-warning opacity-10 */
-  color: #212529;
-  border-color: rgba(245, 158, 11, 0.25) !important;
-}
-
-.badge-service-unisex {
-  background-color: rgba(13, 110, 253, 0.1); /* bg-primary opacity-10 */
-  color: #0d6efd;
-  border-color: rgba(13, 110, 253, 0.25) !important;
+  background-color: var(--salon-primary-light);
+  color: var(--salon-dark);
+  border-color: var(--salon-accent) !important;
 }
 
 .service-price-admin {
-  color: #d97706;
+  color: var(--salon-dark);
+  font-weight: 700;
 }
 
 /* Action Button Hovers */
 .btn-action-edit:hover {
-  background-color: #fef3c7 !important;
-  color: #d97706 !important;
+  background-color: var(--salon-accent) !important;
+  color: var(--salon-dark) !important;
 }
 
 .btn-action-delete:hover {

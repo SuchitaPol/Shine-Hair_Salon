@@ -23,25 +23,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 
 import { getAllServices } from '../../api/salonServiceApi';
+import { getAllEmployees } from '../../api/employeeApi';
 import { createAppointment, getAllAppointments } from '../../api/appointmentApi';
 import '../../styles/pages/customer/Booking.css';
-
-const EMPLOYEES = [
-  { id: 1, name: "Alexander Pierce", title: "Senior Stylist", rating: 4.9, image: null },
-  { id: 2, name: "Sarah Jenkins", title: "Color Specialist", rating: 4.8, image: null },
-  { id: 3, name: "Michael Chang", title: "Master Barber", rating: 5.0, image: null }
-];
 
 const generateTimeSlots = (branch) => {
   const slots = [];
   if (branch === 'Men') {
-    // 9 AM to 12 PM (last slot 11:30 AM)
     // Morning Session: 9 AM to 12 PM (last slot 11:30 AM)
     for (let h = 9; h < 12; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 AM`);
       slots.push(`${h.toString().padStart(2, '0')}:30 AM`);
     }
-    // 5 PM to 8 PM (last slot 7:30 PM)
     // Evening Session: 5 PM to 8 PM (last slot 7:30 PM)
     for (let h = 5; h < 8; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00 PM`);
@@ -74,7 +67,7 @@ const FloatingParticles = () => {
 };
 
 export const Booking = () => {
-  const { services, setServices, appointments, setAppointments, bookAppointment } = useSalonStore();
+  const { services, setServices, employees, setEmployees, appointments, setAppointments, bookAppointment } = useSalonStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const stepRef = useRef(null);
@@ -170,11 +163,13 @@ export const Booking = () => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [srvData, apptData] = await Promise.all([
+        const [srvData, empData, apptData] = await Promise.all([
           getAllServices(),
+          getAllEmployees(),
           getAllAppointments()
         ]);
         setServices(srvData);
+        setEmployees(empData);
         setAppointments(apptData);
       } catch (err) {
         console.error('Failed to fetch data:', err);
@@ -183,7 +178,7 @@ export const Booking = () => {
       }
     };
     fetchData();
-  }, [setServices, setAppointments]);
+  }, [setServices, setEmployees, setAppointments]);
 
   useEffect(() => {
     if (isBooked) {
@@ -385,18 +380,12 @@ export const Booking = () => {
                     <span className="h4 fw-bold text-success mb-0">₹{advanceAmount}</span>
                   </div>
                 </motion.div>
-
-                <motion.button
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.7 }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => window.location.reload()}
-                  className="btn-premium px-5"
-                >
-                  Book Another Session
-                </motion.button>
+                
+                <div className="d-flex justify-content-center gap-3">
+                  <button onClick={() => navigate('/')} className="btn btn-dark px-4 py-2 rounded-pill">
+                    Back to Home
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
@@ -508,7 +497,7 @@ export const Booking = () => {
                         Choose Your Destination
                       </motion.h2>
                     </div>
-                    {['Men', 'Women'].map((branch, index) => (
+                    {['Men', 'Women'].map((branch) => (
                       <motion.div
                         key={branch}
                         variants={itemVariants}
@@ -577,7 +566,7 @@ export const Booking = () => {
                     </div>
 
                     <div className="row g-3">
-                      {availableServices.map((service, index) => {
+                      {availableServices.map((service) => {
                         const isSelected = selectedServiceIds.includes(service.id);
                         return (
                           <motion.div
@@ -651,7 +640,7 @@ export const Booking = () => {
                             <Star size={14} className="text-saffron" /> Request a Stylist (Optional)
                           </label>
                           <div className="row g-3">
-                            {EMPLOYEES.map((emp, idx) => (
+                            {employees.filter(emp => emp.branch === 'Both' || emp.branch === selectedBranch).map((emp, idx) => (
                               <motion.div
                                 key={emp.id}
                                 initial={{ opacity: 0, y: 20 }}
@@ -666,14 +655,20 @@ export const Booking = () => {
                                 >
                                   <div className="fw-bold small d-flex align-items-center justify-content-between">
                                     {emp.name}
-                                    <span className="text-saffron small">
-                                      ★ {emp.rating}
-                                    </span>
                                   </div>
-                                  <div className="x-small opacity-75">{emp.title}</div>
+                                  <div className="x-small opacity-75">{emp.role}</div>
                                 </button>
                               </motion.div>
                             ))}
+                            <motion.div className="col-md-4">
+                                <button
+                                  onClick={() => setSelectedEmployeeId('')}
+                                  className={`btn w-100 p-3 rounded-4 border text-start transition ${selectedEmployeeId === '' ? 'bg-dark text-white border-dark' : 'bg-white'}`}
+                                >
+                                  <div className="fw-bold small">No Preference</div>
+                                  <div className="x-small opacity-75">Any Available</div>
+                                </button>
+                            </motion.div>
                           </div>
                         </div>
                         <div className="d-flex justify-content-between align-items-center pt-3 border-top">
@@ -690,12 +685,12 @@ export const Booking = () => {
                             </motion.div>
                           </motion.div>
                           <motion.button
-                            whileHover={{ scale: 1.05, x: 5 }}
+                            whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => goToStep(3)}
-                            className="btn-premium"
+                            className="btn btn-warning px-5 py-3 rounded-pill fw-bold shadow-sm"
                           >
-                            Next: Pick Time <ChevronRight size={20} />
+                            Next: Pick Time <ChevronRight size={18} />
                           </motion.button>
                         </div>
                       </motion.div>
@@ -724,11 +719,6 @@ export const Booking = () => {
                         </motion.button>
                         <h2 className="fw-bold h3 mb-0">Pick Your Time</h2>
                       </div>
-                      <span className="badge bg-light text-dark border fw-normal d-none d-md-inline-block">
-                        {selectedBranch === 'Women' || selectedServices.some(s => s.name.toLowerCase().includes('groom'))
-                          ? 'Bookings open for 3 months'
-                          : 'Bookings open for 7 days'}
-                      </span>
                     </div>
 
                     <motion.div variants={itemVariants} className="date-scroller mb-5 custom-scrollbar">
@@ -759,7 +749,7 @@ export const Booking = () => {
 
                     <div className="time-sessions d-grid gap-5">
                       {['Morning', 'Evening'].filter(s => {
-                        if (selectedBranch === 'Women') return s === 'Evening'; // Afternoon for women
+                        if (selectedBranch === 'Women') return s === 'Evening'; // Actually afternoon slots are in PM
                         return true;
                       }).map((session) => (
                         <motion.div key={session} variants={itemVariants} className="session">
@@ -899,7 +889,7 @@ export const Booking = () => {
                         </div>
                         <div className="info-item">
                           <span className="info-item-label">Stylist</span>
-                          <span className="info-item-value">{EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</span>
+                          <span className="info-item-value">{employees.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</span>
                         </div>
                         <div className="info-item">
                           <span className="info-item-label">Location</span>
@@ -911,7 +901,7 @@ export const Booking = () => {
                         </div>
                       </div>
 
-                      <span className="summary-section-label">Services</span>
+                      <div className="summary-section-label">Services</div>
                       <div className="service-summary-list">
                         {selectedServices.map((s) => (
                           <div key={s.id} className="service-summary-row">

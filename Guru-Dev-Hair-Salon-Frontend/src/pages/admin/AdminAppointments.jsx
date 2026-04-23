@@ -238,14 +238,21 @@ export const AdminAppointments = () => {
                     <p className="small fw-bold text-dark mb-1">
                       {selectedEvent.services?.map(s => s.name).join(' + ') || 'Generic Service'}
                     </p>
-                    <div className="d-flex flex-wrap gap-1 mb-1">
+                    <div className="d-flex flex-wrap gap-1 mb-2">
                       {selectedEvent.services?.map((s, idx) => (
                         <span key={idx} className="badge bg-light text-dark border x-small fw-medium">
                           {s.name} (₹{s.price})
                         </span>
                       ))}
                     </div>
-                    <p className="x-small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
+                    <div className="d-flex align-items-center justify-content-between">
+                       <p className="x-small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
+                       {selectedEvent.employee && (
+                         <p className="x-small fw-bold text-dark mb-0">
+                           <User size={12} className="me-1" /> Professional: {selectedEvent.employee.name}
+                         </p>
+                       )}
+                    </div>
                   </div>
                 </div>
               </div>

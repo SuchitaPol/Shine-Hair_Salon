@@ -30,6 +30,9 @@ public class AppointmentService {
     @Autowired
     private SalonServiceRepository salonServiceRepository;
 
+    @Autowired
+    private com.hailsalon.repository.EmployeeRepository employeeRepository;
+
     @Transactional
     public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
         if (requestDto.getServiceIds() == null || requestDto.getServiceIds().isEmpty()) {
@@ -58,7 +61,12 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING);
         appointment.setTotalAmount(requestDto.getTotalAmount());
         appointment.setAmountPaid(requestDto.getAmountPaid());
-        appointment.setEmployeeId(requestDto.getEmployeeId());
+        
+        if (requestDto.getEmployeeId() != null) {
+            com.hailsalon.entity.Employee employee = employeeRepository.findById(requestDto.getEmployeeId())
+                    .orElseThrow(() -> new RuntimeException("Employee not found"));
+            appointment.setEmployee(employee);
+        }
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
 
@@ -69,7 +77,7 @@ public class AppointmentService {
 
         AppointmentResponseDto response = createBaseDto(savedAppointment);
         response.setServices(allServices.stream()
-                .map(s -> new SalonServiceResponseDto(
+                .map(s -> new com.hailsalon.dto.SalonServiceResponseDto(
                         s.getId(), s.getName(), s.getPrice(), s.getDuration(),
                         s.getBranch(), s.getCreatedAt(), s.getUpdatedAt()))
                 .collect(Collectors.toList()));
@@ -101,13 +109,13 @@ public class AppointmentService {
             // If the user meant UP TO 12:00 PM, then 11:30 is the last slot.
             
             if (!validMorning && !validEvening) {
-                throw new RuntimeException("Men's Salon bookings are only allowed between 9:00 AM - 12:00 PM and 5:00 PM - 8:00 PM");
+                throw new RuntimeException("Man Saloon bookings are only allowed between 9:00 AM - 12:00 PM and 5:00 PM - 8:00 PM");
             }
         } else if ("Women".equalsIgnoreCase(branch)) {
             // Women's: 1 PM - 4 PM
             boolean validAfternoon = isPM && (hour >= 1 && hour < 4);
             if (!validAfternoon) {
-                throw new RuntimeException("Women's Salon bookings are only allowed between 1:00 PM - 4:00 PM");
+                throw new RuntimeException("Women Saloon bookings are only allowed between 1:00 PM - 4:00 PM");
             }
         }
     }
@@ -128,17 +136,18 @@ public class AppointmentService {
             } else {
                 java.time.LocalDate maxDate = today.plusDays(7);
                 if (appointmentDate.isAfter(maxDate)) {
-                    throw new RuntimeException("Men's salon bookings are only allowed up to 7 days in advance");
+                    throw new RuntimeException("Man saloon bookings are only allowed up to 7 days in advance");
                 }
             }
         } else if ("Women".equalsIgnoreCase(branch)) {
             java.time.LocalDate maxDate = today.plusMonths(3);
             if (appointmentDate.isAfter(maxDate)) {
-                throw new RuntimeException("Women's salon bookings are allowed up to 3 months in advance");
+                throw new RuntimeException("Women saloon bookings are allowed up to 3 months in advance");
             }
         }
     }
 
+    @Transactional(readOnly = true)
     public List<AppointmentResponseDto> getAllAppointments() {
         List<Appointment> appointments = appointmentRepository.findAllByOrderByAppointmentDateDescCreatedAtDesc();
         List<SalonService> allServices = salonServiceRepository.findAll();
@@ -190,13 +199,28 @@ public class AppointmentService {
         dto.setStatus(appointment.getStatus());
         dto.setTotalAmount(appointment.getTotalAmount());
         dto.setAmountPaid(appointment.getAmountPaid());
-        dto.setEmployeeId(appointment.getEmployeeId());
+        
+        if (appointment.getEmployee() != null) {
+            com.hailsalon.entity.Employee emp = appointment.getEmployee();
+            dto.setEmployeeId(emp.getId());
+            
+            com.hailsalon.dto.EmployeeResponseDto empDto = new com.hailsalon.dto.EmployeeResponseDto();
+            empDto.setId(emp.getId());
+            empDto.setName(emp.getName());
+            empDto.setRole(emp.getRole());
+            empDto.setSkills(emp.getSkills());
+            empDto.setAvailability(emp.getAvailability());
+            empDto.setBranch(emp.getBranch());
+            dto.setEmployee(empDto);
+        }
+        
         dto.setCreatedAt(appointment.getCreatedAt());
         dto.setUpdatedAt(appointment.getUpdatedAt());
         dto.setServices(new ArrayList<>());
         return dto;
     }
 
+    @Transactional(readOnly = true)
     private AppointmentResponseDto mapToResponseDto(Appointment appointment) {
         AppointmentResponseDto dto = createBaseDto(appointment);
         List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
