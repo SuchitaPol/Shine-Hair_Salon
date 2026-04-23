@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
-import { LayoutDashboard, Calendar, Scissors, Settings, Megaphone, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu } from 'lucide-react';
 import '../../styles/layouts/AdminLayout.css';
 
 export const AdminLayout = () => {
@@ -11,6 +11,7 @@ export const AdminLayout = () => {
     { name: 'Dashboard', path: '/admin', icon: <LayoutDashboard size={20} /> },
     { name: 'Appointments', path: '/admin/appointments', icon: <Calendar size={20} /> },
     { name: 'Services', path: '/admin/services', icon: <Scissors size={20} /> },
+    { name: 'Employees', path: '/admin/employees', icon: <Users size={20} /> },
     { name: 'Schedules', path: '/admin/schedules', icon: <Settings size={20} /> },
     { name: 'Advertisements', path: '/admin/ads', icon: <Megaphone size={20} /> },
   ];

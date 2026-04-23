@@ -10,16 +10,44 @@ import { Contact } from "../pages/customer/Contact";
 import { AdminDashboard } from "../pages/admin/AdminDashboard";
 import { AdminAppointments } from "../pages/admin/AdminAppointments";
 import { AdminServices } from "../pages/admin/AdminServices";
+import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
 import { AdminAds } from "../pages/admin/AdminAdvertisements";
-import { SalonProvider } from "../store";
+import { SalonProvider, useSalonStore } from "../store";
 import { Toaster } from "../components/common/Toaster";
+import { getAllServices } from "../api/salonServiceApi";
+
+// Component to handle global data fetching
+const DataInitializer = ({ children }) => {
+  const { setServices, services } = useSalonStore();
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        if (services.length === 0) {
+          const data = await getAllServices();
+          setServices(data);
+        }
+      } catch (error) {
+        console.error("Error fetching services:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [setServices, services.length]);
+
+  return children;
+};
 
 // Wrapper to provide Context
 const Root = () => (
   <SalonProvider>
-    <Outlet />
-    <Toaster position="top-right" richColors />
+    <DataInitializer>
+      <Outlet />
+      <Toaster position="top-right" richColors />
+    </DataInitializer>
   </SalonProvider>
 );
 
@@ -46,6 +74,7 @@ export const router = createBrowserRouter([
           { index: true, Component: AdminDashboard },
           { path: "appointments", Component: AdminAppointments },
           { path: "services", Component: AdminServices },
+          { path: "employees", Component: AdminEmployees },
           { path: "schedules", Component: AdminSchedules },
           { path: "ads", Component: AdminAds },
         ],

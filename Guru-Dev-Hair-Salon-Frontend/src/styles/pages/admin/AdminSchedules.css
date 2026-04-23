@@ -1,16 +1,16 @@
 /* Admin Schedules Styles */
 
 .schedules-alert {
-  background-color: #fffcf0;
-  border-color: rgba(245, 158, 11, 0.25) !important;
+  background-color: var(--salon-primary-light);
+  border-color: rgba(255, 195, 0, 0.25) !important;
 }
 
 .schedules-info-icon {
-  color: #d97706;
+  color: var(--salon-primary);
 }
 
 .schedules-note-title {
-  color: #d97706;
+  color: var(--salon-dark);
 }
 
 /* Branch Cards Decorations */
@@ -23,7 +23,7 @@
 }
 
 .schedules-clock-bg-women {
-  color: #f59e0b;
+  color: var(--salon-accent);
 }
 
 .branch-letter-box {
@@ -37,7 +37,7 @@
 }
 
 .branch-letter-women {
-  background-color: #d97706;
+  background-color: var(--salon-primary);
 }
 
 /* Shift Cards */
@@ -46,12 +46,12 @@
 }
 
 .shift-card-women {
-  background-color: #fffcf0;
-  border-color: rgba(245, 158, 11, 0.1) !important;
+  background-color: var(--salon-primary-light);
+  border-color: rgba(255, 195, 0, 0.1) !important;
 }
 
 .shift-icon-women {
-  color: #d97706 !important;
+  color: var(--salon-primary) !important;
 }
 
 .time-pill-admin {
@@ -59,8 +59,8 @@
 }
 
 .time-pill-women {
-  color: #d97706 !important;
-  border-color: #fef3c7 !important;
+  color: var(--salon-dark) !important;
+  border-color: var(--salon-primary-light) !important;
 }
 
 /* Utilities & Animations */

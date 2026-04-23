@@ -17,13 +17,14 @@
 }
 
 .admin-nav-item.active {
-  background-color: rgba(245, 158, 11, 0.1) !important;
-  color: #f59e0b !important;
+  background-color: var(--salon-primary-light) !important;
+  color: var(--salon-dark) !important;
+  font-weight: 600;
 }
 
 .admin-nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: white !important;
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--salon-dark) !important;
 }
 
 .admin-header {
@@ -33,8 +34,8 @@
 .admin-profile-avatar {
   width: 32px;
   height: 32px;
-  background-color: #fef3c7;
-  color: #b45309;
+  background-color: var(--salon-accent);
+  color: var(--salon-dark);
 }
 
 .admin-content-container {
