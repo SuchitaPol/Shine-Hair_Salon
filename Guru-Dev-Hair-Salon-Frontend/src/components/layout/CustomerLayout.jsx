@@ -12,6 +12,7 @@ export const CustomerLayout = () => {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Contact', path: '/contact' },
+    { name: 'My Bookings', path: '/my-bookings' },
   ];
 
   return (

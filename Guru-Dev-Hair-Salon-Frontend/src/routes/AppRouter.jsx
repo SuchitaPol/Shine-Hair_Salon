@@ -7,6 +7,7 @@ import { About } from "../pages/customer/About";
 import { Services } from "../pages/customer/Services";
 import { Booking } from "../pages/customer/Booking";
 import { Contact } from "../pages/customer/Contact";
+import { MyBookings } from "../pages/customer/MyBookings";
 import { AdminDashboard } from "../pages/admin/AdminDashboard";
 import { AdminAppointments } from "../pages/admin/AdminAppointments";
 import { AdminServices } from "../pages/admin/AdminServices";
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { path: "services", Component: Services },
           { path: "booking", Component: Booking },
           { path: "contact", Component: Contact },
+          { path: "my-bookings", Component: MyBookings },
         ],
       },
       {

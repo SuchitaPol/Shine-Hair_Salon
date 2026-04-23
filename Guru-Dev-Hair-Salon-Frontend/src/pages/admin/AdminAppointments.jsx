@@ -9,10 +9,11 @@ import { toast } from 'sonner';
 import { Clock, User, Scissors, Check, X, XCircle, Loader2 } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi } from '../../api/appointmentApi';
+import { getAllRegularSchedules } from '../../api/scheduleApi';
 
 
 const locales = {
-   enUS,
+  enUS,
 }
 
 const localizer = dateFnsLocalizer({
@@ -26,6 +27,7 @@ const localizer = dateFnsLocalizer({
 export const AdminAppointments = () => {
   const { appointments, setAppointments, services, setServices, updateAppointmentStatus } = useSalonStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [schedules, setSchedules] = useState([]);
 
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [currentView, setCurrentView] = useState(Views.WEEK);
@@ -36,12 +38,14 @@ export const AdminAppointments = () => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [srvData, apptData] = await Promise.all([
+        const [srvData, apptData, scheduleData] = await Promise.all([
           getAllServices(),
-          getAllAppointments()
+          getAllAppointments(),
+          getAllRegularSchedules()
         ]);
         setServices(srvData);
         setAppointments(apptData);
+        setSchedules(scheduleData);
       } catch (err) {
         console.error('Admin Fetch Failed:', err);
       } finally {
@@ -60,13 +64,13 @@ export const AdminAppointments = () => {
 
       // Use the services list from the appointment object
       const appServices = app.services || [];
-      
+
       // Calculate total duration
       const totalDurationMinutes = appServices.reduce((sum, s) => {
         const match = s.duration?.match(/(\d+)/);
         return sum + (match ? parseInt(match[1], 10) : 45);
       }, 0) || 45;
-      
+
       const endTime = addMinutes(startTime, totalDurationMinutes);
       const serviceNames = appServices.map(s => s.name).join(' + ');
 
@@ -80,6 +84,35 @@ export const AdminAppointments = () => {
     });
   }, [appointments]);
 
+  const calendarBounds = useMemo(() => {
+    let minHour = 8; // Default 8 AM
+    let maxHour = 20; // Default 8 PM
+    
+    if (schedules && schedules.length > 0) {
+      let earliest = 24;
+      let latest = 0;
+      schedules.forEach(schedule => {
+        if (schedule.shifts && schedule.shifts.length > 0) {
+          schedule.shifts.forEach(shift => {
+            const startHour = parseInt(shift.startTime.split(':')[0], 10);
+            const endHour = parseInt(shift.endTime.split(':')[0], 10);
+            if (startHour < earliest) earliest = startHour;
+            if (endHour > latest) latest = endHour;
+          });
+        }
+      });
+      if (earliest < 24) minHour = earliest;
+      if (latest > 0) maxHour = latest;
+    }
+    
+    const minTime = new Date();
+    minTime.setHours(minHour, 0, 0);
+    const maxTime = new Date();
+    maxTime.setHours(maxHour, 0, 0);
+    
+    return { min: minTime, max: maxTime };
+  }, [schedules]);
+
   const handleSelectEvent = (event) => {
     setSelectedEvent(event.resource);
   };
@@ -90,10 +123,10 @@ export const AdminAppointments = () => {
         // Backend mapping: status needs to be uppercase for enum if sent as string
         const backendStatus = status.toUpperCase();
         const updated = await updateAppointmentStatusApi(selectedEvent.id, backendStatus);
-        
+
         updateAppointmentStatus(selectedEvent.id, status);
         setSelectedEvent({ ...selectedEvent, status });
-        
+
         if (status.toUpperCase() === 'CONFIRMED') {
           toast.success(`Appointment Confirmed! Confirmation notification triggered.`);
         } else if (status.toUpperCase() === 'REJECTED') {
@@ -101,7 +134,7 @@ export const AdminAppointments = () => {
         } else {
           toast.error(`Appointment Cancelled.`);
         }
-        
+
         setTimeout(() => setSelectedEvent(null), 800);
       } catch (err) {
         console.error('Status update failed:', err);
@@ -167,8 +200,8 @@ export const AdminAppointments = () => {
       <div className="card rounded-4 border shadow-sm p-4 bg-white flex-grow-1 calendar-card">
         {isLoading ? (
           <div className="d-flex flex-column align-items-center justify-content-center h-100 py-5 gap-3">
-             <Loader2 size={48} className="animate-spin text-primary" />
-             <p className="text-muted fw-medium">Loading appointments...</p>
+            <Loader2 size={48} className="animate-spin text-primary" />
+            <p className="text-muted fw-medium">Loading appointments...</p>
           </div>
         ) : (
           <Calendar
@@ -176,7 +209,7 @@ export const AdminAppointments = () => {
             events={events}
             startAccessor="start"
             endAccessor="end"
-            style={{ height: '100%', minHeight: 600 }}
+            style={{ height: 'calc(100vh - 300px)', minHeight: 600 }}
             view={currentView}
             onView={(view) => setCurrentView(view)}
             date={currentDate}
@@ -185,6 +218,11 @@ export const AdminAppointments = () => {
             defaultView={Views.WEEK}
             onSelectEvent={handleSelectEvent}
             eventPropGetter={eventPropGetter}
+            step={30}
+            timeslots={1}
+            dayLayoutAlgorithm="no-overlap"
+            min={calendarBounds.min}
+            max={calendarBounds.max}
             popup
           />
         )}
@@ -196,23 +234,22 @@ export const AdminAppointments = () => {
           <div className="card rounded-4 border-0 shadow-lg w-100 fade-in appointment-modal-card">
             <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
               <h3 className="h5 fw-bold text-dark mb-0">Appointment Details</h3>
-              <button 
-                onClick={() => setSelectedEvent(null)} 
+              <button
+                onClick={() => setSelectedEvent(null)}
                 className="btn btn-link text-muted p-0 shadow-none"
               >
                 <XCircle size={24} />
               </button>
             </div>
-            
+
             <div className="card-body p-4 d-grid gap-4">
               <div className="d-flex align-items-center justify-content-between">
-                 <span className={`badge rounded-pill fw-bold text-uppercase px-3 py-2 ${
-                    selectedEvent.status === 'PENDING' || selectedEvent.status === 'Pending' ? 'bg-primary bg-opacity-10 text-primary' :
+                <span className={`badge rounded-pill fw-bold text-uppercase px-3 py-2 ${selectedEvent.status === 'PENDING' || selectedEvent.status === 'Pending' ? 'bg-primary bg-opacity-10 text-primary' :
                     selectedEvent.status === 'CONFIRMED' || selectedEvent.status === 'Confirmed' ? 'bg-success bg-opacity-10 text-success' :
-                    'bg-danger bg-opacity-10 text-danger'
-                 }`}>
-                    {selectedEvent.status}
-                 </span>
+                      'bg-danger bg-opacity-10 text-danger'
+                  }`}>
+                  {selectedEvent.status}
+                </span>
               </div>
 
               <div className="d-grid gap-3 bg-light p-3 rounded-4 border">
@@ -254,7 +291,7 @@ export const AdminAppointments = () => {
 
                 <div className="row g-2 pt-2">
                   <div className="col-6">
-                    <button 
+                    <button
                       onClick={() => handleStatusUpdate('Rejected')}
                       className="btn btn-outline-danger w-100 rounded-3 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
                     >
@@ -262,7 +299,7 @@ export const AdminAppointments = () => {
                     </button>
                   </div>
                   <div className="col-6">
-                    <button 
+                    <button
                       onClick={() => handleStatusUpdate('Confirmed')}
                       className="btn btn-success w-100 rounded-3 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 border-0"
                     >
@@ -273,9 +310,9 @@ export const AdminAppointments = () => {
               ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' ? (
 
                 <div className="pt-2">
-                  <button 
+                  <button
                     onClick={() => {
-                      if(window.confirm('Are you sure you want to cancel this confirmed appointment?')) {
+                      if (window.confirm('Are you sure you want to cancel this confirmed appointment?')) {
                         handleStatusUpdate('Cancelled');
                       }
                     }}
@@ -286,7 +323,7 @@ export const AdminAppointments = () => {
                 </div>
               ) : (
                 <div className="pt-2 text-center">
-                   <p className="small text-muted fst-italic mb-0">This appointment is {selectedEvent.status.toLowerCase()}.</p>
+                  <p className="small text-muted fst-italic mb-0">This appointment is {selectedEvent.status.toLowerCase()}.</p>
                 </div>
               )}
             </div>

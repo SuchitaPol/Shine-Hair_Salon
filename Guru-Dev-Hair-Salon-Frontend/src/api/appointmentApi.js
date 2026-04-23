@@ -14,3 +14,13 @@ export const updateAppointmentStatusApi = async (id, status) => {
   const response = await apiClient.patch(`/appointments/${id}/status?status=${status}`);
   return response.data;
 };
+
+export const getAppointmentsByPhone = async (phoneNumber) => {
+  const response = await apiClient.get(`/appointments/phone/${phoneNumber}`);
+  return response.data;
+};
+
+export const rescheduleAppointmentApi = async (id, rescheduleData) => {
+  const response = await apiClient.patch(`/appointments/${id}/reschedule`, rescheduleData);
+  return response.data;
+};

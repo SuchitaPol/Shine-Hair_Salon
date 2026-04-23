@@ -9,4 +9,8 @@ import java.util.List;
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findAllByOrderByAppointmentDateDescCreatedAtDesc();
+    
+    List<Appointment> findByBranchAndAppointmentDate(String branch, java.time.LocalDate appointmentDate);
+    
+    List<Appointment> findByPhoneNumberOrderByAppointmentDateDescCreatedAtDesc(String phoneNumber);
 }

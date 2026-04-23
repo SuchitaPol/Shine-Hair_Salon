@@ -98,7 +98,7 @@
   border-radius: 2.5rem;
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: var(--shadow-premium);
-  overflow: hidden;
+  overflow: visible;
   transition: var(--transition-smooth);
   position: relative;
   z-index: 2;
@@ -111,6 +111,7 @@
   left: 0;
   right: 0;
   height: 4px;
+  border-radius: 2.5rem 2.5rem 0 0;
   background: linear-gradient(90deg, var(--salon-saffron), var(--salon-primary), var(--salon-saffron));
   background-size: 200% 100%;
   animation: shimmer 3s linear infinite;
@@ -447,16 +448,16 @@
   transform: scale(1.05);
 }
 
-.date-indicator {
+/* .date-indicator {
   position: absolute;
   bottom: -3px;
-  left: 50%;
+  left: 30%;
   transform: translateX(-50%);
   width: 30px;
   height: 3px;
   background: var(--salon-saffron);
   border-radius: 3px;
-}
+} */
 
 /* Enhanced Time Slots */
 .time-grid {
