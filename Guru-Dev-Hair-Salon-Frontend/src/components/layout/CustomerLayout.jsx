@@ -12,18 +12,19 @@ export const CustomerLayout = () => {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Contact', path: '/contact' },
+    { name: 'My Bookings', path: '/my-bookings' },
   ];
 
   return (
-    <div className="min-vh-100 d-flex flex-column bg-light text-dark font-sans">
-      <header className="bg-white shadow-sm sticky-top customer-layout-header">
+    <div className="customer-layout-wrapper">
+      <header className="customer-header">
         <div className="container">
           <div className="d-flex justify-content-between align-items-center customer-nav-container">
             <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
-              <div className="d-flex align-items-center justify-content-center rounded text-white customer-logo-icon">
+              <div className="customer-logo-icon">
                 <Scissors size={24} />
               </div>
-              <span className="h4 fw-bold text-dark mb-0">Luxe <span className="customer-brand-luxe">Salon</span></span>
+              <span className="h4 fw-bold customer-brand-name mb-0">Luxe <span className="customer-brand-luxe">Salon</span></span>
             </Link>
 
             {/* Desktop Nav */}
@@ -32,8 +33,8 @@ export const CustomerLayout = () => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`text-decoration-none small fw-medium transition customer-nav-link ${
-                    location.pathname === link.path ? 'active' : 'text-secondary hover-warning'
+                  className={`text-decoration-none customer-nav-link ${
+                    location.pathname === link.path ? 'active' : ''
                   }`}
                 >
                   {link.name}
@@ -41,7 +42,7 @@ export const CustomerLayout = () => {
               ))}
               <Link
                 to="/booking"
-                className="btn btn-warning rounded-pill px-4 py-2 fw-medium d-flex align-items-center gap-2 shadow-sm text-white btn-customer-primary"
+                className="btn customer-btn-primary"
               >
                 <CalendarIcon size={18} />
                 Book Appointment
@@ -52,7 +53,7 @@ export const CustomerLayout = () => {
             <div className="d-md-none d-flex align-items-center">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="btn btn-link text-secondary p-0 shadow-none"
+                className="btn btn-link customer-mobile-toggle p-0 shadow-none"
               >
                 {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
               </button>
@@ -62,15 +63,15 @@ export const CustomerLayout = () => {
 
         {/* Mobile Nav */}
         {isMenuOpen && (
-          <div className="d-md-none bg-white border-top p-4 shadow-lg">
+          <div className="customer-mobile-nav">
             <div className="d-grid gap-2">
               {links.map((link) => (
                 <Link
                   key={link.name}
                   to={link.path}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`px-3 py-3 rounded text-decoration-none fw-medium transition customer-nav-link ${
-                    location.pathname === link.path ? 'customer-nav-mobile-active' : 'text-secondary hover-light'
+                  className={`customer-nav-link-mobile ${
+                    location.pathname === link.path ? 'active' : ''
                   }`}
                 >
                   {link.name}
@@ -79,7 +80,7 @@ export const CustomerLayout = () => {
               <Link
                 to="/booking"
                 onClick={() => setIsMenuOpen(false)}
-                className="btn btn-warning mt-3 py-3 rounded fw-medium text-white btn-customer-primary"
+                className="btn customer-btn-primary mt-3"
               >
                 Book Appointment
               </Link>
@@ -88,7 +89,7 @@ export const CustomerLayout = () => {
         )}
       </header>
 
-      <main className="flex-grow-1 d-flex flex-column">
+      <main className="customer-main-content">
         <Outlet />
       </main>
 
@@ -101,7 +102,7 @@ export const CustomerLayout = () => {
                   <div className="footer-logo-icon">
                     <Scissors size={20} />
                   </div>
-                  <span className="h4 fw-bold text-white mb-0">Luxe <span className="text-gold">Salon</span></span>
+                  <span className="h4 fw-bold text-white mb-0">Luxe <span className="customer-accent-text">Salon</span></span>
                 </div>
                 <p className="footer-about-text">
                   Redefining the art of grooming since 2008. We provide a sanctuary of style where precision meets passion for both men and women.
@@ -142,15 +143,15 @@ export const CustomerLayout = () => {
               <h3 className="footer-heading">Contact Us</h3>
               <ul className="footer-contact-info">
                 <li>
-                  <MapPin size={16} className="text-gold" />
+                  <MapPin size={16} className="customer-accent-text" />
                   <span>123 Style Avenue, Fashion District</span>
                 </li>
                 <li>
-                  <Phone size={16} className="text-gold" />
+                  <Phone size={16} className="customer-accent-text" />
                   <span>+91 98765 43210</span>
                 </li>
                 <li>
-                  <Mail size={16} className="text-gold" />
+                  <Mail size={16} className="customer-accent-text" />
                   <span>hello@luxesalon.com</span>
                 </li>
               </ul>
@@ -163,7 +164,7 @@ export const CustomerLayout = () => {
               <div className="footer-legal-links">
                 <a href="#">Privacy Policy</a>
                 <a href="#">Terms of Service</a>
-                <Link to="/admin" className="text-gold text-decoration-none">Admin Portal</Link>
+                <Link to="/admin" className="customer-accent-text text-decoration-none">Admin Portal</Link>
               </div>
             </div>
           </div>

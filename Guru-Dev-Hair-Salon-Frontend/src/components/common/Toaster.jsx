@@ -10,9 +10,9 @@ const Toaster = ({ ...props }) => {
       className="toaster group"
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-bg": "#ffffff",
+          "--normal-text": "#333333",
+          "--normal-border": "#FFD400",
         }
       }
       {...props}

@@ -17,16 +17,16 @@ export const AdminLayout = () => {
   ];
 
   return (
-    <div className="min-vh-100 bg-light d-flex overflow-hidden">
+    <div className="admin-layout-wrapper">
       {/* Sidebar */}
       <aside 
-        className={`bg-dark text-white-50 d-flex flex-column admin-layout-sidebar ${
-          sidebarOpen ? 'translate-x-0 open' : 'z-3'
-        } d-md-flex position-md-relative`}
+        className={`admin-sidebar ${
+          sidebarOpen ? 'open' : ''
+        }`}
       >
-        <div className="d-flex align-items-center px-4 border-bottom border-secondary admin-sidebar-header">
+        <div className="admin-sidebar-header">
           <span className="h5 fw-bold text-white d-flex align-items-center gap-2 mb-0">
-            <span style={{ color: '#f59e0b' }}>Admin</span> Panel
+            <span className="admin-accent-text">Admin</span> Panel
           </span>
         </div>
         
@@ -36,7 +36,7 @@ export const AdminLayout = () => {
               <Link
                 key={item.name}
                 to={item.path}
-                className={`d-flex align-items-center gap-3 px-3 py-2 rounded text-decoration-none small fw-medium transition admin-nav-item ${
+                className={`admin-nav-item ${
                   location.pathname === item.path ? 'active' : ''
                 }`}
               >
@@ -47,8 +47,8 @@ export const AdminLayout = () => {
           </div>
         </nav>
 
-        <div className="p-4 border-top border-secondary">
-          <Link to="/" className="d-flex align-items-center gap-3 px-3 py-2 rounded text-decoration-none small fw-medium text-white-50 transition admin-nav-item">
+        <div className="p-4 admin-sidebar-footer">
+          <Link to="/" className="admin-nav-item text-white-50">
             <LogOut size={20} />
             Back to Website
           </Link>
@@ -56,8 +56,8 @@ export const AdminLayout = () => {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-grow-1 d-flex flex-column min-width-0">
-        <header className="bg-white border-bottom d-flex align-items-center justify-content-between px-4 sticky-top z-1 admin-header">
+      <div className="admin-main-container">
+        <header className="admin-header">
           <div className="d-flex align-items-center gap-3">
             <button 
               className="d-md-none btn btn-link text-secondary p-0"
@@ -70,15 +70,15 @@ export const AdminLayout = () => {
             </h1>
           </div>
           <div className="d-flex align-items-center gap-2">
-            <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold small admin-profile-avatar">
+            <div className="admin-profile-avatar">
               A
             </div>
             <span className="small fw-medium text-secondary d-none d-sm-block">Admin User</span>
           </div>
         </header>
 
-        <main className="flex-grow-1 p-4 overflow-auto">
-          <div className="container-fluid admin-content-container">
+        <main className="admin-content">
+          <div className="container-fluid">
             <Outlet />
           </div>
         </main>
@@ -87,7 +87,7 @@ export const AdminLayout = () => {
       {/* Mobile overlay */}
       {sidebarOpen && typeof window !== 'undefined' && window.innerWidth < 768 && (
         <div 
-          className="position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-50 d-md-none mobile-overlay"
+          className="admin-mobile-overlay"
           onClick={() => setSidebarOpen(false)}
         />
       )}

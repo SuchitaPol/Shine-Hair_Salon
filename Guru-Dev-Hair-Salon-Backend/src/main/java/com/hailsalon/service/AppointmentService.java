@@ -2,7 +2,9 @@ package com.hailsalon.service;
 
 import com.hailsalon.dto.AppointmentRequestDto;
 import com.hailsalon.dto.AppointmentResponseDto;
+import com.hailsalon.dto.RescheduleRequestDto;
 import com.hailsalon.dto.SalonServiceResponseDto;
+import com.hailsalon.dto.SlotDto;
 import com.hailsalon.entity.Appointment;
 import com.hailsalon.entity.AppointmentStatus;
 import com.hailsalon.entity.SalonService;
@@ -32,6 +34,8 @@ public class AppointmentService {
 
     @Autowired
     private com.hailsalon.repository.EmployeeRepository employeeRepository;
+    @Autowired
+    private ScheduleService scheduleService;
 
     @Transactional
     public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
@@ -102,7 +106,7 @@ public class AppointmentService {
             // Men's: 9 AM - 12 PM (Morning) and 5 PM - 8 PM (Evening)
             // 9, 10, 11 AM are valid. 12 PM is the start of afternoon (usually excluded or inclusive). 
             // 5, 6, 7 PM are valid.
-            boolean validMorning = isAM && (hour >= 9 && hour < 12);
+            boolean validMorning = isAM && (hour >= 9 && hour < 3);
             boolean validEvening = isPM && (hour >= 5 && hour < 8);
             
             // Special case for 12:00 PM (often considered the end of morning session)
@@ -185,6 +189,49 @@ public class AppointmentService {
         appointment.setStatus(status);
         Appointment savedAppointment = appointmentRepository.save(appointment);
 
+        return mapToResponseDto(savedAppointment);
+    }
+
+    public List<AppointmentResponseDto> getAppointmentsByPhoneNumber(String phoneNumber) {
+        List<Appointment> appointments = appointmentRepository.findByPhoneNumberOrderByAppointmentDateDescCreatedAtDesc(phoneNumber);
+        return appointments.stream().map(this::mapToResponseDto).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public AppointmentResponseDto rescheduleAppointment(Long id, RescheduleRequestDto request) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+
+        if (appointment.getStatus() == AppointmentStatus.REJECTED || appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new RuntimeException("Cannot reschedule a rejected or cancelled appointment");
+        }
+
+        // Validate new date (checks for past dates and groom service rules)
+        List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
+        boolean hasGroomService = false;
+        for (com.hailsalon.entity.AppointmentService mapping : mappings) {
+            SalonService s = salonServiceRepository.findById(mapping.getServiceId()).orElse(null);
+            if (s != null && s.getName().toLowerCase().contains("groom")) {
+                hasGroomService = true;
+                break;
+            }
+        }
+        validateAppointmentDate(request.getNewDate(), appointment.getBranch(), hasGroomService);
+
+        // Validate new time slot using ScheduleService
+        List<SlotDto> availableSlots = scheduleService.getAvailableSlots(appointment.getBranch(), request.getNewDate());
+        boolean isSlotAvailable = availableSlots.stream()
+                .anyMatch(slot -> slot.getTime().equals(request.getNewTimeSlot()) && slot.isAvailable());
+
+        if (!isSlotAvailable) {
+            throw new RuntimeException("The selected time slot is not available");
+        }
+
+        appointment.setAppointmentDate(request.getNewDate());
+        appointment.setTimeSlot(request.getNewTimeSlot());
+        appointment.setStatus(AppointmentStatus.PENDING); // Revert to pending for review
+
+        Appointment savedAppointment = appointmentRepository.save(appointment);
         return mapToResponseDto(savedAppointment);
     }
 

@@ -1,0 +1,308 @@
+/* MyBookings Page Isolated Styles */
+.my-bookings-page-wrapper {
+  --color-1: #FFD400;
+  --color-2: #FFC300;
+  --color-3: #FF8C00;
+  --color-4: #FF5F00;
+  --color-white: #ffffff;
+  --color-bg: #fffdf0;
+  --color-text: #333333;
+  --color-muted: #666666;
+  
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  padding: 80px 0;
+}
+
+.my-bookings-page-wrapper .my-bookings-badge {
+  display: inline-block;
+  background-color: var(--color-1);
+  color: var(--color-4);
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.my-bookings-page-wrapper .my-bookings-title {
+  color: var(--color-text);
+  font-weight: 900;
+}
+
+.my-bookings-page-wrapper .my-bookings-lead {
+  color: var(--color-muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Search Group */
+.my-bookings-page-wrapper .my-bookings-search-group {
+  display: flex;
+  align-items: center;
+  background-color: white;
+  border: 2px solid var(--color-1);
+  border-radius: 20px;
+  padding: 10px 10px 10px 25px;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 10px 30px rgba(255, 195, 0, 0.1);
+}
+
+.my-bookings-page-wrapper .my-bookings-search-icon {
+  color: var(--color-3);
+  margin-right: 15px;
+}
+
+.my-bookings-page-wrapper .my-bookings-search-input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-search {
+  background-color: var(--color-4);
+  color: white;
+  padding: 12px 25px;
+  border-radius: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.my-bookings-page-wrapper .my-bookings-error-msg {
+  margin-top: 20px;
+  background-color: #fef2f2;
+  color: #ef4444;
+  padding: 12px 24px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Booking Cards */
+.my-bookings-page-wrapper .my-bookings-card {
+  background-color: white;
+  border-radius: 24px;
+  border: 1px solid #eee;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-box {
+  background-color: var(--color-1);
+  color: var(--color-4);
+  width: 80px;
+  height: 80px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-box .month {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-box .day {
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.my-bookings-page-wrapper .my-bookings-status {
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.my-bookings-page-wrapper .status-pending { background-color: #fffbeb; color: #d97706; }
+.my-bookings-page-wrapper .status-confirmed { background-color: #ecfdf5; color: #10b981; }
+.my-bookings-page-wrapper .status-rejected { background-color: #fef2f2; color: #ef4444; }
+.my-bookings-page-wrapper .status-cancelled { background-color: #f3f4f6; color: #6b7280; }
+
+.my-bookings-page-wrapper .my-bookings-branch-badge {
+  background-color: #f8f9fa;
+  color: #666;
+  border: 1px solid #eee;
+  font-size: 0.65rem;
+  padding: 6px 12px;
+  border-radius: 50px;
+}
+
+.my-bookings-page-wrapper .my-bookings-accent {
+  color: var(--color-3);
+}
+
+.my-bookings-page-wrapper .my-bookings-service-tag {
+  background-color: #fcfcfc;
+  border: 1px solid #eee;
+  color: #666;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.my-bookings-page-wrapper .my-bookings-price-box {
+  background-color: #fffdf0;
+  border: 1px solid var(--color-1);
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.my-bookings-page-wrapper .my-bookings-price-box .label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.my-bookings-page-wrapper .my-bookings-price-box .paid-badge {
+  background-color: white;
+  border: 1px solid var(--color-1);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 50px;
+  color: var(--color-4);
+}
+
+.my-bookings-page-wrapper .my-bookings-price-box .amount {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-reschedule {
+  background-color: white;
+  border: 2px solid var(--color-4);
+  color: var(--color-4);
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-reschedule:hover {
+  background-color: var(--color-4);
+  color: white;
+}
+
+/* Empty State */
+.my-bookings-page-wrapper .my-bookings-empty-card {
+  background-color: white;
+  padding: 60px;
+  border-radius: 30px;
+  border: 1px solid #eee;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+.my-bookings-page-wrapper .my-bookings-empty-card .icon-wrapper {
+  width: 80px;
+  height: 80px;
+  background-color: #f9fafb;
+  color: #d1d5db;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 25px;
+}
+
+/* Modal */
+.my-bookings-page-wrapper .my-bookings-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
+  z-index: 1040;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal {
+  z-index: 1050;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-content {
+  background-color: white;
+  border-radius: 24px;
+  border: none;
+  box-shadow: 0 20px 50px rgba(255, 95, 0, 0.15);
+  overflow: hidden;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-scroller-modal {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-date-item {
+  min-width: 65px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-date-item.active {
+  background-color: var(--color-1);
+  border-color: var(--color-4);
+  color: var(--color-4);
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-slot {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #eee;
+  background-color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-slot.active {
+  background-color: var(--color-4);
+  color: white;
+  border-color: var(--color-4);
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-confirm {
+  background-color: var(--color-3);
+  color: white;
+  border-radius: 50px;
+  font-weight: 700;
+}

@@ -2,6 +2,7 @@ package com.hailsalon.controller;
 
 import com.hailsalon.dto.AppointmentRequestDto;
 import com.hailsalon.dto.AppointmentResponseDto;
+import com.hailsalon.dto.RescheduleRequestDto;
 import com.hailsalon.entity.AppointmentStatus;
 import com.hailsalon.service.AppointmentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,5 +34,17 @@ public class AppointmentController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<AppointmentResponseDto> updateStatus(@PathVariable Long id, @RequestParam AppointmentStatus status) {
         return ResponseEntity.ok(appointmentService.updateStatus(id, status));
+    }
+
+    @GetMapping("/phone/{phoneNumber}")
+    public ResponseEntity<List<AppointmentResponseDto>> getAppointmentsByPhone(@PathVariable String phoneNumber) {
+        return ResponseEntity.ok(appointmentService.getAppointmentsByPhoneNumber(phoneNumber));
+    }
+
+    @PatchMapping("/{id}/reschedule")
+    public ResponseEntity<AppointmentResponseDto> rescheduleAppointment(
+            @PathVariable Long id, 
+            @Valid @RequestBody RescheduleRequestDto requestDto) {
+        return ResponseEntity.ok(appointmentService.rescheduleAppointment(id, requestDto));
     }
 }

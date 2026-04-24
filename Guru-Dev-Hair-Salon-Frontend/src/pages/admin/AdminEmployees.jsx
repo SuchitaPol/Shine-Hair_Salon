@@ -108,31 +108,29 @@ export const AdminEmployees = () => {
   });
 
   return (
-    <div className="d-grid gap-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div className="admin-employees-wrapper">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h2 className="h4 fw-bold text-dark mb-1">Employees Management</h2>
           <p className="small text-muted mb-0">Manage salon professionals, roles, and assigned services.</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="btn btn-dark px-4 py-2 rounded-3 fw-bold d-flex align-items-center gap-2 shadow-sm border-0 btn-add-employee"
+          className="btn admin-employees-btn-add"
         >
           <Plus size={20} /> Add Employee
         </button>
       </div>
 
-      <div className="card rounded-4 border shadow-sm bg-white overflow-hidden">
-        <div className="p-3 border-bottom bg-light bg-opacity-50">
+      <div className="admin-employees-card">
+        <div className="admin-employees-filter-bar">
           <div className="row g-3">
             <div className="col-md-6">
-              <div className="input-group input-group-sm">
-                <span className="input-group-text bg-white border-end-0">
-                  <Search size={18} className="text-muted" />
-                </span>
+              <div className="admin-employees-search-group">
+                <Search size={18} className="text-muted" />
                 <input 
                   type="text" 
-                  className="form-control border-start-0 shadow-none" 
+                  className="admin-employees-search-input" 
                   placeholder="Search by name or role..." 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -143,7 +141,7 @@ export const AdminEmployees = () => {
               <div className="d-flex align-items-center gap-2">
                 <Filter size={18} className="text-muted" />
                 <select 
-                  className="form-select form-select-sm shadow-none w-auto"
+                  className="form-select form-select-sm admin-employees-select"
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
                 >
@@ -158,8 +156,8 @@ export const AdminEmployees = () => {
 
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
-            <thead className="table-header-admin">
-              <tr className="text-muted small fw-bold text-uppercase">
+            <thead>
+              <tr className="admin-employees-table-header">
                 <th className="px-4 py-3 border-0">Professional</th>
                 <th className="px-4 py-3 border-0">Role & Branch</th>
                 <th className="px-4 py-3 border-0">Skills</th>
@@ -181,44 +179,37 @@ export const AdminEmployees = () => {
                 <tr key={emp.id}>
                   <td className="px-4 py-3">
                     <div className="d-flex align-items-center gap-3">
-                      <div className="rounded-circle bg-warning bg-opacity-10 text-warning d-flex align-items-center justify-content-center fw-bold emp-avatar">
+                      <div className="admin-employees-avatar">
                         {emp.name.charAt(0)}
                       </div>
                       <div>
                         <div className="fw-bold text-dark">{emp.name}</div>
-                        <div className="x-small text-muted">{emp.availability || 'Full-time'}</div>
+                        <div className="admin-employees-subtext">{emp.availability || 'Full-time'}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="small fw-medium text-dark">{emp.role}</div>
-                    <span className={`badge rounded-pill x-small fw-bold text-uppercase px-2 py-1 border mt-1 ${
-                      emp.branch === 'Men' ? 'badge-service-men' : 
-                      emp.branch === 'Women' ? 'badge-service-women' :
-                      'badge-service-unisex'
-                    }`}>
+                    <span className={`badge admin-employees-badge ${emp.branch.toUpperCase()}`}>
                       {emp.branch === 'Both' ? 'Unisex' : emp.branch}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="small text-muted text-truncate" style={{ maxWidth: '200px' }}>
+                    <div className="admin-employees-skills-text">
                       {emp.skills || 'General Salon Services'}
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="d-flex flex-wrap gap-1">
                       {emp.services.slice(0, 2).map(s => (
-                        <span key={s.id} className="badge bg-light text-dark border fw-normal x-small">
+                        <span key={s.id} className="admin-employees-service-tag">
                           {s.name}
                         </span>
                       ))}
                       {emp.services.length > 2 && (
-                        <span className="badge bg-light text-muted border fw-normal x-small">
+                        <span className="admin-employees-service-tag count">
                           +{emp.services.length - 2} more
                         </span>
-                      )}
-                      {emp.services.length === 0 && (
-                        <span className="text-muted x-small fst-italic">None assigned</span>
                       )}
                     </div>
                   </td>
@@ -226,13 +217,13 @@ export const AdminEmployees = () => {
                     <div className="d-flex align-items-center justify-content-end gap-1">
                       <button 
                         onClick={() => handleOpenModal(emp)}
-                        className="btn btn-link text-muted p-2 rounded-3 shadow-none border-0 btn-action-edit"
+                        className="btn admin-employees-btn-action"
                       >
                         <Edit2 size={18} />
                       </button>
                       <button 
                         onClick={() => handleDelete(emp.id)}
-                        className="btn btn-link text-muted p-2 rounded-3 shadow-none border-0 btn-action-delete"
+                        className="btn admin-employees-btn-action-delete"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -254,119 +245,105 @@ export const AdminEmployees = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-50 d-flex align-items-center justify-content-center p-3" style={{ zIndex: 1060 }}>
-          <div className="card rounded-4 border-0 shadow-lg w-100 fade-in" style={{ maxWidth: '600px', maxH: '90vh' }}>
-            <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+        <div className="admin-employees-modal-overlay">
+          <div className="admin-employees-modal-card">
+            <div className="admin-employees-modal-header">
               <h3 className="h5 fw-bold text-dark mb-0">{editingId ? 'Edit Professional' : 'Add New Professional'}</h3>
               <button 
                 onClick={() => setIsModalOpen(false)} 
-                className="btn btn-link text-muted p-0 shadow-none border-0"
-              >
-                <X size={24} />
-              </button>
+                className="btn-close"
+              />
             </div>
-            <form onSubmit={handleSubmit} className="overflow-auto" style={{ maxHeight: 'calc(90vh - 100px)' }}>
-              <div className="card-body p-4 d-grid gap-3">
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label small fw-bold text-muted text-uppercase">Full Name</label>
-                    <input 
-                      type="text" required 
-                      value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                      className="form-control border-light bg-light rounded-3 shadow-none p-2"
-                      placeholder="e.g. John Doe"
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label small fw-bold text-muted text-uppercase">Role</label>
-                    <input 
-                      type="text" required 
-                      value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
-                      className="form-control border-light bg-light rounded-3 shadow-none p-2"
-                      placeholder="e.g. Senior Stylist"
-                    />
-                  </div>
-                </div>
-
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label small fw-bold text-muted text-uppercase">Availability</label>
-                    <input 
-                      type="text" 
-                      value={formData.availability} onChange={e => setFormData({...formData, availability: e.target.value})}
-                      className="form-control border-light bg-light rounded-3 shadow-none p-2"
-                      placeholder="e.g. Mon-Fri, 9AM-6PM"
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label small fw-bold text-muted text-uppercase">Branch</label>
-                    <select 
-                      value={formData.branch} onChange={e => setFormData({...formData, branch: e.target.value})}
-                      className="form-select border-light bg-light rounded-3 shadow-none p-2"
-                    >
-                      <option value="Both">Both Branches</option>
-                      <option value="Men">Man Saloon Only</option>
-                      <option value="Women">Women Saloon Only</option>                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="form-label small fw-bold text-muted text-uppercase">Skills</label>
-                  <textarea 
-                    rows="2"
-                    value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})}
-                    className="form-control border-light bg-light rounded-3 shadow-none p-2"
-                    placeholder="e.g. Haircut, Coloring, Beard Styling..."
+            <form onSubmit={handleSubmit} className="admin-employees-modal-body">
+              <div className="row g-3 mb-3">
+                <div className="col-md-6">
+                  <label className="admin-employees-form-label">Full Name</label>
+                  <input 
+                    type="text" required 
+                    value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
+                    className="form-control admin-employees-input"
+                    placeholder="e.g. John Doe"
                   />
                 </div>
+                <div className="col-md-6">
+                  <label className="admin-employees-form-label">Role</label>
+                  <input 
+                    type="text" required 
+                    value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
+                    className="form-control admin-employees-input"
+                    placeholder="e.g. Senior Stylist"
+                  />
+                </div>
+              </div>
 
-                <div>
-                  <label className="form-label small fw-bold text-muted text-uppercase d-block mb-2">Assign Services</label>
-                  <div className="bg-light rounded-4 p-3 border overflow-auto" style={{ maxHeight: '200px' }}>
-                    <div className="row g-2">
-                      {services.filter(s => formData.branch === 'Both' || s.branch === formData.branch || s.branch === 'Both').map(service => (
-                        <div key={service.id} className="col-md-6">
-                          <div 
-                            className={`p-2 rounded-3 border transition-all cursor-pointer d-flex align-items-center justify-content-between ${
-                              formData.serviceIds.includes(service.id) 
-                                ? 'bg-white border-warning shadow-sm' 
-                                : 'bg-transparent border-light'
-                            }`}
-                            onClick={() => toggleService(service.id)}
-                          >
-                            <span className="small text-dark text-truncate me-2">{service.name}</span>
-                            {formData.serviceIds.includes(service.id) ? (
-                              <Check size={14} className="text-warning flex-shrink-0" />
-                            ) : (
-                              <div className="rounded-circle border flex-shrink-0" style={{ width: '14px', height: '14px' }}></div>
-                            )}
-                          </div>
+              <div className="row g-3 mb-3">
+                <div className="col-md-6">
+                  <label className="admin-employees-form-label">Availability</label>
+                  <input 
+                    type="text" 
+                    value={formData.availability} onChange={e => setFormData({...formData, availability: e.target.value})}
+                    className="form-control admin-employees-input"
+                    placeholder="e.g. Mon-Fri, 9AM-6PM"
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="admin-employees-form-label">Branch</label>
+                  <select 
+                    value={formData.branch} onChange={e => setFormData({...formData, branch: e.target.value})}
+                    className="form-select admin-employees-input"
+                  >
+                    <option value="Both">Both Branches</option>
+                    <option value="Men">Man Saloon Only</option>
+                    <option value="Women">Women Saloon Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mb-3">
+                <label className="admin-employees-form-label">Skills</label>
+                <textarea 
+                  rows="2"
+                  value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})}
+                  className="form-control admin-employees-input"
+                  placeholder="e.g. Haircut, Coloring..."
+                />
+              </div>
+
+              <div className="mb-4">
+                <label className="admin-employees-form-label d-block mb-2">Assign Services</label>
+                <div className="admin-employees-services-grid">
+                  <div className="row g-2">
+                    {services.filter(s => formData.branch === 'Both' || s.branch === formData.branch || s.branch === 'Both').map(service => (
+                      <div key={service.id} className="col-md-6">
+                        <div 
+                          className={`admin-employees-service-item ${formData.serviceIds.includes(service.id) ? 'active' : ''}`}
+                          onClick={() => toggleService(service.id)}
+                        >
+                          <span className="name">{service.name}</span>
+                          {formData.serviceIds.includes(service.id) && (
+                            <Check size={14} className="icon" />
+                          )}
                         </div>
-                      ))}
-                      {services.length === 0 && (
-                        <div className="col-12 text-center py-3 text-muted small fst-italic">
-                          No services found for this branch.
-                        </div>
-                      )}
-                    </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
+              </div>
 
-                <div className="d-flex gap-2 pt-3">
-                  <button 
-                    type="button" 
-                    onClick={() => setIsModalOpen(false)} 
-                    className="flex-grow-1 btn btn-light rounded-3 fw-bold py-2 border shadow-none"
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    type="submit" 
-                    className="flex-grow-1 btn btn-dark rounded-3 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 border-0 shadow-none"
-                  >
-                    <Check size={20} /> {editingId ? 'Save Changes' : 'Add Employee'}
-                  </button>
-                </div>
+              <div className="d-flex gap-2">
+                <button 
+                  type="button" 
+                  onClick={() => setIsModalOpen(false)} 
+                  className="btn admin-employees-btn-cancel flex-grow-1"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn admin-employees-btn-submit flex-grow-1"
+                >
+                  <Check size={20} className="me-1" /> {editingId ? 'Save Changes' : 'Add Employee'}
+                </button>
               </div>
             </form>
           </div>

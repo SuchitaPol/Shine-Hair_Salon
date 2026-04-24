@@ -1,63 +1,121 @@
-/* Admin Dashboard Styles */
-
-.kpi-icon-box {
-  width: 48px;
-  height: 48px;
+/* Admin Dashboard Isolated Styles */
+.admin-dashboard-wrapper {
+  --color-1: #FFD400;
+  --color-2: #FFC300;
+  --color-3: #FF8C00;
+  --color-4: #FF5F00;
+  --color-white: #ffffff;
+  --color-text: #333333;
+  --color-muted: #666666;
 }
 
-.kpi-icon-today {
-  background-color: var(--salon-primary-light);
-  color: var(--salon-primary);
+/* KPI Cards */
+.admin-dashboard-wrapper .admin-kpi-card {
+  background-color: white;
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid #eee;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+  transition: transform 0.3s ease;
+  height: 100%;
 }
 
-.kpi-icon-total {
-  background-color: #eff6ff;
-  color: #2563eb;
+.admin-dashboard-wrapper .admin-kpi-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-2);
 }
 
-.kpi-icon-revenue {
-  background-color: #f0fdf4;
-  color: #16a34a;
+.admin-dashboard-wrapper .admin-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  letter-spacing: 1px;
+  margin-bottom: 5px;
 }
 
-.kpi-icon-ads {
-  background-color: #faf5ff;
-  color: #9333ea;
+.admin-dashboard-wrapper .admin-kpi-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.dashboard-chart-container {
-  height: 300px;
+.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: #fffdf0; color: var(--color-3); }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: #f0f7ff; color: #3b82f6; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-3 { background-color: #f0fdf4; color: #10b981; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: #fff1f2; color: var(--color-4); }
+
+/* Charts and Schedule */
+.admin-dashboard-wrapper .admin-chart-card,
+.admin-dashboard-wrapper .admin-schedule-card {
+  background-color: white;
+  border-radius: 24px;
+  padding: 30px;
+  border: 1px solid #eee;
+  height: 100%;
 }
 
-.today-schedule-list {
-  max-height: 300px;
+.admin-dashboard-wrapper .admin-chart-container {
+  height: 350px;
 }
 
-.schedule-time-box {
-  min-width: 70px;
+.admin-dashboard-wrapper .admin-schedule-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
 }
 
-.schedule-hour-text {
-  font-size: 12px;
+.admin-dashboard-wrapper .admin-empty-schedule {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--color-muted);
 }
 
-.schedule-period-text {
-  font-size: 10px;
+.admin-dashboard-wrapper .admin-schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background-color: #fcfcfc;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
 }
 
-.schedule-service-text {
-  font-size: 11px;
+.admin-dashboard-wrapper .admin-schedule-item:hover {
+  border-color: var(--color-1);
+  background-color: #fffdf0;
 }
 
-.transition {
-  transition: all 0.3s ease-in-out;
+.admin-dashboard-wrapper .admin-schedule-time-box {
+  background-color: white;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  width: 60px;
+  padding: 5px;
+  text-align: center;
+  flex-shrink: 0;
 }
 
-.hover-shadow:hover {
-  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
-  transform: translateY(-2px);
+.admin-dashboard-wrapper .admin-schedule-time-box .hour {
+  display: block;
+  font-weight: 800;
+  font-size: 0.85rem;
 }
 
-.x-small {
+.admin-dashboard-wrapper .admin-schedule-time-box .period {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.admin-dashboard-wrapper .admin-schedule-meta {
   font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+  margin-bottom: 0;
 }

@@ -30,17 +30,17 @@ export const AdminDashboard = () => {
   }).reverse();
 
   return (
-    <div className="d-grid gap-4">
+    <div className="admin-dashboard-wrapper">
       {/* KPI Cards Row */}
       <div className="row g-4 mb-2">
         <div className="col-sm-6 col-lg-3">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white transition hover-shadow">
+          <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="small fw-bold text-muted text-uppercase mb-1">Today's Appts</p>
+                <p className="admin-kpi-label">Today's Appts</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{todayAppointments.length}</h3>
               </div>
-              <div className="rounded-3 d-flex align-items-center justify-content-center kpi-icon-box kpi-icon-today">
+              <div className="admin-kpi-icon icon-1">
                 <Calendar size={24} />
               </div>
             </div>
@@ -48,13 +48,13 @@ export const AdminDashboard = () => {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white transition hover-shadow">
+          <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="small fw-bold text-muted text-uppercase mb-1">Total Bookings</p>
+                <p className="admin-kpi-label">Total Bookings</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{appointments.filter(a=>a.status?.toUpperCase() === 'CONFIRMED' || a.status?.toUpperCase() === 'PENDING').length}</h3>
               </div>
-              <div className="rounded-3 d-flex align-items-center justify-content-center kpi-icon-box kpi-icon-total">
+              <div className="admin-kpi-icon icon-2">
                 <Users size={24} />
               </div>
             </div>
@@ -62,13 +62,13 @@ export const AdminDashboard = () => {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white transition hover-shadow">
+          <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="small fw-bold text-muted text-uppercase mb-1">Est. Revenue</p>
+                <p className="admin-kpi-label">Est. Revenue</p>
                 <h3 className="h2 fw-bold text-dark mb-0">₹{totalRevenue}</h3>
               </div>
-              <div className="rounded-3 d-flex align-items-center justify-content-center kpi-icon-box kpi-icon-revenue">
+              <div className="admin-kpi-icon icon-3">
                 <IndianRupee size={24} />
               </div>
             </div>
@@ -76,13 +76,13 @@ export const AdminDashboard = () => {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white transition hover-shadow">
+          <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="small fw-bold text-muted text-uppercase mb-1">Active Ads</p>
+                <p className="admin-kpi-label">Active Ads</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{activeAdsCount}</h3>
               </div>
-              <div className="rounded-3 d-flex align-items-center justify-content-center kpi-icon-box kpi-icon-ads">
+              <div className="admin-kpi-icon icon-4">
                 <MegaphoneIcon size={24} />
               </div>
             </div>
@@ -93,16 +93,16 @@ export const AdminDashboard = () => {
       <div className="row g-4">
         {/* Trend Chart */}
         <div className="col-lg-8">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white">
+          <div className="admin-chart-card">
             <h3 className="h5 fw-bold text-dark mb-4">Booking Trend (Last 7 Days)</h3>
-            <div className="dashboard-chart-container">
+            <div className="admin-chart-container">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={last7Days}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#6B7280', fontSize: 12}} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{fill: '#6B7280', fontSize: 12}} dx={-10} allowDecimals={false} />
-                  <Tooltip cursor={{fill: '#F3F4F6'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'}} />
-                  <Bar dataKey="Bookings" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                  <Tooltip cursor={{fill: '#FFFDF0'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'}} />
+                  <Bar dataKey="Bookings" fill="#FF8C00" radius={[4, 4, 0, 0]} maxBarSize={50} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -111,12 +111,12 @@ export const AdminDashboard = () => {
 
         {/* Schedule */}
         <div className="col-lg-4">
-          <div className="card h-100 rounded-4 border shadow-sm p-4 bg-white">
+          <div className="admin-schedule-card">
             <h3 className="h5 fw-bold text-dark mb-4">Today's Schedule</h3>
-            <div className="overflow-auto pe-2 today-schedule-list">
+            <div className="admin-schedule-list">
               {todayAppointments.length === 0 ? (
-                <div className="text-center py-5 d-flex flex-column align-items-center opacity-50">
-                   <Calendar size={48} className="mb-3 text-muted" />
+                <div className="admin-empty-schedule">
+                   <Calendar size={48} className="mb-3 opacity-25" />
                    <p className="text-muted small mb-0">No appointments today.</p>
                 </div>
               ) : (
@@ -128,14 +128,14 @@ export const AdminDashboard = () => {
                     const serviceNames = app.services?.map(s => s.name).join(' + ') || 'Service';
                     
                     return (
-                      <div key={app.id} className="d-flex align-items-center gap-3 p-3 rounded-3 border bg-light">
-                        <div className="bg-white px-2 py-1 rounded border text-center flex-shrink-0 schedule-time-box">
-                          <span className="d-block fw-bold text-dark schedule-hour-text">{hourText}</span>
-                          <span className="d-block fw-bold text-muted text-uppercase schedule-period-text">{periodText}</span>
+                      <div key={app.id} className="admin-schedule-item">
+                        <div className="admin-schedule-time-box">
+                          <span className="hour">{hourText}</span>
+                          <span className="period">{periodText}</span>
                         </div>
                         <div>
                           <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
-                          <p className="text-muted mb-0 mt-1 schedule-service-text">{serviceNames} • {app.branch}'s</p>
+                          <p className="admin-schedule-meta">{serviceNames} • {app.branch}'s</p>
                         </div>
                       </div>
                     )

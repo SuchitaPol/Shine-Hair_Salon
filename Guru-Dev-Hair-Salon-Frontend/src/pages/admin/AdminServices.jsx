@@ -93,25 +93,25 @@ export const AdminServices = () => {
   };
 
   return (
-    <div className="d-grid gap-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div className="admin-services-wrapper">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h2 className="h4 fw-bold text-dark mb-1">Services Management</h2>
           <p className="small text-muted mb-0">Manage salon services, pricing, and durations.</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="btn btn-warning px-4 py-2 rounded-3 fw-bold d-flex align-items-center gap-2 shadow-sm border-0 text-white btn-add-service"
+          className="btn admin-services-btn-add"
         >
           <Plus size={20} /> Add Service
         </button>
       </div>
 
-      <div className="card rounded-4 border shadow-sm overflow-hidden bg-white">
+      <div className="admin-services-card">
         <div className="table-responsive">
           <table className="table table-hover align-middle mb-0">
-            <thead className="table-header-admin">
-              <tr className="text-muted small fw-bold text-uppercase">
+            <thead>
+              <tr className="admin-services-table-header">
                 <th className="px-4 py-3 border-0">Service Name</th>
                 <th className="px-4 py-3 border-0">Branch</th>
                 <th className="px-4 py-3 border-0">Duration</th>
@@ -133,27 +133,23 @@ export const AdminServices = () => {
                 <tr key={service.id}>
                   <td className="px-4 py-3 fw-bold text-dark">{service.name}</td>
                   <td className="px-4 py-3">
-                    <span className={`badge rounded-pill fw-bold text-uppercase px-2 py-1 border ${
-                      service.branch === 'Men' ? 'badge-service-men' : 
-                      service.branch === 'Women' ? 'badge-service-women' :
-                      'badge-service-unisex'
-                    }`}>
+                    <span className={`badge admin-services-badge ${service.branch.toUpperCase()}`}>
                       {service.branch === 'Both' ? 'Unisex' : service.branch}
                     </span>
                   </td>
                   <td className="px-4 py-3 small text-muted">{service.duration}</td>
-                  <td className="px-4 py-3 fw-bold service-price-admin">₹{service.price}</td>
+                  <td className="px-4 py-3 fw-bold admin-services-price">₹{service.price}</td>
                   <td className="px-4 py-3 text-end">
                     <div className="d-flex align-items-center justify-content-end gap-1">
                       <button 
                         onClick={() => handleOpenModal(service)}
-                        className="btn btn-link text-muted p-2 rounded-3 shadow-none border-0 btn-action-edit"
+                        className="btn admin-services-btn-action"
                       >
                         <Edit2 size={18} />
                       </button>
                       <button 
                         onClick={() => handleDelete(service.id)}
-                        className="btn btn-link text-muted p-2 rounded-3 shadow-none border-0 btn-action-delete"
+                        className="btn admin-services-btn-action-delete"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -185,71 +181,69 @@ export const AdminServices = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-50 d-flex align-items-center justify-content-center p-3" style={{ zIndex: 1060 }}>
-          <div className="card rounded-4 border-0 shadow-lg w-100 fade-in" style={{ maxWidth: '400px' }}>
-            <div className="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+        <div className="admin-services-modal-overlay">
+          <div className="admin-services-modal-card">
+            <div className="admin-services-modal-header">
               <h3 className="h5 fw-bold text-dark mb-0">{editingId ? 'Edit Service' : 'Add New Service'}</h3>
               <button 
                 onClick={() => setIsModalOpen(false)} 
-                className="btn btn-link text-muted p-0 shadow-none border-0"
-              >
-                <X size={24} />
-              </button>
+                className="btn-close"
+              />
             </div>
-            <form onSubmit={handleSubmit} className="card-body p-4 d-grid gap-3">
-              <div>
-                <label className="form-label small fw-bold text-muted text-uppercase">Service Name</label>
+            <form onSubmit={handleSubmit} className="admin-services-modal-body">
+              <div className="mb-3">
+                <label className="admin-services-form-label">Service Name</label>
                 <input 
                   type="text" required 
                   value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="form-control border-light bg-light rounded-3 shadow-none p-2"
+                  className="form-control admin-services-input"
                   placeholder="e.g. Haircut & Wash"
                 />
               </div>
-              <div className="row g-3">
+              <div className="row g-3 mb-3">
                 <div className="col-6">
-                  <label className="form-label small fw-bold text-muted text-uppercase">Price (₹)</label>
+                  <label className="admin-services-form-label">Price (₹)</label>
                   <input 
                     type="number" required min="0" step="1"
                     value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})}
-                    className="form-control border-light bg-light rounded-3 shadow-none p-2"
+                    className="form-control admin-services-input"
                     placeholder="200"
                   />
                 </div>
                 <div className="col-6">
-                  <label className="form-label small fw-bold text-muted text-uppercase">Duration</label>
+                  <label className="admin-services-form-label">Duration</label>
                   <input 
                     type="text" required 
                     value={formData.duration} onChange={e => setFormData({...formData, duration: e.target.value})}
-                    className="form-control border-light bg-light rounded-3 shadow-none p-2"
+                    className="form-control admin-services-input"
                     placeholder="e.g. 30-45 mins"
                   />
                 </div>
               </div>
-              <div>
-                <label className="form-label small fw-bold text-muted text-uppercase">Applicable Branch</label>
+              <div className="mb-4">
+                <label className="admin-services-form-label">Applicable Branch</label>
                 <select 
                   value={formData.branch} onChange={e => setFormData({...formData, branch: e.target.value})}
-                  className="form-select border-light bg-light rounded-3 shadow-none p-2"
+                  className="form-select admin-services-input"
                 >
                   <option value="Both">Both Branches</option>
                   <option value="Men">Man Saloon Only</option>
                   <option value="Women">Women Saloon Only</option>
                 </select>
               </div>
-              <div className="d-flex gap-2 pt-3">
+              <div className="d-flex gap-2">
                 <button 
                   type="button" 
                   onClick={() => setIsModalOpen(false)} 
-                  className="flex-grow-1 btn btn-light rounded-3 fw-bold py-2 border shadow-none"
+                  className="btn admin-services-btn-cancel flex-grow-1"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit" 
-                  className="flex-grow-1 btn btn-dark rounded-3 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 border-0 shadow-none"
+                  className="btn admin-services-btn-submit flex-grow-1"
                 >
-                  <Check size={20} /> {editingId ? 'Save Changes' : 'Create Service'}
+                  <Check size={20} className="me-1" /> {editingId ? 'Save Changes' : 'Create Service'}
                 </button>
               </div>
             </form>
