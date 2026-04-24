@@ -1,24 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSalonStore } from '../../store';
 import { Plus, Trash2, X, Eye, EyeOff } from 'lucide-react';
 import '../../styles/pages/admin/AdminAds.css';
 
 export const AdminAds = () => {
-  const { ads, addAd, deleteAd } = useSalonStore();
+  const { ads, addAd, deleteAd, fetchAds } = useSalonStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchAds();
+  }, [fetchAds]);
 
   const [formData, setFormData] = useState({
     title: '', description: '', active: true
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    addAd({
-      id: Math.random().toString(36).substr(2, 9),
-      ...formData
-    });
-    setIsModalOpen(false);
-    setFormData({ title: '', description: '', active: true });
+    setLoading(true);
+    try {
+      await addAd(formData);
+      setIsModalOpen(false);
+      setFormData({ title: '', description: '', active: true });
+    } catch (error) {
+      alert("Failed to add advertisement");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Delete this advertisement?')) {
+      try {
+        await deleteAd(id);
+      } catch (error) {
+        alert("Failed to delete advertisement");
+      }
+    }
   };
 
   return (
@@ -48,9 +67,7 @@ export const AdminAds = () => {
                   </span>
                 </div>
                  <button 
-                    onClick={() => {
-                      if(window.confirm('Delete this advertisement?')) deleteAd(ad.id);
-                    }}
+                    onClick={() => handleDelete(ad.id)}
                     className="btn admin-ads-btn-delete"
                   >
                     <Trash2 size={16} />
@@ -94,6 +111,7 @@ export const AdminAds = () => {
                   value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
                   className="form-control admin-ads-input"
                   placeholder="e.g. Summer Special"
+                  disabled={loading}
                 />
               </div>
               <div className="mb-3">
@@ -103,6 +121,7 @@ export const AdminAds = () => {
                   value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
                   className="form-control admin-ads-input"
                   placeholder="Get 20% off on all hair coloring services this month!"
+                  disabled={loading}
                 />
               </div>
               <div className="form-check d-flex align-items-center gap-2 mb-4">
@@ -110,6 +129,7 @@ export const AdminAds = () => {
                   type="checkbox" id="active"
                   checked={formData.active} onChange={e => setFormData({...formData, active: e.target.checked})}
                   className="form-check-input admin-ads-checkbox"
+                  disabled={loading}
                 />
                 <label htmlFor="active" className="form-check-label small fw-bold text-muted">Set as active (displays on homepage immediately)</label>
               </div>
@@ -118,14 +138,16 @@ export const AdminAds = () => {
                   type="button" 
                   onClick={() => setIsModalOpen(false)} 
                   className="btn admin-ads-btn-cancel flex-grow-1"
+                  disabled={loading}
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit" 
                   className="btn admin-ads-btn-publish flex-grow-1"
+                  disabled={loading}
                 >
-                  Publish Ad
+                  {loading ? 'Publishing...' : 'Publish Ad'}
                 </button>
               </div>
             </form>

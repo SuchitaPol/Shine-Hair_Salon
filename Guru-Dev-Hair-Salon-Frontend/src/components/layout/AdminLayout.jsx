@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
-import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu, X } from 'lucide-react';
 import '../../styles/layouts/AdminLayout.css';
 
 export const AdminLayout = () => {
@@ -28,6 +28,12 @@ export const AdminLayout = () => {
           <span className="h5 fw-bold text-white d-flex align-items-center gap-2 mb-0">
             <span className="admin-accent-text">Admin</span> Panel
           </span>
+          <button 
+            className="admin-sidebar-close d-md-none"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={24} />
+          </button>
         </div>
         
         <nav className="flex-grow-1 py-4 px-2 overflow-auto">
@@ -47,8 +53,8 @@ export const AdminLayout = () => {
           </div>
         </nav>
 
-        <div className="p-4 admin-sidebar-footer">
-          <Link to="/" className="admin-nav-item text-white-50">
+        <div className="admin-sidebar-footer">
+          <Link to="/" className="admin-nav-item">
             <LogOut size={20} />
             Back to Website
           </Link>

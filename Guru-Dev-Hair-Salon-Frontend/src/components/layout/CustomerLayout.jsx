@@ -102,7 +102,7 @@ export const CustomerLayout = () => {
                   <div className="footer-logo-icon">
                     <Scissors size={20} />
                   </div>
-                  <span className="h4 fw-bold text-white mb-0">Luxe <span className="customer-accent-text">Salon</span></span>
+                  <span className="h4 fw-bold customer-brand-name mb-0">Luxe <span className="customer-accent-text">Salon</span></span>
                 </div>
                 <p className="footer-about-text">
                   Redefining the art of grooming since 2008. We provide a sanctuary of style where precision meets passion for both men and women.

@@ -1,11 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getAllAdvertisements, createAdvertisement, deleteAdvertisementApi } from '../api/advertisementApi';
 
 const defaultServices = [];
-
-
-const defaultAds = [
-  { id: '1', title: 'Summer Special', description: 'Get 20% off on all hair coloring services this month!', active: true }
-];
 
 export const SalonContext = createContext(undefined);
 
@@ -13,20 +9,7 @@ export const SalonProvider = ({ children }) => {
   const [services, setServices] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [appointments, setAppointments] = useState([]);
-
-
-  const [ads, setAds] = useState(() => {
-    const saved = localStorage.getItem('salon_ads');
-    return saved ? JSON.parse(saved) : defaultAds;
-  });
-
-
-
-
-
-  useEffect(() => {
-    localStorage.setItem('salon_ads', JSON.stringify(ads));
-  }, [ads]);
+  const [ads, setAds] = useState([]);
 
   const addService = (s) => setServices([...services, s]);
   const updateService = (id, s) => 
@@ -41,16 +24,43 @@ export const SalonProvider = ({ children }) => {
   const cancelAppointment = (id) => 
     setAppointments(appointments.map(app => app.id === id ? { ...app, status: 'Cancelled' } : app));
 
-  const addAd = (a) => setAds([...ads, a]);
-  const deleteAd = (id) => setAds(ads.filter(ad => ad.id !== id));
+  const fetchAds = async () => {
+    try {
+      const data = await getAllAdvertisements();
+      setAds(data);
+    } catch (error) {
+      console.error("Failed to fetch ads:", error);
+    }
+  };
+
+  const addAd = async (adData) => {
+    try {
+      const newAd = await createAdvertisement(adData);
+      setAds(prevAds => [...prevAds, newAd]);
+      return newAd;
+    } catch (error) {
+      console.error("Failed to add ad:", error);
+      throw error;
+    }
+  };
+
+  const deleteAd = async (id) => {
+    try {
+      await deleteAdvertisementApi(id);
+      setAds(prevAds => prevAds.filter(ad => ad.id !== id));
+    } catch (error) {
+      console.error("Failed to delete ad:", error);
+      throw error;
+    }
+  };
 
   return (
     <SalonContext.Provider value={{
       services, employees, appointments, ads,
-      setServices, setEmployees, setAppointments,
+      setServices, setEmployees, setAppointments, setAds,
       addService, updateService, deleteService,
       bookAppointment, updateAppointmentStatus, cancelAppointment,
-      addAd, deleteAd
+      addAd, deleteAd, fetchAds
     }}>
       {children}
     </SalonContext.Provider>

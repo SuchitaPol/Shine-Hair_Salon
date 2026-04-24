@@ -33,7 +33,24 @@
   background-color: var(--color-4);
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 24px;
+}
+
+.admin-layout-wrapper .admin-sidebar-close {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.admin-layout-wrapper .admin-sidebar-close:hover {
+  opacity: 0.8;
 }
 
 .admin-layout-wrapper .admin-accent-text {
@@ -67,6 +84,20 @@
 
 .admin-layout-wrapper .admin-sidebar-footer {
   border-top: 1px solid #eee;
+  padding: 20px 0;
+}
+
+.admin-layout-wrapper .admin-sidebar-footer .admin-nav-item {
+  background-color: #f8f9fa;
+  border: 1px solid #eee;
+  color: #333;
+  margin: 0 16px;
+}
+
+.admin-layout-wrapper .admin-sidebar-footer .admin-nav-item:hover {
+  background-color: var(--color-4);
+  color: var(--color-white);
+  border-color: var(--color-4);
 }
 
 .admin-layout-wrapper .admin-main-container {

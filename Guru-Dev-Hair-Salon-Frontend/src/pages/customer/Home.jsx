@@ -11,9 +11,13 @@ import {
 import '../../styles/pages/customer/Home.css';
 
 export const Home = () => {
-  const { ads, services } = useSalonStore();
+  const { ads, services, fetchAds, setServices } = useSalonStore();
   const [loading, setLoading] = React.useState(services.length === 0);
   const activeAds = ads.filter(ad => ad.active);
+
+  React.useEffect(() => {
+    fetchAds();
+  }, [fetchAds]);
 
   React.useEffect(() => {
     if (services.length > 0) {
@@ -34,13 +38,17 @@ export const Home = () => {
         <div className="home-ad-banner">
           <div className="home-ad-ticker">
             <div className="home-ad-content">
-              {[...Array(5)].map((_, i) => (
-                <React.Fragment key={i}>
-                  <div className="home-ad-item">
-                    <Sparkles size={14} className="home-accent-text" />
-                    <p className="home-ad-text"><strong>{activeAds[0].title}:</strong> {activeAds[0].description}</p>
-                  </div>
-                  <div className="home-ad-separator"></div>
+              {[...Array(3)].map((_, i) => (
+                <React.Fragment key={`group-${i}`}>
+                  {activeAds.map((ad, index) => (
+                    <React.Fragment key={`${i}-${ad.id || index}`}>
+                      <div className="home-ad-item">
+                        <Sparkles size={14} className="home-accent-text" />
+                        <p className="home-ad-text"><strong>{ad.title}:</strong> {ad.description}</p>
+                      </div>
+                      <div className="home-ad-separator"></div>
+                    </React.Fragment>
+                  ))}
                 </React.Fragment>
               ))}
             </div>
