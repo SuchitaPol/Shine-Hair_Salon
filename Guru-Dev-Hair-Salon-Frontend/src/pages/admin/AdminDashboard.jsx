@@ -6,7 +6,11 @@ import { format, parseISO, isToday } from 'date-fns';
 import '../../styles/pages/admin/AdminDashboard.css';
 
 export const AdminDashboard = () => {
-  const { appointments, services, ads } = useSalonStore();
+  const { appointments, services, ads, fetchAds } = useSalonStore();
+
+  React.useEffect(() => {
+    fetchAds();
+  }, [fetchAds]);
 
   const todayAppointments = appointments.filter(app => {
     try {
