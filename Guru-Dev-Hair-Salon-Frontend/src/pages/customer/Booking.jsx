@@ -28,11 +28,7 @@ import { createAppointment, getAllAppointments } from '../../api/appointmentApi'
 import { getAvailableSlots } from '../../api/scheduleApi';
 import '../../styles/pages/customer/Booking.css';
 
-const EMPLOYEES = [
-  { id: 1, name: "Alexander Pierce", title: "Senior Stylist", image: null },
-  { id: 2, name: "Sarah Jenkins", title: "Color Specialist", image: null },
-  { id: 3, name: "Michael Chang", title: "Master Barber", image: null }
-];
+// Employees are now fetched dynamically from the backend API
 
 // Removed static generateTimeSlots
 
@@ -254,6 +250,11 @@ export const Booking = () => {
   const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
   const advanceAmount = totalPrice / 2;
 
+  // Filter employees by selected branch
+  const branchEmployees = employees.filter(emp =>
+    !selectedBranch || emp.branch === selectedBranch || emp.branch === 'Both'
+  );
+
   const availableServices = services.filter(s =>
     selectedBranch ? s.branch === selectedBranch || s.branch === 'Both' : true
   );
@@ -356,7 +357,7 @@ export const Booking = () => {
 
   if (isBooked) {
     return (
-      <div className="booking-container">
+      <div className="booking-page-wrapper">
         <FloatingParticles />
         <div className="container py-5">
           <motion.div
@@ -366,68 +367,75 @@ export const Booking = () => {
             className="row justify-content-center"
           >
             <div className="col-lg-7">
-              <div className="booking-card success-card">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring" }}
-                  className="success-icon-box"
-                >
-                  <CheckCircle2 size={48} strokeWidth={3} />
-                </motion.div>
-                <motion.h2
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="display-6 fw-bold mb-3"
-                >
-                  Booking Confirmed!
-                </motion.h2>
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="text-secondary fs-5 mb-5"
-                >
-                  Great news, <span className="text-dark fw-bold">{formData.name}</span>! Your appointment has been scheduled and is awaiting admin approval.
-                </motion.p>
+              <div className="booking-success-card">
+                <div className="booking-success-header">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2, type: "spring" }}
+                    className="booking-success-icon"
+                  >
+                    <CheckCircle2 size={40} strokeWidth={2.5} />
+                  </motion.div>
+                  <motion.h2
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="h3 fw-bold mb-2"
+                  >
+                    Booking Confirmed!
+                  </motion.h2>
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-muted mb-0"
+                  >
+                    Great news, <span className="fw-bold text-dark">{formData.name}</span>! Your appointment is awaiting admin approval.
+                  </motion.p>
+                </div>
 
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="summary-card text-start mb-5"
+                  className="booking-success-details"
                 >
-                  <h4 className="fw-bold mb-4 d-flex align-items-center gap-2">
-                    <Scissors size={20} className="text-saffron" /> Appointment Summary
-                  </h4>
-                  <div className="summary-item">
-                    <span className="text-muted">Branch</span>
-                    <span className="fw-bold">{selectedBranch}'s Salon</span>
+                  <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
+                    <Scissors size={18} className="booking-accent-text" /> Appointment Details
+                  </h5>
+                  <div className="booking-success-detail-row">
+                    <span className="booking-success-detail-label"><MapPin size={14} /> Branch</span>
+                    <span className="booking-success-detail-value">{selectedBranch}'s Salon</span>
                   </div>
-                  <div className="summary-item">
-                    <span className="text-muted">Date & Time</span>
-                    <span className="fw-bold">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM do')} at {selectedTimeSlot}</span>
+                  <div className="booking-success-detail-row">
+                    <span className="booking-success-detail-label"><CalendarIcon size={14} /> Date & Time</span>
+                    <span className="booking-success-detail-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM do')} at {selectedTimeSlot}</span>
                   </div>
-                  <div className="summary-item border-0">
-                    <span className="text-muted">Services</span>
-                    <div className="text-end">
+                  <div className="booking-success-detail-row">
+                    <span className="booking-success-detail-label"><Scissors size={14} /> Services</span>
+                    <div className="booking-success-detail-value text-end">
                       {selectedServices.map(s => (
-                        <div key={s.id} className="fw-bold">{s.name}</div>
+                        <div key={s.id}>{s.name}</div>
                       ))}
                     </div>
                   </div>
-                  <div className="mt-4 pt-4 border-top d-flex justify-content-between align-items-center">
-                    <span className="h5 fw-bold mb-0">Paid Advance</span>
-                    <span className="h4 fw-bold text-success mb-0">₹{advanceAmount}</span>
+                  <div className="booking-success-total-row">
+                    <span className="fw-bold">Advance Paid</span>
+                    <span className="booking-success-total-amount">₹{advanceAmount}</span>
                   </div>
                 </motion.div>
                 
-                <div className="d-flex justify-content-center gap-3">
-                  <button onClick={() => navigate('/')} className="btn btn-dark px-4 py-2 rounded-pill">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                  className="d-flex justify-content-center gap-3 mt-4"
+                >
+                  <button onClick={() => navigate('/')} className="btn booking-btn-primary px-5 py-3 rounded-pill">
                     Back to Home
                   </button>
-                </div>
+                </motion.div>
               </div>
             </div>
           </motion.div>
@@ -677,8 +685,8 @@ export const Booking = () => {
                               <div className="fw-bold text-truncate pe-2">
                                 {selectedEmployeeId 
                                   ? (() => {
-                                      const emp = EMPLOYEES.find(e => e.id.toString() === selectedEmployeeId);
-                                      return emp ? `${emp.name} (${emp.title})` : "Choose your preferred Stylist";
+                                      const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
+                                      return emp ? `${emp.name} — ${emp.role}` : "Choose your preferred Stylist";
                                     })()
                                   : "Choose your preferred Stylist"}
                               </div>
@@ -688,42 +696,64 @@ export const Booking = () => {
                                 </motion.div>
                               </div>
                             </div>
+                          </div>
 
-                            <AnimatePresence>
-                              {isEmployeeDropdownOpen && (
-                                <motion.div
-                                  initial={{ opacity: 0, y: -10 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: -10 }}
-                                  className="booking-dropdown-menu"
+                          <AnimatePresence>
+                            {isEmployeeDropdownOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -8, scaleY: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scaleY: 1 }}
+                                exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                                className="booking-employee-dropdown"
+                              >
+                                <button
+                                  className={`booking-employee-option ${!selectedEmployeeId ? 'selected' : ''}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedEmployeeId('');
+                                    setIsEmployeeDropdownOpen(false);
+                                  }}
                                 >
-                                  <button
-                                    className="booking-dropdown-item"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedEmployeeId('');
-                                      setIsEmployeeDropdownOpen(false);
-                                    }}
-                                  >
-                                    Any Available Stylist
-                                  </button>
-                                  {EMPLOYEES.map(emp => (
+                                  <div className="booking-employee-option-avatar">
+                                    <Scissors size={16} />
+                                  </div>
+                                  <div className="booking-employee-option-info">
+                                    <span className="booking-employee-option-name">Any Available Stylist</span>
+                                    <span className="booking-employee-option-role">We'll assign the best fit</span>
+                                  </div>
+                                  {!selectedEmployeeId && <CheckCircle2 size={16} className="booking-employee-check" />}
+                                </button>
+                                {branchEmployees.length === 0 ? (
+                                  <div className="booking-employee-empty">
+                                    <User size={20} className="opacity-50 mb-1" />
+                                    <span>No stylists available for this branch</span>
+                                  </div>
+                                ) : (
+                                  branchEmployees.map(emp => (
                                     <button
                                       key={emp.id}
-                                      className={`booking-dropdown-item ${selectedEmployeeId === emp.id.toString() ? 'selected' : ''}`}
+                                      className={`booking-employee-option ${selectedEmployeeId === emp.id.toString() ? 'selected' : ''}`}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         setSelectedEmployeeId(emp.id.toString());
                                         setIsEmployeeDropdownOpen(false);
                                       }}
                                     >
-                                      {emp.name} <span className="booking-emp-title">({emp.title})</span>
+                                      <div className="booking-employee-option-avatar">
+                                        {emp.name.charAt(0).toUpperCase()}
+                                      </div>
+                                      <div className="booking-employee-option-info">
+                                        <span className="booking-employee-option-name">{emp.name}</span>
+                                        <span className="booking-employee-option-role">{emp.role}{emp.skills ? ` · ${emp.skills}` : ''}</span>
+                                      </div>
+                                      {selectedEmployeeId === emp.id.toString() && <CheckCircle2 size={16} className="booking-employee-check" />}
                                     </button>
-                                  ))}
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
+                                  ))
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                         <div className="d-flex justify-content-between align-items-center pt-3 border-top">
                           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -925,9 +955,8 @@ export const Booking = () => {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    className="text-center"
                   >
-                    <div className="d-flex align-items-center gap-3 mb-5 text-start">
+                    <div className="d-flex align-items-center gap-3 mb-4 text-start">
                       <motion.button
                         whileHover={{ x: -3 }}
                         whileTap={{ scale: 0.9 }}
@@ -939,66 +968,89 @@ export const Booking = () => {
                       <h2 className="fw-bold h3 mb-0">Final Review</h2>
                     </div>
 
-                    <motion.div variants={itemVariants} className="booking-summary-box-premium text-start mb-5">
-                      <div className="d-flex justify-content-between align-items-center mb-4">
-                        <h4 className="fw-bold h5 mb-0">Appointment Summary</h4>
-                        <div className="booking-info-badge"><CheckCircle2 size={14} /> Validated</div>
-                      </div>
-
-                      <div className="booking-summary-info-grid">
-                        <div className="booking-info-item">
-                          <span className="booking-info-label">Client</span>
-                          <span className="booking-info-value">{formData.name}</span>
-                          <span className="small text-muted">{formData.phone}</span>
-                        </div>
-                        <div className="booking-info-item">
-                          <span className="booking-info-label">Stylist</span>
-                          <span className="booking-info-value">{employees.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</span>
-                        </div>
-                        <div className="booking-info-item">
-                          <span className="booking-info-label">Location</span>
-                          <span className="booking-info-value">{selectedBranch}'s Salon</span>
-                        </div>
-                        <div className="booking-info-item">
-                          <span className="booking-info-label">Schedule</span>
-                          <span className="booking-info-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM do')} @ {selectedTimeSlot}</span>
-                        </div>
-                      </div>
-
-                      <div className="booking-summary-section-label">Services</div>
-                      <div className="booking-service-summary-list">
-                        {selectedServices.map((s) => (
-                          <div key={s.id} className="booking-service-summary-row">
-                            <span className="text-secondary">{s.name}</span>
-                            <span className="fw-bold">₹{s.price}</span>
+                    <div className="row g-4">
+                      {/* Left Column: Summary */}
+                      <div className="col-lg-7">
+                        <motion.div variants={itemVariants} className="booking-payment-summary">
+                          <div className="d-flex justify-content-between align-items-center mb-4">
+                            <h4 className="fw-bold h5 mb-0">Appointment Summary</h4>
+                            <div className="booking-info-badge"><CheckCircle2 size={14} /> Validated</div>
                           </div>
-                        ))}
+
+                          <div className="booking-payment-detail-grid">
+                            <div className="booking-payment-detail-item">
+                              <div className="booking-payment-detail-icon"><User size={16} /></div>
+                              <div>
+                                <div className="booking-payment-detail-label">Client</div>
+                                <div className="booking-payment-detail-value">{formData.name}</div>
+                                <div className="booking-payment-detail-sub">{formData.phone}</div>
+                              </div>
+                            </div>
+                            <div className="booking-payment-detail-item">
+                              <div className="booking-payment-detail-icon"><User size={16} /></div>
+                              <div>
+                                <div className="booking-payment-detail-label">Stylist</div>
+                                <div className="booking-payment-detail-value">{employees.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</div>
+                              </div>
+                            </div>
+                            <div className="booking-payment-detail-item">
+                              <div className="booking-payment-detail-icon"><MapPin size={16} /></div>
+                              <div>
+                                <div className="booking-payment-detail-label">Location</div>
+                                <div className="booking-payment-detail-value">{selectedBranch}'s Salon</div>
+                              </div>
+                            </div>
+                            <div className="booking-payment-detail-item">
+                              <div className="booking-payment-detail-icon"><CalendarIcon size={16} /></div>
+                              <div>
+                                <div className="booking-payment-detail-label">Schedule</div>
+                                <div className="booking-payment-detail-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM do')} @ {selectedTimeSlot}</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="booking-payment-services-label">Services</div>
+                          <div className="booking-service-summary-list">
+                            {selectedServices.map((s) => (
+                              <div key={s.id} className="booking-service-summary-row">
+                                <span>{s.name}</span>
+                                <span className="fw-bold">₹{s.price}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="booking-advance-due-card">
+                            <div>
+                              <div className="small fw-bold text-uppercase mb-1">Advance Payable</div>
+                              <div className="small opacity-75">50% security deposit</div>
+                            </div>
+                            <div className="booking-advance-due-amount">₹{advanceAmount}</div>
+                          </div>
+                        </motion.div>
                       </div>
 
-                      <div className="booking-advance-due-card">
-                        <div>
-                          <div className="small fw-bold text-muted text-uppercase mb-1">Advance Payable</div>
-                          <div className="small text-secondary">50% security deposit</div>
-                        </div>
-                        <div className="booking-advance-due-amount">₹{advanceAmount}</div>
+                      {/* Right Column: QR + Pay Button */}
+                      <div className="col-lg-5">
+                        <motion.div variants={itemVariants} className="booking-payment-qr-card">
+                          <div className="booking-payment-qr-inner">
+                            <QrCode size={160} strokeWidth={1.5} className="text-dark" />
+                          </div>
+                          <p className="small fw-bold text-uppercase text-muted mb-0 mt-3">Scan to pay ₹{advanceAmount}</p>
+                        </motion.div>
+
+                        <motion.button
+                          variants={itemVariants}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={handleBookingSubmit}
+                          disabled={isSubmitting}
+                          className="booking-btn-premium w-100 mt-4"
+                        >
+                          {isSubmitting ? <Loader2 size={24} className="animate-spin me-2" /> : null}
+                          {isSubmitting ? 'Confirming...' : 'Complete Booking'}
+                        </motion.button>
                       </div>
-                    </motion.div>
-
-                    <motion.div variants={itemVariants} className="booking-qr-container mb-5">
-                      <QrCode size={180} strokeWidth={1.5} className="text-dark" />
-                      <p className="mt-3 small fw-bold text-uppercase text-muted">Scan to pay ₹{advanceAmount}</p>
-                    </motion.div>
-
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={handleBookingSubmit}
-                      disabled={isSubmitting}
-                      className="booking-btn-premium w-100"
-                    >
-                      {isSubmitting ? <Loader2 size={24} className="animate-spin me-2" /> : null}
-                      {isSubmitting ? 'Confirming...' : 'Complete Booking'}
-                    </motion.button>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

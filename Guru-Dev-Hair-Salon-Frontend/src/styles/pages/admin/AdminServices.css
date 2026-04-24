@@ -93,56 +93,178 @@
   background-color: white;
   border-radius: 24px;
   width: 100%;
-  max-width: 450px;
+  max-width: 520px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 
 .admin-services-modal-header {
-  padding: 25px 30px;
-  border-bottom: 1px solid #eee;
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid #f0f0f0;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  background: linear-gradient(135deg, #fffdf0 0%, #fff9e6 100%);
 }
 
 .admin-services-modal-body {
-  padding: 30px;
+  padding: 28px 32px 32px;
 }
 
 .admin-services-form-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-muted);
   margin-bottom: 8px;
-  display: block;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.3px;
 }
 
-.admin-services-input {
-  border-radius: 10px;
-  border: 1px solid #eee;
-  padding: 12px;
+/* ─── Custom Input Fields ──────────────────────────────────────── */
+.admin-svc-field {
+  margin-bottom: 20px;
+}
+
+.admin-svc-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 2px solid #eee;
+  border-radius: 12px;
   background-color: #fcfcfc;
+  padding: 0 14px;
+  height: 50px;
+  transition: all 0.2s ease;
 }
 
+.admin-svc-input-wrap:focus-within {
+  border-color: var(--color-3);
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.08);
+}
+
+.admin-svc-input-wrap.error {
+  border-color: #ef4444;
+  background-color: #fef2f2;
+}
+
+.admin-svc-input-wrap.error:focus-within {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+}
+
+.admin-svc-input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.admin-svc-input::placeholder {
+  color: #bbb;
+  font-weight: 500;
+}
+
+.admin-svc-input-prefix {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-3);
+  margin-right: 6px;
+}
+
+.admin-svc-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ef4444;
+  margin-top: 6px;
+  padding-left: 2px;
+}
+
+/* ─── Branch Toggle Group ──────────────────────────────────────── */
+.admin-svc-branch-group {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-svc-branch-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 2px solid #eee;
+  border-radius: 12px;
+  background-color: #fcfcfc;
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.admin-svc-branch-btn:hover {
+  border-color: var(--color-2);
+  background-color: #fffdf0;
+}
+
+.admin-svc-branch-btn.active {
+  border-color: var(--color-4);
+  background-color: #fff7e6;
+  color: var(--color-4);
+  font-weight: 700;
+}
+
+/* ─── Buttons ──────────────────────────────────────────────────── */
 .admin-services-btn-cancel {
   background-color: #f3f4f6;
   color: #666;
   font-weight: 700;
-  padding: 12px;
+  padding: 14px;
   border-radius: 12px;
+  border: 1px solid #eee;
+  transition: all 0.2s ease;
+}
+
+.admin-services-btn-cancel:hover {
+  background-color: #e5e7eb;
 }
 
 .admin-services-btn-submit {
-  background-color: var(--color-4);
+  background: linear-gradient(135deg, var(--color-3), var(--color-4));
   color: white;
   font-weight: 700;
-  padding: 12px;
+  padding: 14px;
   border-radius: 12px;
+  border: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(255, 95, 0, 0.2);
 }
 
-.admin-services-btn-submit:hover {
-  background-color: var(--color-3);
+.admin-services-btn-submit:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(255, 95, 0, 0.3);
   color: white;
 }
+
+.admin-services-btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 576px) {
+  .admin-services-modal-card {
+    max-width: 100%;
+  }
+  .admin-services-modal-body {
+    padding: 20px;
+  }
+  .admin-svc-branch-group {
+    flex-direction: column;
+  }
+}
+

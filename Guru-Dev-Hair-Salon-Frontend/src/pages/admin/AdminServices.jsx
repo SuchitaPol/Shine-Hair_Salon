@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSalonStore } from '../../store';
-import { Plus, Edit2, Trash2, X, Check, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, MapPin, AlertCircle } from 'lucide-react';
 import { getAllServices, createService, updateService as updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminServices.css';
 import { toast } from 'sonner';
@@ -10,11 +10,15 @@ export const AdminServices = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
-
 
   const [formData, setFormData] = useState({
     name: '', price: '', duration: '', branch: 'Both'
+  });
+
+  const [formErrors, setFormErrors] = useState({
+    name: '', price: '', duration: '', branch: ''
   });
 
   // Fetch services on mount
@@ -28,7 +32,6 @@ export const AdminServices = () => {
       console.error('Failed to fetch services:', err);
       setError('Connection to backend failed. Please ensure the server is running.');
       setServices([]);
-      // toast.error is handled globally but we set local error for UI
     } finally {
       setIsLoading(false);
     }
@@ -38,7 +41,10 @@ export const AdminServices = () => {
     fetchServices();
   }, []);
 
+  const clearFormErrors = () => setFormErrors({ name: '', price: '', duration: '', branch: '' });
+
   const handleOpenModal = (service) => {
+    clearFormErrors();
     if (service) {
       setEditingId(service.id);
       setFormData({
@@ -54,15 +60,113 @@ export const AdminServices = () => {
     setIsModalOpen(true);
   };
 
+  // ─── Input Handlers with Validation ───────────────────────────
+
+  const handleNameChange = (e) => {
+    const value = e.target.value;
+    if (/^[a-zA-Z0-9\s&+\-'()]*$/.test(value)) {
+      setFormData({ ...formData, name: value });
+      if (value.trim().length > 0 && value.trim().length < 2) {
+        setFormErrors({ ...formErrors, name: 'Name must be at least 2 characters' });
+      } else if (value.length > 100) {
+        setFormErrors({ ...formErrors, name: 'Name cannot exceed 100 characters' });
+      } else {
+        setFormErrors({ ...formErrors, name: '' });
+      }
+    }
+  };
+
+  const handlePriceChange = (e) => {
+    const value = e.target.value;
+    // Allow only digits and one decimal point
+    if (/^\d*\.?\d{0,2}$/.test(value)) {
+      setFormData({ ...formData, price: value });
+      const num = parseFloat(value);
+      if (value && (isNaN(num) || num <= 0)) {
+        setFormErrors({ ...formErrors, price: 'Price must be a positive number' });
+      } else if (num > 100000) {
+        setFormErrors({ ...formErrors, price: 'Price cannot exceed ₹1,00,000' });
+      } else {
+        setFormErrors({ ...formErrors, price: '' });
+      }
+    }
+  };
+
+  const handleDurationChange = (e) => {
+    const value = e.target.value;
+    setFormData({ ...formData, duration: value });
+    if (value.trim().length === 0) {
+      setFormErrors({ ...formErrors, duration: '' });
+    } else if (value.trim().length > 50) {
+      setFormErrors({ ...formErrors, duration: 'Duration is too long' });
+    } else {
+      setFormErrors({ ...formErrors, duration: '' });
+    }
+  };
+
+  // ─── Form Validation ──────────────────────────────────────────
+
+  const validateForm = () => {
+    const errors = { name: '', price: '', duration: '', branch: '' };
+    let isValid = true;
+
+    if (!formData.name.trim()) {
+      errors.name = 'Service name is required';
+      isValid = false;
+    } else if (formData.name.trim().length < 2) {
+      errors.name = 'Name must be at least 2 characters';
+      isValid = false;
+    }
+
+    if (!formData.price) {
+      errors.price = 'Price is required';
+      isValid = false;
+    } else if (isNaN(parseFloat(formData.price)) || parseFloat(formData.price) <= 0) {
+      errors.price = 'Price must be a positive number';
+      isValid = false;
+    } else if (parseFloat(formData.price) > 100000) {
+      errors.price = 'Price cannot exceed ₹1,00,000';
+      isValid = false;
+    }
+
+    if (!formData.duration.trim()) {
+      errors.duration = 'Duration is required';
+      isValid = false;
+    }
+
+    if (!formData.branch) {
+      errors.branch = 'Branch is required';
+      isValid = false;
+    }
+
+    setFormErrors(errors);
+    return isValid;
+  };
+
+  const isFormValid = () => {
+    return (
+      formData.name.trim().length >= 2 &&
+      formData.price && parseFloat(formData.price) > 0 && parseFloat(formData.price) <= 100000 &&
+      formData.duration.trim().length > 0 &&
+      formData.branch &&
+      !formErrors.name && !formErrors.price && !formErrors.duration && !formErrors.branch
+    );
+  };
+
+  // ─── Submit ───────────────────────────────────────────────────
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
+
     const serviceData = {
-      name: formData.name,
+      name: formData.name.trim(),
       price: Number(formData.price),
-      duration: formData.duration,
+      duration: formData.duration.trim(),
       branch: formData.branch
     };
 
+    setIsSubmitting(true);
     try {
       if (editingId) {
         await updateServiceApi(editingId, serviceData);
@@ -72,10 +176,23 @@ export const AdminServices = () => {
         toast.success('Service created successfully');
       }
       setIsModalOpen(false);
-      fetchServices(); // Refresh the list
+      fetchServices();
     } catch (error) {
       console.error('API Error:', error);
-      toast.error(editingId ? 'Failed to update service' : 'Failed to create service');
+      const data = error.response?.data;
+      // Handle backend field validation errors
+      if (data && typeof data === 'object' && !data.message) {
+        const backendErrors = { name: '', price: '', duration: '', branch: '' };
+        if (data.name) backendErrors.name = data.name;
+        if (data.price) backendErrors.price = data.price;
+        if (data.duration) backendErrors.duration = data.duration;
+        if (data.branch) backendErrors.branch = data.branch;
+        setFormErrors(backendErrors);
+      } else {
+        toast.error(data?.message || (editingId ? 'Failed to update service' : 'Failed to create service'));
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -84,7 +201,7 @@ export const AdminServices = () => {
       try {
         await deleteServiceApi(id);
         toast.success('Service deleted successfully');
-        fetchServices(); // Refresh the list
+        fetchServices();
       } catch (error) {
         console.error('Delete error:', error);
         toast.error('Failed to delete service');
@@ -181,57 +298,112 @@ export const AdminServices = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="admin-services-modal-overlay">
-          <div className="admin-services-modal-card">
+        <div className="admin-services-modal-overlay" onClick={() => setIsModalOpen(false)}>
+          <div className="admin-services-modal-card" onClick={e => e.stopPropagation()}>
             <div className="admin-services-modal-header">
-              <h3 className="h5 fw-bold text-dark mb-0">{editingId ? 'Edit Service' : 'Add New Service'}</h3>
+              <div>
+                <h3 className="h5 fw-bold text-dark mb-1">{editingId ? 'Edit Service' : 'Add New Service'}</h3>
+                <p className="small text-muted mb-0">{editingId ? 'Update service details below.' : 'Fill in the details to create a new service.'}</p>
+              </div>
               <button 
                 onClick={() => setIsModalOpen(false)} 
                 className="btn-close"
               />
             </div>
-            <form onSubmit={handleSubmit} className="admin-services-modal-body">
-              <div className="mb-3">
-                <label className="admin-services-form-label">Service Name</label>
-                <input 
-                  type="text" required 
-                  value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="form-control admin-services-input"
-                  placeholder="e.g. Haircut & Wash"
-                />
-              </div>
-              <div className="row g-3 mb-3">
-                <div className="col-6">
-                  <label className="admin-services-form-label">Price (₹)</label>
+            <form onSubmit={handleSubmit} className="admin-services-modal-body" noValidate>
+              {/* Service Name */}
+              <div className="admin-svc-field">
+                <label className="admin-services-form-label">
+                  <Scissors size={13} className="me-1" /> Service Name
+                </label>
+                <div className={`admin-svc-input-wrap ${formErrors.name ? 'error' : ''}`}>
                   <input 
-                    type="number" required min="0" step="1"
-                    value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})}
-                    className="form-control admin-services-input"
-                    placeholder="200"
+                    type="text"
+                    value={formData.name}
+                    onChange={handleNameChange}
+                    className="admin-svc-input"
+                    placeholder="e.g. Haircut & Wash"
+                    maxLength={100}
                   />
                 </div>
+                {formErrors.name && (
+                  <div className="admin-svc-error"><AlertCircle size={12} /> {formErrors.name}</div>
+                )}
+              </div>
+
+              {/* Price + Duration Row */}
+              <div className="row g-3">
                 <div className="col-6">
-                  <label className="admin-services-form-label">Duration</label>
-                  <input 
-                    type="text" required 
-                    value={formData.duration} onChange={e => setFormData({...formData, duration: e.target.value})}
-                    className="form-control admin-services-input"
-                    placeholder="e.g. 30-45 mins"
-                  />
+                  <div className="admin-svc-field">
+                    <label className="admin-services-form-label">
+                      <IndianRupee size={13} className="me-1" /> Price (₹)
+                    </label>
+                    <div className={`admin-svc-input-wrap ${formErrors.price ? 'error' : ''}`}>
+                      <span className="admin-svc-input-prefix">₹</span>
+                      <input 
+                        type="text"
+                        inputMode="decimal"
+                        value={formData.price}
+                        onChange={handlePriceChange}
+                        className="admin-svc-input"
+                        placeholder="200"
+                      />
+                    </div>
+                    {formErrors.price && (
+                      <div className="admin-svc-error"><AlertCircle size={12} /> {formErrors.price}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="col-6">
+                  <div className="admin-svc-field">
+                    <label className="admin-services-form-label">
+                      <Clock size={13} className="me-1" /> Duration
+                    </label>
+                    <div className={`admin-svc-input-wrap ${formErrors.duration ? 'error' : ''}`}>
+                      <input 
+                        type="text"
+                        value={formData.duration}
+                        onChange={handleDurationChange}
+                        className="admin-svc-input"
+                        placeholder="e.g. 30-45 mins"
+                        maxLength={50}
+                      />
+                    </div>
+                    {formErrors.duration && (
+                      <div className="admin-svc-error"><AlertCircle size={12} /> {formErrors.duration}</div>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="mb-4">
-                <label className="admin-services-form-label">Applicable Branch</label>
-                <select 
-                  value={formData.branch} onChange={e => setFormData({...formData, branch: e.target.value})}
-                  className="form-select admin-services-input"
-                >
-                  <option value="Both">Both Branches</option>
-                  <option value="Men">Man Saloon Only</option>
-                  <option value="Women">Women Saloon Only</option>
-                </select>
+
+              {/* Branch */}
+              <div className="admin-svc-field">
+                <label className="admin-services-form-label">
+                  <MapPin size={13} className="me-1" /> Applicable Branch
+                </label>
+                <div className="admin-svc-branch-group">
+                  {[
+                    { value: 'Both', label: 'Both Branches' },
+                    { value: 'Men', label: "Men's Salon" },
+                    { value: 'Women', label: "Women's Salon" }
+                  ].map(opt => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`admin-svc-branch-btn ${formData.branch === opt.value ? 'active' : ''}`}
+                      onClick={() => setFormData({ ...formData, branch: opt.value })}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {formErrors.branch && (
+                  <div className="admin-svc-error"><AlertCircle size={12} /> {formErrors.branch}</div>
+                )}
               </div>
-              <div className="d-flex gap-2">
+
+              {/* Actions */}
+              <div className="d-flex gap-2 mt-4 pt-3 border-top">
                 <button 
                   type="button" 
                   onClick={() => setIsModalOpen(false)} 
@@ -241,9 +413,14 @@ export const AdminServices = () => {
                 </button>
                 <button 
                   type="submit" 
+                  disabled={!isFormValid() || isSubmitting}
                   className="btn admin-services-btn-submit flex-grow-1"
                 >
-                  <Check size={20} className="me-1" /> {editingId ? 'Save Changes' : 'Create Service'}
+                  {isSubmitting ? (
+                    <><Loader2 size={18} className="animate-spin me-1" /> Saving...</>
+                  ) : (
+                    <><Check size={20} className="me-1" /> {editingId ? 'Save Changes' : 'Create Service'}</>
+                  )}
                 </button>
               </div>
             </form>

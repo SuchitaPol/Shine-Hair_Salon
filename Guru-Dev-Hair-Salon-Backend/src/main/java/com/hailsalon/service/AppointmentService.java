@@ -56,6 +56,38 @@ public class AppointmentService {
         // Validate appointment date based on branch and service type
         validateAppointmentDate(requestDto.getAppointmentDate(), requestDto.getBranch(), hasGroomService);
 
+        // Validate time slot is not in the past (for today's bookings)
+        if (requestDto.getAppointmentDate().equals(java.time.LocalDate.now())) {
+            try {
+                java.time.format.DateTimeFormatter slotFmt = java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.ENGLISH);
+                java.time.LocalTime slotTime = java.time.LocalTime.parse(requestDto.getTimeSlot(), slotFmt);
+                if (slotTime.isBefore(java.time.LocalTime.now().plusMinutes(30))) {
+                    throw new RuntimeException("Cannot book a time slot that has already passed");
+                }
+            } catch (java.time.format.DateTimeParseException e) {
+                // skip parsing errors for non-standard slot formats
+            }
+        }
+
+        // Validate that the selected time slot is available
+        List<SlotDto> availableSlots = scheduleService.getAvailableSlots(requestDto.getBranch(), requestDto.getAppointmentDate());
+        boolean isSlotAvailable = availableSlots.stream()
+                .anyMatch(slot -> slot.getTime().equals(requestDto.getTimeSlot()) && slot.isAvailable());
+        if (!isSlotAvailable) {
+            throw new RuntimeException("The selected time slot is not available. Please choose another slot.");
+        }
+
+        // Prevent duplicate bookings: same phone number, same date, same time slot
+        List<Appointment> existingAppointments = appointmentRepository.findByBranchAndAppointmentDate(
+                requestDto.getBranch(), requestDto.getAppointmentDate());
+        boolean isDuplicate = existingAppointments.stream()
+                .anyMatch(app -> app.getPhoneNumber().equals(requestDto.getPhoneNumber())
+                        && app.getTimeSlot().equals(requestDto.getTimeSlot())
+                        && (app.getStatus() == AppointmentStatus.PENDING || app.getStatus() == AppointmentStatus.CONFIRMED));
+        if (isDuplicate) {
+            throw new RuntimeException("You already have a booking at this date and time. Please choose a different slot.");
+        }
+
         Appointment appointment = new Appointment();
         appointment.setCustomerName(requestDto.getCustomerName());
         appointment.setPhoneNumber(requestDto.getPhoneNumber());
