@@ -288,6 +288,22 @@ public class ScheduleService {
             }
         }
 
+        // Mark past time slots as unavailable if the date is today
+        if (date.equals(LocalDate.now())) {
+            LocalTime now = LocalTime.now();
+            for (SlotDto slot : slots) {
+                try {
+                    LocalTime slotTime = LocalTime.parse(slot.getTime(), slotFormatter);
+                    // Add 30-minute buffer — can't book a slot starting within the next 30 mins
+                    if (slotTime.isBefore(now.plusMinutes(30))) {
+                        slot.setAvailable(false);
+                    }
+                } catch (Exception e) {
+                    // ignore parsing errors
+                }
+            }
+        }
+
         return slots;
     }
 
