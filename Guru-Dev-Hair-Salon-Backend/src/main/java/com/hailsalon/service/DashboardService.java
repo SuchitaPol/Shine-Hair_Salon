@@ -19,6 +19,9 @@ public class DashboardService {
     @Autowired
     private AppointmentService appointmentService;
 
+    @Autowired
+    private com.hailsalon.repository.AdvertisementRepository advertisementRepository;
+
     public DashboardDto getDashboardData() {
         List<AppointmentResponseDto> allAppointments = appointmentService.getAllAppointments();
         LocalDate today = LocalDate.now();
@@ -44,8 +47,8 @@ public class DashboardService {
                 .mapToDouble(app -> app.getTotalAmount() != null ? app.getTotalAmount() : 0.0)
                 .sum();
 
-        // 5. Active Ads Count (Mocked as 0 for now)
-        long activeAdsCount = 0;
+        // 5. Active Ads Count
+        long activeAdsCount = advertisementRepository.countByActiveTrue();
 
         // 6. Last 7 Days Booking Trend
         List<DailyBookingTrendDto> bookingTrend = new ArrayList<>();

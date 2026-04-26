@@ -238,71 +238,177 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 1040;
 }
 
-.my-bookings-page-wrapper .my-bookings-modal {
+.my-bookings-page-wrapper .my-bookings-modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-content {
   background-color: white;
-  border-radius: 24px;
+  border-radius: 28px;
   border: none;
-  box-shadow: 0 20px 50px rgba(255, 95, 0, 0.15);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
   overflow: hidden;
+  width: 100%;
+  max-width: 500px;
+  position: relative;
 }
 
 .my-bookings-page-wrapper .my-bookings-date-scroller-modal {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
-  padding: 10px 0;
+  padding: 5px 2px 15px;
+  scrollbar-width: none;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-scroller-modal::-webkit-scrollbar {
+  display: none;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-date-item {
-  min-width: 65px;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid #eee;
-  background-color: white;
+  min-width: 70px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+  background-color: #fafafa;
   display: flex;
   flex-direction: column;
   align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-date-item:hover {
+  border-color: var(--color-2);
+  background-color: #fff;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-date-item.active {
   background-color: var(--color-1);
   border-color: var(--color-4);
   color: var(--color-4);
+  font-weight: 700;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 195, 0, 0.3);
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-slot {
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #eee;
-  background-color: white;
-  font-size: 0.75rem;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  background-color: #fafafa;
+  font-size: 0.85rem;
   font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-slot:hover:not(.disabled) {
+  border-color: var(--color-4);
+  background-color: #fff;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-slot.active {
   background-color: var(--color-4);
   color: white;
   border-color: var(--color-4);
+  box-shadow: 0 4px 12px rgba(255, 95, 0, 0.25);
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-slot.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: #f5f5f5;
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-confirm {
-  background-color: var(--color-3);
+  background-color: var(--color-4);
   color: white;
   border-radius: 50px;
   font-weight: 700;
+  padding: 12px 24px;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-confirm:hover:not(:disabled) {
+  background-color: var(--color-3);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 95, 0, 0.4);
+}
+
+.my-bookings-page-wrapper .my-bookings-btn-confirm:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Floating Particles */
+.floating-particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  background: linear-gradient(135deg, rgba(255, 212, 0, 0.2), rgba(255, 95, 0, 0.1));
+  border-radius: 50%;
+  top: -100px;
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  animation: float var(--duration) linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(100vh + 200px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Add cursor pointer to other buttons */
+.my-bookings-page-wrapper .my-bookings-btn-search,
+.my-bookings-page-wrapper .my-bookings-btn-reschedule,
+.my-bookings-page-wrapper .btn-close {
+  cursor: pointer;
 }

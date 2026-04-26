@@ -388,6 +388,7 @@
   border: 1px solid #eee;
   box-shadow: 0 15px 40px rgba(255, 95, 0, 0.06);
   overflow: hidden;
+  padding-bottom: 40px;
 }
 
 .booking-page-wrapper .booking-success-header {

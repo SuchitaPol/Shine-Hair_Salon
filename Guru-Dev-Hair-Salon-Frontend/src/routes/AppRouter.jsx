@@ -1,5 +1,5 @@
 import React from 'react';
-import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import { createBrowserRouter, Navigate, Outlet, useLocation } from "react-router";
 import { CustomerLayout } from "../components/layout/CustomerLayout";
 import { AdminLayout } from "../components/layout/AdminLayout";
 import { Home } from "../pages/customer/Home";
@@ -42,10 +42,22 @@ const DataInitializer = ({ children }) => {
   return children;
 };
 
+// Component to handle scrolling to top on route change
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+};
+
 // Wrapper to provide Context
 const Root = () => (
   <SalonProvider>
     <DataInitializer>
+      <ScrollToTop />
       <Outlet />
       <Toaster position="top-right" richColors />
     </DataInitializer>

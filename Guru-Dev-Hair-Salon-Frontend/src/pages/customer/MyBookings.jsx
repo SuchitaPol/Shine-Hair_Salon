@@ -324,22 +324,26 @@ export const MyBookings = () => {
       {/* Reschedule Modal */}
       <AnimatePresence>
         {rescheduleModalOpen && selectedBooking && (
-          <>
+          <div key="reschedule-modal-root">
             <motion.div
+              key="modal-overlay"
               className="my-bookings-modal-overlay"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeRescheduleModal}
+              style={{ pointerEvents: 'auto' }}
             />
             <motion.div
-              className="modal fade show d-block my-bookings-modal"
-              tabIndex="-1"
+              key="modal-content"
+              className="my-bookings-modal-container"
               initial={{ y: "100%", opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: "100%", opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              style={{ pointerEvents: 'none' }}
             >
-              <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-dialog modal-dialog-centered" style={{ pointerEvents: 'auto' }}>
                 <div className="my-bookings-modal-content">
                   <div className="p-4">
                     <div className="d-flex justify-content-between align-items-center mb-4">
@@ -349,6 +353,7 @@ export const MyBookings = () => {
 
                     {/* Date Selection */}
                     <div className="mb-4">
+                      <label className="small fw-bold text-muted mb-2 d-block">Select New Date</label>
                       <div className="my-bookings-date-scroller-modal">
                         {availableDates.map((date, idx) => {
                           const d = parse(date, 'yyyy-MM-dd', new Date());
@@ -356,6 +361,7 @@ export const MyBookings = () => {
                           return (
                             <button
                               key={date}
+                              type="button"
                               onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
                               className={`my-bookings-modal-date-item ${isSelected ? 'active' : ''}`}
                             >
@@ -369,17 +375,19 @@ export const MyBookings = () => {
 
                     {/* Time Selection */}
                     <div className="mb-4">
+                      <label className="small fw-bold text-muted mb-2 d-block">Select New Time</label>
                       {isLoadingSlots ? (
                         <div className="text-center py-4">
                           <Loader2 size={20} className="animate-spin text-primary" />
                         </div>
                       ) : availableSlots.length === 0 ? (
-                        <p className="my-bookings-no-slots">No slots available</p>
+                        <p className="my-bookings-no-slots">No slots available for this date.</p>
                       ) : (
                         <div className="my-bookings-modal-time-grid">
                           {availableSlots.map((slot, idx) => (
                             <button
                               key={idx}
+                              type="button"
                               disabled={!slot.available}
                               onClick={() => setSelectedTimeSlot(slot.time)}
                               className={`my-bookings-modal-time-slot ${selectedTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled' : ''}`}
@@ -392,21 +400,22 @@ export const MyBookings = () => {
                     </div>
 
                     <div className="d-flex gap-2 pt-2">
-                      <button className="btn btn-light rounded-pill flex-grow-1" onClick={closeRescheduleModal}>Cancel</button>
+                      <button type="button" className="btn btn-light rounded-pill flex-grow-1" onClick={closeRescheduleModal}>Cancel</button>
                       <button
+                        type="button"
                         className="btn my-bookings-btn-confirm flex-grow-1"
                         disabled={!selectedTimeSlot || isSubmitting}
                         onClick={handleRescheduleSubmit}
                       >
                         {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                        Confirm
+                        <span className="ms-1">Confirm Reschedule</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
     </div>
