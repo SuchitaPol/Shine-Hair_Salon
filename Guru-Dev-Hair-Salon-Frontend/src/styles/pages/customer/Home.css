@@ -169,7 +169,7 @@
 
 /* Branches Section */
 .home-page-wrapper .home-branches-section {
-  padding: 80px 0;
+  padding: 50px 0;
   background-color: var(--color-white);
 }
 
@@ -257,7 +257,7 @@
 
 /* Featured Services */
 .home-page-wrapper .home-featured-services {
-  padding: 80px 0;
+  padding: 50px 0;
   background-color: #fffdf0;
 }
 
@@ -333,7 +333,7 @@
 
 /* Gallery Section */
 .home-page-wrapper .home-gallery-section {
-  padding: 80px 0;
+  padding: 50px 0;
 }
 
 .home-page-wrapper .home-gallery-grid {

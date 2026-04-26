@@ -96,7 +96,7 @@ export const Home = () => {
 
       {/* Branches Section */}
       <section className="home-branches-section">
-        <div className="container py-5">
+        <div className="container">
           <div className="text-center mb-5">
             <span className="home-section-tag">Our Branches</span>
             <h2 className="display-5 fw-bold">Choose Your Experience</h2>
@@ -171,7 +171,7 @@ export const Home = () => {
 
       {/* Featured Services */}
       <section className="home-featured-services">
-        <div className="container py-5">
+        <div className="container">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3">
             <div>
               <span className="home-section-tag">Popular Choices</span>
@@ -229,7 +229,7 @@ export const Home = () => {
 
       {/* Gallery Section */}
       <section className="home-gallery-section">
-        <div className="container py-5">
+        <div className="container">
           <div className="text-center mb-5">
             <span className="home-section-tag">Visual Portfolio</span>
             <h2 className="display-5 fw-bold">Artistry in Motion</h2>
