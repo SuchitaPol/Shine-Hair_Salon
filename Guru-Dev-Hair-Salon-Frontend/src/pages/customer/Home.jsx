@@ -38,7 +38,7 @@ export const Home = () => {
         <div className="home-ad-banner">
           <div className="home-ad-ticker">
             <div className="home-ad-content">
-              {[...Array(3)].map((_, i) => (
+              {[...Array(4)].map((_, i) => (
                 <React.Fragment key={`group-${i}`}>
                   {activeAds.map((ad, index) => (
                     <React.Fragment key={`${i}-${ad.id || index}`}>

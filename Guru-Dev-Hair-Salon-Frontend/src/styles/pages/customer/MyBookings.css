@@ -11,7 +11,7 @@
   
   min-height: 100vh;
   background-color: var(--color-bg);
-  padding: 80px 0;
+  padding: 40px 0;
 }
 
 .my-bookings-page-wrapper .my-bookings-badge {
@@ -89,7 +89,7 @@
 /* Booking Cards */
 .my-bookings-page-wrapper .my-bookings-card {
   background-color: white;
-  border-radius: 24px;
+  border-radius: 16px;
   border: 1px solid #eee;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
   overflow: hidden;
@@ -98,9 +98,9 @@
 .my-bookings-page-wrapper .my-bookings-date-box {
   background-color: var(--color-1);
   color: var(--color-4);
-  width: 80px;
-  height: 80px;
-  border-radius: 15px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -115,7 +115,7 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-date-box .day {
-  font-size: 1.75rem;
+  font-size: 1.4rem;
   font-weight: 900;
   line-height: 1;
 }
@@ -164,8 +164,8 @@
 .my-bookings-page-wrapper .my-bookings-price-box {
   background-color: #fffdf0;
   border: 1px solid var(--color-1);
-  padding: 20px;
-  border-radius: 15px;
+  padding: 12px 16px;
+  border-radius: 12px;
 }
 
 .my-bookings-page-wrapper .my-bookings-price-box .label {
@@ -186,7 +186,7 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-price-box .amount {
-  font-size: 1.75rem;
+  font-size: 1.4rem;
   font-weight: 900;
   color: var(--color-text);
 }

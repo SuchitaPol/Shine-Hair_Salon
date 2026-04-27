@@ -164,7 +164,7 @@ export const MyBookings = () => {
 
         {/* Header Section */}
         <motion.div
-          className="text-center mb-5"
+          className="text-center mb-4"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -175,7 +175,7 @@ export const MyBookings = () => {
             Find your upcoming and past appointments by entering your registered phone number.
           </p>
 
-          <form onSubmit={handleSearch} className="mt-5 px-3">
+          <form onSubmit={handleSearch} className="mt-4 px-3">
             <div className="my-bookings-search-group">
               <div className="my-bookings-search-icon">
                 <Phone size={20} />
@@ -209,7 +209,7 @@ export const MyBookings = () => {
         <AnimatePresence mode="wait">
           {bookings.length > 0 ? (
             <motion.div
-              className="d-grid gap-4 px-3"
+              className="d-grid gap-3 px-3"
               variants={containerVariants}
               initial="hidden"
               animate="visible"
@@ -230,8 +230,8 @@ export const MyBookings = () => {
                     variants={itemVariants}
                     whileHover={{ y: -5 }}
                   >
-                    <div className="p-4 p-md-5">
-                      <div className="row g-4 align-items-center">
+                    <div className="p-3 p-md-4">
+                      <div className="row g-3 align-items-center">
                         <div className="col-md-7 my-bookings-card-left">
                           <div className="d-flex align-items-start gap-4">
                             <div className="my-bookings-date-box">
@@ -264,7 +264,7 @@ export const MyBookings = () => {
                         </div>
 
                         <div className="col-md-5 ps-md-4">
-                          <div className="d-flex flex-column gap-3">
+                          <div className="d-flex flex-column gap-2">
                             <div className="my-bookings-price-box">
                               <div className="d-flex justify-content-between align-items-center mb-1">
                                 <span className="label">Total Amount</span>

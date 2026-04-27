@@ -32,21 +32,6 @@ import '../../styles/pages/customer/Booking.css';
 
 // Removed static generateTimeSlots
 
-// Floating particle component for background animation
-const FloatingParticles = () => {
-  return (
-    <div className="floating-particles">
-      {[...Array(15)].map((_, i) => (
-        <div key={i} className="particle" style={{
-          '--delay': `${i * 0.5}s`,
-          '--size': `${Math.random() * 30 + 10}px`,
-          '--left': `${Math.random() * 100}%`,
-          '--duration': `${Math.random() * 20 + 15}s`,
-        }} />
-      ))}
-    </div>
-  );
-};
 
 export const Booking = () => {
   const { services, setServices, employees, setEmployees, appointments, setAppointments, bookAppointment } = useSalonStore();
@@ -80,7 +65,7 @@ export const Booking = () => {
   const [errors, setErrors] = useState({ name: '', phone: '' });
   const [bookingError, setBookingError] = useState(null);
   const [hoveredService, setHoveredService] = useState(null);
-  
+
   const [availableSlots, setAvailableSlots] = useState([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isEmployeeDropdownOpen, setIsEmployeeDropdownOpen] = useState(false);
@@ -217,7 +202,7 @@ export const Booking = () => {
         navigate('/', { replace: true });
         return;
       }
-      
+
       // If we were at step 1 and hit back, go home
       if (step === '1') {
         navigate('/', { replace: true });
@@ -316,25 +301,25 @@ export const Booking = () => {
   // Animation variants
   const pageVariants = {
     initial: { opacity: 0, x: 20, y: 10 },
-    animate: { 
-      opacity: 1, 
-      x: 0, 
-      y: 0, 
-      transition: { 
-        duration: 0.5, 
+    animate: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      transition: {
+        duration: 0.5,
         ease: [0.22, 1, 0.36, 1],
         staggerChildren: 0.1,
         delayChildren: 0.2
-      } 
+      }
     },
-    exit: { 
-      opacity: 0, 
-      x: -20, 
-      y: -10, 
-      transition: { 
+    exit: {
+      opacity: 0,
+      x: -20,
+      y: -10,
+      transition: {
         duration: 0.3,
         ease: [0.22, 1, 0.36, 1]
-      } 
+      }
     }
   };
 
@@ -358,7 +343,6 @@ export const Booking = () => {
   if (isBooked) {
     return (
       <div className="booking-page-wrapper">
-        <FloatingParticles />
         <div className="container py-5">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -399,42 +383,50 @@ export const Booking = () => {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="booking-success-details"
+                  className="booking-success-details p-4"
                 >
-                  <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
-                    <Scissors size={18} className="booking-accent-text" /> Appointment Details
-                  </h5>
-                  <div className="booking-success-detail-row">
-                    <span className="booking-success-detail-label"><MapPin size={14} /> Branch</span>
-                    <span className="booking-success-detail-value">{selectedBranch}'s Salon</span>
-                  </div>
-                  <div className="booking-success-detail-row">
-                    <span className="booking-success-detail-label"><CalendarIcon size={14} /> Date & Time</span>
-                    <span className="booking-success-detail-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM do')} at {selectedTimeSlot}</span>
-                  </div>
-                  <div className="booking-success-detail-row">
-                    <span className="booking-success-detail-label"><Scissors size={14} /> Services</span>
-                    <div className="booking-success-detail-value text-end">
-                      {selectedServices.map(s => (
-                        <div key={s.id}>{s.name}</div>
-                      ))}
+                  <div className="booking-success-table-container border rounded-4 overflow-hidden mb-4">
+                    <div className="booking-success-table-row border-bottom d-flex">
+                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Client Name</div>
+                      <div className="booking-table-value p-3 flex-grow-1">{formData.name}</div>
+                    </div>
+                    <div className="booking-success-table-row border-bottom d-flex">
+                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Phone Number</div>
+                      <div className="booking-table-value p-3 flex-grow-1">{formData.phone}</div>
+                    </div>
+                    <div className="booking-success-table-row border-bottom d-flex">
+                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Branch</div>
+                      <div className="booking-table-value p-3 flex-grow-1">{selectedBranch}'s Salon</div>
+                    </div>
+                    <div className="booking-success-table-row border-bottom d-flex">
+                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Appointment</div>
+                      <div className="booking-table-value p-3 flex-grow-1">
+                        <span className="fw-bold">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM do, yyyy')}</span>
+                        <span className="mx-2 text-muted">at</span>
+                        <span className="fw-bold text-success">{selectedTimeSlot}</span>
+                      </div>
+                    </div>
+                    <div className="booking-success-table-row border-bottom d-flex">
+                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Services</div>
+                      <div className="booking-table-value p-3 flex-grow-1">
+                        <div className="d-flex flex-wrap gap-2">
+                          {selectedServices.map(s => (
+                            <span key={s.id} className="badge bg-white border text-dark fw-normal">{s.name}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="booking-success-table-row d-flex bg-success bg-opacity-10">
+                      <div className="booking-table-label p-3 border-end fw-bold">Advance Paid</div>
+                      <div className="booking-table-value p-3 flex-grow-1 h4 mb-0 fw-black text-success">₹{advanceAmount}</div>
                     </div>
                   </div>
-                  <div className="booking-success-total-row">
-                    <span className="fw-bold">Advance Paid</span>
-                    <span className="booking-success-total-amount">₹{advanceAmount}</span>
+
+                  <div className="d-flex justify-content-center gap-3">
+                    <button onClick={() => navigate('/')} className="btn booking-btn-primary px-5 py-3 rounded-pill shadow-sm">
+                      Return to Dashboard
+                    </button>
                   </div>
-                </motion.div>
-                
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                  className="d-flex justify-content-center gap-3 mt-4"
-                >
-                  <button onClick={() => navigate('/')} className="btn booking-btn-primary px-5 py-3 rounded-pill">
-                    Back to Home
-                  </button>
                 </motion.div>
               </div>
             </div>
@@ -446,10 +438,9 @@ export const Booking = () => {
 
   return (
     <div className="booking-page-wrapper">
-      <FloatingParticles />
-      <div className="container pt-3 pb-5">
+      <div className="container pt-1 pb-3">
         <div className="row justify-content-center">
-          <div className="col-lg-10">
+          <div className="col-lg-12">
 
             <AnimatePresence>
               {step === '1' && (
@@ -464,10 +455,10 @@ export const Booking = () => {
                     whileHover={{ scale: 1.02 }}
                     transition={{ type: "spring", stiffness: 300 }}
                   >
-                    <div className="booking-badge">
+                    {/* <div className="booking-badge">
                       <Sparkles size={14} className="me-1" /> Professional Grooming
-                    </div>
-                    <h1 className="display-5 mb-3 booking-gradient-text">Reserve Your Experience</h1>
+                    </div> */}
+                    <h1 className="h2 mb-2 booking-gradient-text">Reserve Your Experience</h1>
                     <p className="text-secondary small">Personalized styling tailored just for you.</p>
                   </motion.div>
                 </motion.header>
@@ -479,7 +470,7 @@ export const Booking = () => {
               variants={cardVariants}
               initial="hidden"
               animate="visible"
-              className="booking-progress-track mb-5"
+              className="booking-progress-track mb-3"
             >
               <div className="booking-progress-line-inner">
                 <motion.div
@@ -548,7 +539,7 @@ export const Booking = () => {
                     className="row g-4"
                   >
                     <div className="col-12 mb-2">
-                      <motion.h2 variants={itemVariants} className="fw-bold h3 mb-4">
+                        <motion.h2 variants={itemVariants} className="fw-bold h4 mb-3">
                         Choose Your Destination
                       </motion.h2>
                     </div>
@@ -570,7 +561,7 @@ export const Booking = () => {
                           >
                             <User size={32} />
                           </motion.div>
-                          <h3 className="fw-bold mb-2">{branch}'s Salon</h3>
+                          <h3 className="fw-bold h5 mb-1">{branch}'s Salon</h3>
                           <p className="text-muted small mb-3">
                             {branch === 'Men' ? 'Expert Barbering & Styling' : 'Premium Hair & Beauty Care'}
                           </p>
@@ -620,7 +611,7 @@ export const Booking = () => {
                             variants={itemVariants}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
-                            className="col-md-6"
+                            className="col-md-4"
                             onHoverStart={() => setHoveredService(service.id)}
                             onHoverEnd={() => setHoveredService(null)}
                           >
@@ -676,18 +667,18 @@ export const Booking = () => {
                           <label className="booking-form-label">
                             <User size={14} className="me-2" /> Request a Stylist (Optional)
                           </label>
-                          <div 
-                            className={`booking-input-group-premium ${isEmployeeDropdownOpen ? 'active' : ''}`} 
+                          <div
+                            className={`booking-input-group-premium ${isEmployeeDropdownOpen ? 'active' : ''}`}
                             onClick={() => setIsEmployeeDropdownOpen(!isEmployeeDropdownOpen)}
                           >
                             <div className="booking-input-icon"><User size={22} /></div>
                             <div className="position-relative w-100 d-flex align-items-center justify-content-between">
                               <div className="fw-bold text-truncate pe-2">
-                                {selectedEmployeeId 
+                                {selectedEmployeeId
                                   ? (() => {
-                                      const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                      return emp ? `${emp.name} — ${emp.role}` : "Choose your preferred Stylist";
-                                    })()
+                                    const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
+                                    return emp ? `${emp.name} — ${emp.role}` : "Choose your preferred Stylist";
+                                  })()
                                   : "Choose your preferred Stylist"}
                               </div>
                               <div className="text-muted">
@@ -805,77 +796,92 @@ export const Booking = () => {
                       </div>
                     </div>
 
-                    <motion.div variants={itemVariants} className="booking-date-scroller mb-5 custom-scrollbar">
-                      {availableDates.map((date, index) => {
-                        const d = parse(date, 'yyyy-MM-dd', new Date());
-                        const isSelected = selectedDate === date;
-                        return (
-                          <motion.div
-                            key={date}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.01 }}
-                            whileHover={{ y: -5 }}
-                            whileTap={{ scale: 0.95 }}
-                            onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
-                            className={`booking-date-item ${isSelected ? 'active' : ''}`}
-                          >
-                            <span className="small opacity-75">{format(d, 'EEE')}</span>
-                            <span className="fw-bold h5 mb-0">{format(d, 'dd')}</span>
-                            <span className="small opacity-75">{format(d, 'MMM')}</span>
-                            {isSelected && (
-                              <motion.div className="booking-date-indicator" layoutId="dateIndicator" />
-                            )}
+                    <div className="row g-1">
+                      {/* Full Width: Date Selection */}
+                      <div className="col-12 mb-1">
+                        <div className="booking-date-section p-3 border rounded-4 bg-light bg-opacity-10">
+                          <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <CalendarIcon size={18} className="booking-accent-text" /> Select Date
+                          </h5>
+                          <motion.div variants={itemVariants} className="booking-date-scroller custom-scrollbar">
+                            {availableDates.map((date, index) => {
+                              const d = parse(date, 'yyyy-MM-dd', new Date());
+                              const isSelected = selectedDate === date;
+                              return (
+                                <motion.div
+                                  key={date}
+                                  initial={{ opacity: 0, x: -20 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                  transition={{ delay: index * 0.01 }}
+                                  whileHover={{ y: -5 }}
+                                  whileTap={{ scale: 0.95 }}
+                                  onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
+                                  className={`booking-date-item ${isSelected ? 'active' : ''}`}
+                                >
+                                  <span className="fw-bold h6 mb-0 me-1">{format(d, 'dd')}</span>
+                                  <span className="small opacity-75">{format(d, 'MMM')}, {format(d, 'EEE')}</span>
+                                </motion.div>
+                              );
+                            })}
                           </motion.div>
-                        );
-                      })}
-                    </motion.div>
+                        </div>
+                      </div>
 
-                    <div className="booking-time-sessions d-grid gap-5">
-                      {Object.entries(
-                        availableSlots.reduce((acc, slot) => {
-                          const shift = slot.shiftName || 'Other';
-                          if (!acc[shift]) acc[shift] = [];
-                          acc[shift].push(slot);
-                          return acc;
-                        }, {})
-                      ).map(([sessionName, slots]) => (
-                        <motion.div key={sessionName} variants={itemVariants} className="booking-session">
-                          <div className="row align-items-start">
-                            <div className="col-md-3">
-                              <h4 className="h6 fw-bold text-muted text-uppercase mb-3 d-flex align-items-center gap-2">
-                                <Clock size={16} /> {sessionName} Session
-                              </h4>
+                      {/* Full Width: Time Selection with Session Grouping */}
+                      <div className="col-12">
+                        <div className="booking-time-section p-3 border rounded-4">
+                          <h5 className="fw-bold mb-4 d-flex align-items-center gap-2">
+                            <Clock size={18} className="booking-accent-text" /> Select Time
+                          </h5>
+
+                          {isLoadingSlots ? (
+                            <div className="text-center p-5 text-muted">
+                              <Loader2 size={32} className="animate-spin mb-2 mx-auto" />
+                              <p>Loading available slots...</p>
                             </div>
-                            <div className="col-md-9">
-                              <div className="booking-time-grid">
-                                {isLoadingSlots ? (
-                                  <div className="text-center p-3 text-muted">
-                                    <Loader2 size={24} className="animate-spin mb-2 mx-auto" />
-                                    <small>Loading times...</small>
-                                  </div>
-                                ) : slots.length === 0 ? (
-                                  <div className="text-center p-3 text-muted">
-                                    <small>No slots available for this session.</small>
-                                  </div>
-                                ) : (
-                                  slots.map((slot, idx) => (
-                                    <motion.button
-                                      key={idx}
-                                      disabled={!slot.available}
-                                      onClick={() => { setSelectedTimeSlot(slot.time); goToStep(4); }}
-                                      className={`booking-time-slot ${selectedTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled-slot' : ''}`}
-                                    >
-                                      {slot.time}
-                                      {!slot.available && <span className="booking-slot-booked">Booked</span>}
-                                    </motion.button>
-                                  ))
-                                )}
-                              </div>
+                          ) : availableSlots.length === 0 ? (
+                            <div className="text-center p-4 text-muted">
+                              No slots available for this date.
                             </div>
-                          </div>
-                        </motion.div>
-                      ))}
+                          ) : (
+                            <div className="booking-time-sessions d-grid gap-4">
+                              {Object.entries(
+                                availableSlots.reduce((acc, slot) => {
+                                  const shift = slot.shiftName || 'Other';
+                                  if (!acc[shift]) acc[shift] = [];
+                                  acc[shift].push(slot);
+                                  return acc;
+                                }, {})
+                              ).map(([sessionName, slots]) => (
+                                <div key={sessionName} className="booking-session row align-items-start mb-2">
+                                  <div className="col-md-2 py-2">
+                                    <h6 className="fw-bold text-muted text-uppercase mb-0 d-flex align-items-center gap-2 x-small">
+                                      {sessionName}
+                                    </h6>
+                                  </div>
+                                  <div className="col-md-10">
+                                    <div className="booking-time-grid">
+                                      {slots.map((slot, idx) => (
+                                        <motion.button
+                                          key={idx}
+                                          disabled={!slot.available}
+                                          onClick={() => { setSelectedTimeSlot(slot.time); goToStep(4); }}
+                                          className={`booking-time-slot ${selectedTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled-slot' : ''}`}
+                                          whileHover={slot.available ? { scale: 1.05 } : {}}
+                                          whileTap={slot.available ? { scale: 0.95 } : {}}
+                                        >
+                                          {slot.time}
+                                          {!slot.available && <span className="d-block x-small opacity-50">Booked</span>}
+                                        </motion.button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -968,13 +974,13 @@ export const Booking = () => {
                       <h2 className="fw-bold h3 mb-0">Final Review</h2>
                     </div>
 
-                    <div className="row g-4">
+                    <div className="row g-2">
                       {/* Left Column: Summary */}
                       <div className="col-lg-7">
                         <motion.div variants={itemVariants} className="booking-payment-summary">
-                          <div className="d-flex justify-content-between align-items-center mb-4">
-                            <h4 className="fw-bold h5 mb-0">Appointment Summary</h4>
-                            <div className="booking-info-badge"><CheckCircle2 size={14} /> Validated</div>
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <h4 className="fw-bold h6 mb-0">Appointment Summary</h4>
+                            <div className="booking-info-badge px-2 py-1 x-small"><CheckCircle2 size={12} /> Validated</div>
                           </div>
 
                           <div className="booking-payment-detail-grid">
@@ -1033,9 +1039,9 @@ export const Booking = () => {
                       <div className="col-lg-5">
                         <motion.div variants={itemVariants} className="booking-payment-qr-card">
                           <div className="booking-payment-qr-inner">
-                            <QrCode size={160} strokeWidth={1.5} className="text-dark" />
+                            <QrCode size={120} strokeWidth={1.5} className="text-dark" />
                           </div>
-                          <p className="small fw-bold text-uppercase text-muted mb-0 mt-3">Scan to pay ₹{advanceAmount}</p>
+                          <p className="x-small fw-bold text-uppercase text-muted mb-0 mt-2">Scan to pay ₹{advanceAmount}</p>
                         </motion.div>
 
                         <motion.button
@@ -1044,9 +1050,9 @@ export const Booking = () => {
                           whileTap={{ scale: 0.98 }}
                           onClick={handleBookingSubmit}
                           disabled={isSubmitting}
-                          className="booking-btn-premium w-100 mt-4"
+                          className="booking-btn-premium w-100 mt-2"
                         >
-                          {isSubmitting ? <Loader2 size={24} className="animate-spin me-2" /> : null}
+                          {isSubmitting ? <Loader2 size={20} className="animate-spin me-2" /> : null}
                           {isSubmitting ? 'Confirming...' : 'Complete Booking'}
                         </motion.button>
                       </div>

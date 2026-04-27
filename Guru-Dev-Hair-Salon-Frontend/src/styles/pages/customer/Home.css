@@ -30,12 +30,13 @@
 .home-page-wrapper .home-ad-content {
   display: flex;
   align-items: center;
-  animation: homeMarquee 30s linear infinite;
+  width: max-content;
+  animation: homeMarquee 40s linear infinite;
 }
 
 @keyframes homeMarquee {
   0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  100% { transform: translateX(-25%); }
 }
 
 .home-page-wrapper .home-ad-item {
