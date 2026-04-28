@@ -4,35 +4,47 @@
   background-color: var(--bg-main);
 }
 
-/* Ad Banner (Announcement Bar) */
-.home-page-wrapper .home-ad-banner {
-  background-color: var(--bg-dark); /* Dark bar for high contrast */
+/* Primary Red Marquee Styles */
+.home-marquee-light {
+  background: var(--primary);
+  color: white;
   padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  border-bottom: 2px solid var(--primary-hover);
+  z-index: 100;
 }
 
-.home-page-wrapper .home-ad-text {
-  margin-bottom: 0;
+.home-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.home-marquee-content {
+  display: flex;
+}
+
+.home-marquee-item {
+  display: inline-block;
+  padding-right: 60px;
+  font-weight: 800;
   font-size: 0.8rem;
-  color: var(--bg-white);
-  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
-  text-align: center;
-}
-
-.home-page-wrapper .home-accent-text {
-  color: var(--primary);
-  font-weight: 800;
+  color: white;
 }
 
 /* Hero Section */
 .home-page-wrapper .home-hero-section {
   position: relative;
-  height: 90vh;
-  min-height: 650px;
+  height: 80vh;
+  min-height: 550px;
   display: flex;
-  align-items: center;
-  background-color: var(--bg-main); /* Neutral grey background */
+  align-items: flex-start;
+  padding-top: 2rem;
+  background-color: var(--bg-main);
+  /* Neutral grey background */
   overflow: hidden;
 }
 
@@ -55,12 +67,12 @@
 }
 
 .home-page-wrapper .home-hero-title {
-  font-size: clamp(3.5rem, 10vw, 6rem);
-  font-weight: 900; /* Extra bold */
-  line-height: 0.9;
+  font-size: clamp(2.5rem, 8vw, 4.2rem);
+  font-weight: 900;
+  /* Extra bold */
+  line-height: 0.95;
   color: var(--text-primary);
-  margin-bottom: 2rem;
-  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 1.5rem;
   letter-spacing: -0.04em;
 }
 
@@ -69,11 +81,11 @@
 }
 
 .home-page-wrapper .home-hero-lead {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   color: var(--text-secondary);
-  max-width: 600px;
-  margin-bottom: 3rem;
-  line-height: 1.6;
+  max-width: 550px;
+  margin-bottom: 2.5rem;
+  line-height: 1.5;
   font-weight: 500;
 }
 
@@ -91,7 +103,8 @@
   height: 100%;
   object-fit: cover;
   clip-path: polygon(20% 0, 100% 0, 100% 100%, 0% 100%);
-  filter: grayscale(20%); /* Slightly desaturate for a more neutral look */
+  filter: grayscale(20%);
+  /* Slightly desaturate for a more neutral look */
 }
 
 @media (max-width: 992px) {
@@ -99,13 +112,16 @@
     width: 100%;
     opacity: 0.2;
   }
+
   .home-page-wrapper .home-hero-main-img {
     clip-path: none;
     filter: grayscale(100%);
   }
+
   .home-page-wrapper .home-hero-section {
     text-align: center;
   }
+
   .home-page-wrapper .home-hero-lead {
     margin-left: auto;
     margin-right: auto;
@@ -283,10 +299,25 @@
   transition: transform 0.5s ease;
 }
 
-.home-page-wrapper .home-gallery-item:nth-child(1) { grid-column: span 4; grid-row: span 2; }
-.home-page-wrapper .home-gallery-item:nth-child(2) { grid-column: span 8; grid-row: span 1; }
-.home-page-wrapper .home-gallery-item:nth-child(3) { grid-column: span 4; grid-row: span 1; }
-.home-page-wrapper .home-gallery-item:nth-child(4) { grid-column: span 4; grid-row: span 1; }
+.home-page-wrapper .home-gallery-item:nth-child(1) {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+
+.home-page-wrapper .home-gallery-item:nth-child(2) {
+  grid-column: span 8;
+  grid-row: span 1;
+}
+
+.home-page-wrapper .home-gallery-item:nth-child(3) {
+  grid-column: span 4;
+  grid-row: span 1;
+}
+
+.home-page-wrapper .home-gallery-item:nth-child(4) {
+  grid-column: span 4;
+  grid-row: span 1;
+}
 
 .home-page-wrapper .home-gallery-item:hover img {
   transform: scale(1.05);
@@ -295,7 +326,8 @@
 .home-page-wrapper .home-gallery-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(46, 46, 46, 0.9); /* Charcoal overlay for bold look */
+  background: rgba(46, 46, 46, 0.9);
+  /* Charcoal overlay for bold look */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -332,6 +364,7 @@
     grid-template-columns: 1fr;
     grid-template-rows: auto;
   }
+
   .home-page-wrapper .home-gallery-item {
     grid-column: span 1 !important;
     grid-row: span 1 !important;

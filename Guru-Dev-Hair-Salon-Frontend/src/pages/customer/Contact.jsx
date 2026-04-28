@@ -1,145 +1,144 @@
 import React from 'react';
-import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare } from 'lucide-react';
+import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import '../../styles/pages/customer/Contact.css';
 
 export const Contact = () => {
   return (
     <div className="contact-page-wrapper">
-      <div className="container py-5">
-        <div className="text-center mb-5">
+      {/* About-Style Hero */}
+      <div className="contact-hero-about-style">
+        <div className="contact-hero-overlay"></div>
+        <img 
+          src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&q=80&w=1920" 
+          alt="GURUDEV Salon Contact" 
+          className="contact-hero-bg-img"
+        />
+        <div className="container contact-hero-content-about">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8 }}
+            className="text-center"
           >
-            <span className="contact-section-tag">GET IN TOUCH</span>
-            <h1 className="display-4 fw-black text-dark mb-4">DEFINED <span className="contact-accent-text">RESULTS</span></h1>
-            <p className="contact-lead-text">
-              Ready for a precision grooming session? Our team provides elite assistance for all your technical styling needs.
+            <span className="contact-section-tag-hero">CONTACT US</span>
+            <h1 className="display-3 fw-black text-white mb-4">REACH <span className="text-red">OUT</span></h1>
+            <p className="contact-hero-text-about">
+              Have a question or want to book an appointment? We are here to help you get the best style.
             </p>
           </motion.div>
         </div>
+      </div>
 
-        <div className="row g-0 contact-main-card">
-          {/* Contact Info */}
-          <div className="col-lg-5 contact-info-panel">
-            <div className="contact-panel-content">
-              <div className="mb-5">
-                <h3 className="h3 fw-black mb-4">CONTACT</h3>
-                <p className="opacity-75 font-weight-medium">Experience the fusion of technical precision and modern style. Reach out via our direct channels.</p>
-              </div>
+      <div className="container py-5 mt-5">
+        <div className="row g-5">
+          {/* Contact Info Column */}
+          <div className="col-lg-4">
+            <div className="contact-info-column">
+              <span className="about-section-tag">FIND US</span>
+              <h2 className="display-5 fw-black text-dark mb-4">GET IN TOUCH</h2>
+              <p className="text-muted mb-5 font-weight-medium">
+                Visit us at our studio or reach out through any of our channels below.
+              </p>
 
               <div className="d-grid gap-4">
-                <div className="d-flex align-items-center gap-4 contact-item">
-                  <div className="contact-icon-box">
-                    <MapPin size={24} />
+                <div className="d-flex align-items-start gap-3">
+                  <div className="contact-icon-box-small">
+                    <MapPin size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-item-label">ELITE STUDIO</h4>
-                    <p className="mb-0 fw-bold">78 High Street, Downtown District</p>
+                    <h4 className="contact-info-label-small">ADDRESS</h4>
+                    <p className="mb-0 text-dark fw-bold">78 High Street, Downtown District</p>
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-4 contact-item">
-                  <div className="contact-icon-box">
-                    <Phone size={24} />
+                <div className="d-flex align-items-start gap-3">
+                  <div className="contact-icon-box-small">
+                    <Phone size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-item-label">DIRECT LINE</h4>
-                    <p className="mb-0 fw-bold">+91 98765 00001</p>
+                    <h4 className="contact-info-label-small">PHONE</h4>
+                    <p className="mb-0 text-dark fw-bold">+91 98765 00001</p>
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-4 contact-item">
-                  <div className="contact-icon-box">
-                    <Mail size={24} />
+                <div className="d-flex align-items-start gap-3">
+                  <div className="contact-icon-box-small">
+                    <Mail size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-item-label">INQUIRIES</h4>
-                    <p className="mb-0 fw-bold">concierge@gurudevsalon.com</p>
+                    <h4 className="contact-info-label-small">EMAIL</h4>
+                    <p className="mb-0 text-dark fw-bold">hello@gurudevsalon.com</p>
                   </div>
                 </div>
               </div>
 
-              <div className="contact-social-row">
-                <a href="#" className="contact-social-link"><Instagram size={22} /></a>
-                <a href="#" className="contact-social-link"><Facebook size={22} /></a>
-                <a href="#" className="contact-social-link"><MessageSquare size={22} /></a>
-              </div>
-            </div>
-            
-            <div className="contact-schedules-section">
-              <h4 className="contact-schedule-title">STUDIO HOURS</h4>
-              <div className="d-grid gap-3">
-                <div className="contact-schedule-card">
-                  <span className="contact-branch-label">ELITE GROOMING</span>
-                  <div className="contact-time-info">
-                    <div className="d-flex justify-content-between">
-                      <span>DAILY:</span>
-                      <span className="fw-black">09:00 – 21:00</span>
-                    </div>
-                  </div>
+              <div className="mt-5 pt-4 border-top">
+                <h4 className="contact-info-label-small mb-3">FOLLOW US</h4>
+                <div className="d-flex gap-3">
+                  <a href="#" className="contact-social-btn"><Instagram size={18} /></a>
+                  <a href="#" className="contact-social-btn"><Facebook size={18} /></a>
+                  <a href="#" className="contact-social-btn"><MessageSquare size={18} /></a>
                 </div>
-                
-                <div className="contact-schedule-card">
-                  <span className="contact-branch-label">PREMIUM STYLING</span>
-                  <div className="contact-time-info">
-                    <div className="d-flex justify-content-between">
-                      <span>DAILY:</span>
-                      <span className="fw-black">10:00 – 20:00</span>
-                    </div>
-                  </div>
+              </div>
+
+              <div className="mt-5 pt-4 border-top">
+                <h4 className="contact-info-label-small mb-3">WORKING HOURS</h4>
+                <div className="small fw-bold text-muted d-flex justify-content-between mb-2">
+                  <span>MON - SUN</span>
+                  <span className="text-dark">09:00 - 21:00</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Contact Form */}
-          <div className="col-lg-7 contact-form-side">
-            <span className="contact-subtitle">DIRECT INQUIRY</span>
-            <h3 className="h3 fw-black text-dark mb-2">SEND A MESSAGE</h3>
-            <p className="text-muted mb-5 font-weight-medium">Our team typically responds within 2 business hours.</p>
-            
-            <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert('Inquiry received. Our team will contact you shortly.'); }}>
-              <div className="row g-4">
-                <div className="col-sm-6">
-                  <label className="contact-form-label">FIRST NAME</label>
-                  <input type="text" className="form-control contact-input" placeholder="JOHN" required />
-                </div>
-                <div className="col-sm-6">
-                  <label className="contact-form-label">LAST NAME</label>
-                  <input type="text" className="form-control contact-input" placeholder="DOE" required />
-                </div>
-              </div>
+          {/* Form Column */}
+          <div className="col-lg-8">
+            <div className="contact-form-card-premium">
+              <h3 className="h3 fw-black text-dark mb-2">SEND US A MESSAGE</h3>
+              <p className="text-muted mb-5 font-weight-medium">Fill out the form below and we will get back to you soon.</p>
               
-              <div>
-                <label className="contact-form-label">EMAIL ADDRESS</label>
-                <input type="email" className="form-control contact-input" placeholder="JOHN.DOE@EXAMPLE.COM" required />
-              </div>
-              
-              <div>
-                <label className="contact-form-label">STUDIO LOCATION</label>
-                <select className="form-select contact-input">
-                  <option>DOWNTOWN ELITE</option>
-                  <option>ROYAL PLAZA ELITE</option>
-                </select>
-              </div>
+              <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert('Message sent! We will contact you shortly.'); }}>
+                <div className="row g-4">
+                  <div className="col-md-6">
+                    <label className="contact-form-label-simple">YOUR NAME</label>
+                    <input type="text" className="form-control contact-input-premium" placeholder="Enter your name" required />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="contact-form-label-simple">EMAIL ADDRESS</label>
+                    <input type="email" className="form-control contact-input-premium" placeholder="name@example.com" required />
+                  </div>
+                </div>
+                
+                <div className="row g-4">
+                  <div className="col-md-6">
+                    <label className="contact-form-label-simple">PHONE NUMBER</label>
+                    <input type="tel" className="form-control contact-input-premium" placeholder="Your phone number" required />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="contact-form-label-simple">SELECT SALON</label>
+                    <select className="form-select contact-input-premium">
+                      <option>DOWNTOWN SALON</option>
+                      <option>ROYAL PLAZA SALON</option>
+                    </select>
+                  </div>
+                </div>
 
-              <div>
-                <label className="contact-form-label">TECHNICAL INQUIRY</label>
-                <textarea rows={4} className="form-control contact-input" placeholder="DESCRIBE YOUR REQUIREMENTS..." required></textarea>
-              </div>
+                <div>
+                  <label className="contact-form-label-simple">YOUR MESSAGE</label>
+                  <textarea rows={5} className="form-control contact-input-premium" placeholder="How can we help you?" required></textarea>
+                </div>
 
-              <div className="pt-2">
-                <button 
-                  type="submit" 
-                  className="btn contact-btn-submit"
-                >
-                  SUBMIT INQUIRY <Send size={18} className="ms-2" />
-                </button>
-              </div>
-            </form>
+                <div className="pt-2">
+                  <button 
+                    type="submit" 
+                    className="btn btn-premium btn-premium-primary px-5 py-3 w-100"
+                  >
+                    SEND MESSAGE <Send size={18} className="ms-2" />
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </div>
