@@ -1,140 +1,151 @@
 /* Customer Layout Isolated Styles */
 .customer-layout-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-light-gray: #f8f9fa;
-  --color-text: #333333;
-  
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-white);
-  color: var(--color-text);
-  font-family: 'Poppins', sans-serif;
+  background-color: var(--bg-white);
+  color: var(--text-primary);
 }
 
+/* Header & Navigation */
 .customer-layout-wrapper .customer-header {
-  background-color: var(--color-white);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  background-color: var(--bg-white);
+  border-bottom: 2px solid var(--bg-alt); /* Stronger, sharp border */
   position: sticky;
   top: 0;
   z-index: 1000;
 }
 
 .customer-layout-wrapper .customer-nav-container {
-  height: 64px;
+  height: 80px;
 }
 
-.customer-layout-wrapper .customer-logo-icon {
-  width: 40px;
-  height: 40px;
-  background-color: var(--color-4);
-  color: white;
-  border-radius: 10px;
+.customer-layout-wrapper .customer-logo-container {
+  width: auto;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.customer-layout-wrapper .customer-logo-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.customer-layout-wrapper .footer-logo {
+  height: 40px;
+}
+
 .customer-layout-wrapper .customer-brand-name {
-  color: var(--color-text);
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
 .customer-layout-wrapper .customer-brand-luxe {
-  color: var(--color-4);
+  color: var(--primary);
 }
 
 .customer-layout-wrapper .customer-nav-link {
-  color: var(--color-text);
-  font-weight: 500;
-  font-size: 0.95rem;
-  transition: color 0.3s ease;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  transition: all 0.2s ease;
   position: relative;
-  padding: 5px 0;
+  padding: 8px 0;
 }
 
 .customer-layout-wrapper .customer-nav-link:hover,
 .customer-layout-wrapper .customer-nav-link.active {
-  color: var(--color-4);
+  color: var(--primary);
 }
 
-.customer-layout-wrapper .customer-nav-link.active::after {
+.customer-layout-wrapper .customer-nav-link::after {
   content: '';
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100%;
+  width: 0;
   height: 2px;
-  background-color: var(--color-4);
+  background-color: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.customer-layout-wrapper .customer-nav-link.active::after,
+.customer-layout-wrapper .customer-nav-link:hover::after {
+  width: 100%;
 }
 
 .customer-layout-wrapper .customer-btn-primary {
-  background-color: var(--color-3);
+  background-color: var(--primary);
   color: white;
   border: none;
-  padding: 10px 24px;
+  padding: 12px 28px;
   border-radius: 50px;
-  font-weight: 600;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: all 0.3s ease;
+  gap: 10px;
+  transition: all 0.2s ease;
 }
 
 .customer-layout-wrapper .customer-btn-primary:hover {
-  background-color: var(--color-4);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 95, 0, 0.2);
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(168, 50, 40, 0.3);
   color: white;
 }
 
-.customer-layout-wrapper .customer-mobile-toggle {
-  color: var(--color-text);
-}
-
+/* Mobile Nav */
 .customer-layout-wrapper .customer-mobile-nav {
-  background-color: var(--color-white);
-  border-top: 1px solid #eee;
-  padding: 20px;
+  background-color: var(--bg-white);
+  padding: 2rem;
   position: absolute;
-  top: 64px;
+  top: 80px;
   left: 0;
   width: 100%;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-lg);
+  border-bottom: 2px solid var(--bg-alt);
   z-index: 999;
 }
 
 .customer-layout-wrapper .customer-nav-link-mobile {
-  color: var(--color-text);
-  padding: 12px;
+  color: var(--text-primary);
+  padding: 1rem;
   text-decoration: none;
-  font-weight: 500;
-  border-radius: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--bg-alt);
+  display: block;
 }
 
 .customer-layout-wrapper .customer-nav-link-mobile.active {
-  background-color: var(--color-1);
-  color: var(--color-4);
+  color: var(--primary);
 }
 
-.customer-layout-wrapper .customer-main-content {
-  flex-grow: 1;
-}
-
+/* Footer Styling - Bold & Dark */
 .customer-layout-wrapper .customer-footer {
-  background-color: var(--color-light-gray);
-  padding: 80px 0 30px;
-  border-top: 1px solid #eee;
+  background-color: var(--bg-dark); /* Deep neutral dark */
+  color: var(--bg-white);
+  padding: 100px 0 40px;
 }
 
 .customer-layout-wrapper .footer-heading {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-bottom: 25px;
-  color: var(--color-4);
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--bg-white);
 }
 
 .customer-layout-wrapper .footer-links {
@@ -144,66 +155,68 @@
 }
 
 .customer-layout-wrapper .footer-links li {
-  margin-bottom: 12px;
+  margin-bottom: 1rem;
 }
 
 .customer-layout-wrapper .footer-links a {
-  color: #666;
+  color: #AAAAAA;
   text-decoration: none;
-  transition: color 0.3s ease;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .customer-layout-wrapper .footer-links a:hover {
-  color: var(--color-4);
+  color: var(--primary);
 }
 
 .customer-layout-wrapper .footer-about-text {
-  color: #666;
-  line-height: 1.6;
-}
-
-.customer-layout-wrapper .customer-accent-text {
-  color: var(--color-4);
+  color: #AAAAAA;
+  line-height: 1.8;
+  font-size: 0.95rem;
 }
 
 .customer-layout-wrapper .footer-social-group {
   display: flex;
   gap: 15px;
-  margin-top: 20px;
+  margin-top: 2rem;
 }
 
 .customer-layout-wrapper .footer-social-link {
-  width: 36px;
-  height: 36px;
-  background-color: var(--color-1);
-  color: var(--color-4);
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  background-color: rgba(255,255,255,0.05);
+  color: var(--bg-white);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .customer-layout-wrapper .footer-social-link:hover {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
   transform: translateY(-3px);
 }
 
 .customer-layout-wrapper .hour-item {
-  margin-bottom: 15px;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
 .customer-layout-wrapper .hour-label {
   display: block;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--bg-white);
+  text-transform: uppercase;
 }
 
 .customer-layout-wrapper .hour-value {
-  color: #666;
-  font-size: 0.9rem;
+  color: #AAAAAA;
+  font-size: 0.85rem;
 }
 
 .customer-layout-wrapper .footer-contact-info {
@@ -213,34 +226,36 @@
 
 .customer-layout-wrapper .footer-contact-info li {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
-  color: #666;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  color: #AAAAAA;
+  font-size: 0.9rem;
 }
 
 .customer-layout-wrapper .footer-bottom {
-  margin-top: 60px;
+  margin-top: 80px;
   padding-top: 30px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid rgba(255,255,255,0.05);
 }
 
 .customer-layout-wrapper .footer-copy {
-  color: #999;
-  font-size: 0.9rem;
+  color: #666666;
+  font-size: 0.85rem;
 }
 
 .customer-layout-wrapper .footer-legal-links {
   display: flex;
-  gap: 20px;
+  gap: 25px;
 }
 
 .customer-layout-wrapper .footer-legal-links a {
-  color: #999;
+  color: #666666;
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  transition: color 0.2s ease;
 }
 
 .customer-layout-wrapper .footer-legal-links a:hover {
-  color: var(--color-4);
+  color: var(--primary);
 }

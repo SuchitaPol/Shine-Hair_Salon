@@ -1,55 +1,45 @@
 /* Contact Page Isolated Styles */
 .contact-page-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-bg: #ffffff;
-  --color-text: #333333;
-  --color-muted: #666666;
-  
-  background-color: var(--color-bg);
+  background-color: var(--bg-main);
 }
 
 .contact-page-wrapper .contact-section-tag {
   display: inline-block;
-  background-color: var(--color-4);
-  color: white;
-  padding: 6px 16px;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  color: var(--primary);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-bottom: 15px;
+  letter-spacing: 4px;
+  font-size: 0.75rem;
+  margin-bottom: 2rem;
 }
 
 .contact-page-wrapper .contact-accent-text {
-  color: var(--color-4);
+  color: var(--primary);
 }
 
 .contact-page-wrapper .contact-lead-text {
-  color: var(--color-muted);
-  max-width: 600px;
+  color: var(--text-secondary);
+  max-width: 650px;
   margin: 0 auto;
-  font-size: 1.1rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  font-weight: 500;
 }
 
 .contact-page-wrapper .contact-main-card {
-  background-color: white;
-  border-radius: 30px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  box-shadow: 0 15px 40px rgba(255, 95, 0, 0.05);
-  border: 1px solid #eee;
-  margin-top: 50px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--bg-alt);
+  margin-top: 80px;
 }
 
 /* Info Panel */
 .contact-page-wrapper .contact-info-panel {
-  background-color: var(--color-4);
+  background-color: var(--bg-dark); /* Dark neutral for premium look */
   color: white;
-  padding: 50px;
+  padding: 80px 60px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -57,144 +47,164 @@
 
 .contact-page-wrapper .contact-panel-content h3 {
   color: white;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
 }
 
 .contact-page-wrapper .contact-icon-box {
-  width: 48px;
-  height: 48px;
-  background-color: rgba(255, 255, 255, 0.2);
+  width: 56px;
+  height: 56px;
+  background-color: var(--primary);
   color: white;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .contact-page-wrapper .contact-item-label {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 800;
   text-transform: uppercase;
   opacity: 0.7;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
 }
 
 .contact-page-wrapper .contact-social-row {
   display: flex;
-  gap: 15px;
-  margin-top: 40px;
+  gap: 20px;
+  margin-top: 50px;
 }
 
 .contact-page-wrapper .contact-social-link {
-  width: 40px;
-  height: 40px;
-  background-color: rgba(255, 255, 255, 0.2);
+  width: 48px;
+  height: 48px;
+  background-color: rgba(255, 255, 255, 0.1);
   color: white;
-  border-radius: 50%;
+  border-radius: 0; /* Sharp corners */
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .contact-page-wrapper .contact-social-link:hover {
-  background-color: white;
-  color: var(--color-4);
-  transform: translateY(-3px);
+  background-color: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-5px);
 }
 
 .contact-page-wrapper .contact-schedules-section {
-  margin-top: 50px;
-  padding-top: 30px;
+  margin-top: 60px;
+  padding-top: 50px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .contact-page-wrapper .contact-schedule-title {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   text-transform: uppercase;
-  margin-bottom: 20px;
-  color: var(--color-1);
+  margin-bottom: 30px;
+  color: white;
+  letter-spacing: 3px;
 }
 
 .contact-page-wrapper .contact-schedule-card {
-  background-color: rgba(255, 255, 255, 0.1);
-  padding: 15px;
-  border-radius: 15px;
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 1.5rem 2rem;
+  border-left: 4px solid var(--primary);
 }
 
 .contact-page-wrapper .contact-branch-label {
   display: block;
-  font-weight: 700;
-  font-size: 0.8rem;
-  margin-bottom: 5px;
-  color: var(--color-1);
+  font-weight: 800;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+  color: white;
+  text-transform: uppercase;
 }
 
 .contact-page-wrapper .contact-time-info {
-  font-size: 0.85rem;
-  opacity: 0.9;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
 }
 
 /* Form Side */
 .contact-page-wrapper .contact-form-side {
-  padding: 50px;
-  background-color: white;
+  padding: 80px;
+  background-color: var(--bg-white);
 }
 
 .contact-page-wrapper .contact-subtitle {
-  color: var(--color-3);
-  font-weight: 700;
+  color: var(--accent-slate);
+  font-weight: 800;
   text-transform: uppercase;
   font-size: 0.8rem;
-  letter-spacing: 1px;
+  letter-spacing: 3px;
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 1rem;
 }
 
 .contact-page-wrapper .contact-form-label {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: 8px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
   display: block;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .contact-page-wrapper .contact-input {
-  background-color: #fcfcfc;
-  border: 1px solid #eee;
-  padding: 15px;
-  border-radius: 12px;
-  font-size: 0.95rem;
+  background-color: var(--bg-main);
+  border: 2px solid var(--bg-alt);
+  padding: 1.2rem;
+  border-radius: 0; /* Sharp corners */
+  font-size: 1rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .contact-page-wrapper .contact-input:focus {
-  border-color: var(--color-3);
-  background-color: white;
-  box-shadow: 0 5px 15px rgba(255, 140, 0, 0.05);
+  border-color: var(--primary);
+  background-color: var(--bg-white);
+  box-shadow: none;
+  outline: none;
 }
 
 .contact-page-wrapper .contact-btn-submit {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
-  padding: 15px 40px;
-  border-radius: 50px;
-  font-weight: 700;
+  padding: 1.25rem 3rem;
+  border-radius: 0; /* Sharp corners */
+  font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 2px;
   border: none;
   transition: all 0.3s ease;
   width: 100%;
 }
 
 .contact-page-wrapper .contact-btn-submit:hover {
-  background-color: var(--color-3);
+  background-color: var(--primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 95, 0, 0.2);
+  box-shadow: var(--shadow-lg);
 }
 
 @media (max-width: 991px) {
   .contact-page-wrapper .contact-info-panel {
     order: 2;
+  }
+  .contact-page-wrapper .contact-info-panel,
+  .contact-page-wrapper .contact-form-side {
+    padding: 50px 30px;
   }
 }

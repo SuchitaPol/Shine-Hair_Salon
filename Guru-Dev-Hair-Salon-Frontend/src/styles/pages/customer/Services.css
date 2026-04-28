@@ -1,146 +1,101 @@
 /* Services Page Isolated Styles */
 .services-page-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-bg: #ffffff;
-  --color-text: #333333;
-  --color-muted: #666666;
+  background-color: var(--bg-main);
 }
 
 .services-page-wrapper .services-hero {
-  background-color: #fffdf0;
-  padding: 100px 0;
-  border-bottom: 1px solid #f0f0f0;
+  background-color: var(--bg-main); /* Neutral grey background */
+  padding: 120px 0 100px;
+  text-align: center;
+  border-bottom: 2px solid var(--bg-alt);
 }
 
 .services-page-wrapper .services-section-tag {
-  display: inline-block;
-  background-color: var(--color-1);
-  color: var(--color-4);
-  padding: 6px 16px;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  color: var(--primary);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-bottom: 20px;
+  letter-spacing: 4px;
+  font-size: 0.75rem;
+  margin-bottom: 2rem;
+  display: block;
 }
 
 .services-page-wrapper .services-accent-text {
-  color: var(--color-4);
+  color: var(--primary);
+}
+
+.services-page-wrapper .services-hero-title {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 2rem;
 }
 
 .services-page-wrapper .services-hero-lead {
-  font-size: 1.1rem;
-  color: var(--color-muted);
-  max-width: 600px;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  max-width: 650px;
   margin: 0 auto;
+  line-height: 1.6;
+  font-weight: 500;
 }
 
 .services-page-wrapper .services-content-mt {
-  margin-top: 40px;
-}
-
-/* Loading & Error */
-.services-page-wrapper .services-loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 100px 0;
-}
-
-.services-page-wrapper .services-loading-text {
-  margin-top: 20px;
-  font-weight: 600;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.services-page-wrapper .services-error-card {
-  text-align: center;
-  padding: 60px;
-  background-color: white;
-  border-radius: 24px;
-  border: 1px solid #fee2e2;
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.services-page-wrapper .services-error-icon {
-  width: 64px;
-  height: 64px;
-  background-color: #fef2f2;
-  color: #ef4444;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 25px;
-}
-
-.services-page-wrapper .services-btn-retry {
-  background-color: var(--color-4);
-  color: white;
-  padding: 12px 40px;
-  font-weight: 700;
-  border-radius: 50px;
+  margin-top: -50px;
+  position: relative;
+  z-index: 10;
 }
 
 /* Category Headers */
 .services-page-wrapper .services-cat-header {
-  margin-bottom: 30px;
-  text-align: center;
+  margin-bottom: 3rem;
+  text-align: left;
 }
 
 .services-page-wrapper .services-cat-icon {
   width: 60px;
   height: 60px;
-  background-color: var(--color-1);
-  color: var(--color-4);
-  border-radius: 15px;
+  background-color: var(--bg-dark);
+  color: var(--bg-white);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 15px;
-}
-
-.services-page-wrapper .services-cat-icon.icon-women {
-  background-color: #fff1f2;
-  color: var(--color-4);
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-md);
 }
 
 .services-page-wrapper .services-cat-subtitle {
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--color-3);
-  letter-spacing: 2px;
+  color: var(--accent-slate);
+  letter-spacing: 3px;
+  display: block;
+  margin-bottom: 0.5rem;
 }
 
 .services-page-wrapper .services-cat-title {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-top: 5px;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Service List */
 .services-page-wrapper .services-list-container {
-  background-color: white;
-  border-radius: 24px;
-  border: 1px solid #f0f0f0;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--bg-alt);
 }
 
 .services-page-wrapper .services-item {
-  padding: 25px 30px;
-  border-bottom: 1px solid #f5f5f5;
-  transition: all 0.3s ease;
+  padding: 2.5rem 3rem;
+  border-bottom: 1px solid var(--bg-alt);
+  transition: all 0.2s ease;
 }
 
 .services-page-wrapper .services-item:last-child {
@@ -148,49 +103,56 @@
 }
 
 .services-page-wrapper .services-item:hover {
-  background-color: #fffdfa;
+  background-color: var(--bg-main);
 }
 
 .services-page-wrapper .services-item-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .services-page-wrapper .services-item-dots {
   flex-grow: 1;
-  border-bottom: 1px dashed #ddd;
-  margin: 0 15px 5px;
+  border-bottom: 2px solid var(--bg-alt);
+  margin: 0 2rem 0.6rem;
 }
 
 .services-page-wrapper .services-item-price {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--color-4);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text-primary);
 }
 
 .services-page-wrapper .services-item-meta {
-  font-size: 0.85rem;
-  color: var(--color-muted);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  font-weight: 500;
 }
 
 .services-page-wrapper .services-item-tag {
-  background-color: var(--color-1);
-  color: var(--color-4);
-  font-size: 0.65rem;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 50px;
-  margin-left: 15px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  margin-left: 1.5rem;
+  letter-spacing: 1px;
 }
 
 .services-page-wrapper .services-empty-msg {
-  padding: 60px;
+  padding: 5rem;
   text-align: center;
-  color: var(--color-muted);
-  font-style: italic;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }

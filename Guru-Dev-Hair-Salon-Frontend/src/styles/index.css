@@ -1,29 +1,153 @@
-/* Global Clean Reset */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
 :root {
-  --background-white: #ffffff;
-  --text-dark: #333333;
-}
+  /* Brand Colors - Muted Deep Red */
+  --primary: #A83228;
+  --primary-hover: #8A2820;
+  --primary-light: rgba(168, 50, 40, 0.1);
+  
+  /* Neutral Palette - Balanced Light Theme */
+  --bg-main: #F2F2F0; /* Soft Warm Grey */
+  --bg-white: #FFFFFF; /* Surface Color */
+  --bg-alt: #E8E8E6;
+  --bg-dark: #2E2E2E; /* Charcoal Grey (replacing black) */
+  
+  /* Accents - Neutral Tones */
+  --accent-slate: #6B7280;
+  --accent-grey: #9CA3AF;
+  --accent-gold: #C6A75E;
+  
+  /* Text - Charcoal Grey (No Pure Black) */
+  --text-primary: #2E2E2E;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+  
+  /* Shadows & Radius - Subtle & Sharp */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
+  --radius-sm: 0px; /* Sharp corners as requested previously, but user said "subtle shadows and layering" */
+  --radius-md: 4px; /* Slight rounding for elegant feel */
+  --radius-lg: 8px;
 
-body {
-  background-color: var(--background-white);
-  color: var(--text-dark);
-  margin: 0;
-  font-family: 'Poppins', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Spacing */
+  --space-unit: 1rem;
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', 'Poppins', sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #1A1A1A;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800; /* Bolder weight */
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
-/* Remove any global Bootstrap overrides that might interfere with isolation */
-.btn {
-  border-radius: 8px;
+/* Global Transitions */
+a, button, input {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Button Styles - Sharp & Solid */
+.btn-premium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 2.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-premium-primary {
+  background-color: var(--primary);
+  color: var(--bg-white) !important;
+}
+
+.btn-premium-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(176, 42, 31, 0.3);
+}
+
+.btn-premium-secondary {
+  background-color: transparent;
+  color: var(--text-primary) !important;
+  border: 2px solid var(--text-primary);
+}
+
+.btn-premium-secondary:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-white) !important;
+  transform: translateY(-1px);
+}
+
+/* Card Styles - Minimalist */
+.card-premium {
+  background: var(--bg-white);
+  border-radius: var(--radius-md);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+.card-premium:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Form Styles */
+.form-control-premium {
+  width: 100%;
+  padding: 0.8rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--bg-alt);
+  background: var(--bg-white);
+  font-weight: 500;
+}
+
+.form-control-premium:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+/* Helper Classes */
+.bg-neutral { background-color: var(--bg-alt); }
+.bg-white { background-color: var(--bg-white); }
+.text-red { color: var(--primary); }
+.text-slate { color: var(--accent-slate); }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent-slate);
+  border-radius: 10px;
+  border: 2px solid var(--bg-main);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }

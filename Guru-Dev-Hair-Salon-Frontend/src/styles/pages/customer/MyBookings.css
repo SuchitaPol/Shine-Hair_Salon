@@ -1,26 +1,22 @@
 /* MyBookings Page Isolated Styles */
 .my-bookings-page-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-bg: #fffdf0;
-  --color-text: #333333;
-  --color-muted: #666666;
+  --color-primary: var(--primary);
+  --color-bg: var(--bg-main);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-secondary);
   
   min-height: 100vh;
   background-color: var(--color-bg);
-  padding: 40px 0;
+  padding: 80px 0;
 }
 
 .my-bookings-page-wrapper .my-bookings-badge {
   display: inline-block;
-  background-color: var(--color-1);
-  color: var(--color-4);
-  padding: 6px 16px;
-  border-radius: 50px;
-  font-size: 0.75rem;
+  background-color: var(--primary);
+  color: white;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -43,12 +39,12 @@
   display: flex;
   align-items: center;
   background-color: white;
-  border: 2px solid var(--color-1);
-  border-radius: 20px;
-  padding: 10px 10px 10px 25px;
+  border: 1px solid var(--bg-alt);
+  border-radius: var(--radius-sm);
+  padding: 8px 8px 8px 20px;
   max-width: 600px;
   margin: 0 auto;
-  box-shadow: 0 10px 30px rgba(255, 195, 0, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .my-bookings-page-wrapper .my-bookings-search-icon {
@@ -66,13 +62,15 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-search {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
-  padding: 12px 25px;
-  border-radius: 15px;
-  font-weight: 700;
+  padding: 12px 30px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
   display: flex;
   align-items: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .my-bookings-page-wrapper .my-bookings-error-msg {
@@ -96,11 +94,11 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-date-box {
-  background-color: var(--color-1);
-  color: var(--color-4);
+  background-color: var(--primary);
+  color: white;
   width: 64px;
   height: 64px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -122,13 +120,14 @@
 
 .my-bookings-page-wrapper .my-bookings-status {
   text-transform: uppercase;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 800;
-  padding: 6px 12px;
-  border-radius: 50px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  letter-spacing: 1px;
 }
 
 .my-bookings-page-wrapper .status-pending { background-color: #fffbeb; color: #d97706; }
@@ -146,7 +145,7 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-accent {
-  color: var(--color-3);
+  color: var(--primary);
 }
 
 .my-bookings-page-wrapper .my-bookings-service-tag {
@@ -162,10 +161,10 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-price-box {
-  background-color: #fffdf0;
-  border: 1px solid var(--color-1);
-  padding: 12px 16px;
-  border-radius: 12px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--bg-alt);
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
 }
 
 .my-bookings-page-wrapper .my-bookings-price-box .label {
@@ -177,12 +176,12 @@
 
 .my-bookings-page-wrapper .my-bookings-price-box .paid-badge {
   background-color: white;
-  border: 1px solid var(--color-1);
+  border: 1px solid var(--primary);
   font-size: 0.65rem;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 50px;
-  color: var(--color-4);
+  border-radius: var(--radius-sm);
+  color: var(--primary);
 }
 
 .my-bookings-page-wrapper .my-bookings-price-box .amount {
@@ -193,15 +192,17 @@
 
 .my-bookings-page-wrapper .my-bookings-btn-reschedule {
   background-color: white;
-  border: 2px solid var(--color-4);
-  color: var(--color-4);
-  font-weight: 700;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  font-weight: 800;
   padding: 12px;
-  border-radius: 15px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-reschedule:hover {
@@ -300,12 +301,12 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-date-item.active {
-  background-color: var(--color-1);
-  border-color: var(--color-4);
-  color: var(--color-4);
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: white;
   font-weight: 700;
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 195, 0, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-grid {
@@ -344,19 +345,21 @@
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-confirm {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
-  border-radius: 50px;
-  font-weight: 700;
-  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  padding: 14px 30px;
   border: none;
   transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-confirm:hover:not(:disabled) {
-  background-color: var(--color-3);
+  background-color: var(--primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 95, 0, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .my-bookings-page-wrapper .my-bookings-btn-confirm:disabled {

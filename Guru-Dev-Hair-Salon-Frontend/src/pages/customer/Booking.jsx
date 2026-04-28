@@ -365,17 +365,17 @@ export const Booking = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="h3 fw-bold mb-2"
+                    className="h2 fw-black mb-2 uppercase letter-spacing-1"
                   >
-                    Booking Confirmed!
+                    PRECISION RESERVED
                   </motion.h2>
                   <motion.p
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.4 }}
-                    className="text-muted mb-0"
+                    className="text-muted mb-0 uppercase small fw-bold letter-spacing-1"
                   >
-                    Great news, <span className="fw-bold text-dark">{formData.name}</span>! Your appointment is awaiting admin approval.
+                    YOUR SESSION IS SECURED FOR <span className="text-dark">{formData.name}</span>
                   </motion.p>
                 </div>
 
@@ -385,46 +385,42 @@ export const Booking = () => {
                   transition={{ delay: 0.5 }}
                   className="booking-success-details p-4"
                 >
-                  <div className="booking-success-table-container border rounded-4 overflow-hidden mb-4">
-                    <div className="booking-success-table-row border-bottom d-flex">
-                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Client Name</div>
-                      <div className="booking-table-value p-3 flex-grow-1">{formData.name}</div>
+                  <div className="booking-success-table-container border-dark border-opacity-10 border rounded-2 overflow-hidden mb-5">
+                    <div className="booking-success-table-row border-bottom border-dark border-opacity-10 d-flex">
+                      <div className="booking-table-label p-3 border-end border-dark border-opacity-10 fw-black">CLIENT</div>
+                      <div className="booking-table-value p-3 flex-grow-1 uppercase">{formData.name}</div>
                     </div>
-                    <div className="booking-success-table-row border-bottom d-flex">
-                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Phone Number</div>
-                      <div className="booking-table-value p-3 flex-grow-1">{formData.phone}</div>
+                    <div className="booking-success-table-row border-bottom border-dark border-opacity-10 d-flex">
+                      <div className="booking-table-label p-3 border-end border-dark border-opacity-10 fw-black">STUDIO</div>
+                      <div className="booking-table-value p-3 flex-grow-1 uppercase">{selectedBranch === 'Men' ? 'ELITE GROOMING' : 'PREMIUM STYLING'}</div>
                     </div>
-                    <div className="booking-success-table-row border-bottom d-flex">
-                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Branch</div>
-                      <div className="booking-table-value p-3 flex-grow-1">{selectedBranch}'s Salon</div>
-                    </div>
-                    <div className="booking-success-table-row border-bottom d-flex">
-                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Appointment</div>
-                      <div className="booking-table-value p-3 flex-grow-1">
-                        <span className="fw-bold">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMMM do, yyyy')}</span>
-                        <span className="mx-2 text-muted">at</span>
-                        <span className="fw-bold text-success">{selectedTimeSlot}</span>
+                    <div className="booking-success-table-row border-bottom border-dark border-opacity-10 d-flex">
+                      <div className="booking-table-label p-3 border-end border-dark border-opacity-10 fw-black">SCHEDULE</div>
+                      <div className="booking-table-value p-3 flex-grow-1 uppercase">
+                        <span className="fw-black">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM yyyy')}</span>
+                        <span className="mx-2 opacity-50">@</span>
+                        <span className="fw-black text-danger">{selectedTimeSlot}</span>
                       </div>
                     </div>
-                    <div className="booking-success-table-row border-bottom d-flex">
-                      <div className="booking-table-label bg-light p-3 border-end fw-bold">Services</div>
+                    <div className="booking-success-table-row border-bottom border-dark border-opacity-10 d-flex">
+                      <div className="booking-table-label p-3 border-end border-dark border-opacity-10 fw-black">SERVICES</div>
                       <div className="booking-table-value p-3 flex-grow-1">
                         <div className="d-flex flex-wrap gap-2">
                           {selectedServices.map(s => (
-                            <span key={s.id} className="badge bg-white border text-dark fw-normal">{s.name}</span>
+                            <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black small-tag">{s.name}</span>
                           ))}
                         </div>
                       </div>
                     </div>
-                    <div className="booking-success-table-row d-flex bg-success bg-opacity-10">
-                      <div className="booking-table-label p-3 border-end fw-bold">Advance Paid</div>
-                      <div className="booking-table-value p-3 flex-grow-1 h4 mb-0 fw-black text-success">₹{advanceAmount}</div>
+                    <div className="booking-success-table-row d-flex bg-dark bg-opacity-5">
+                      <div className="booking-table-label p-3 border-end border-dark border-opacity-10 fw-black">DEPOSIT PAID</div>
+                      <div className="booking-table-value p-3 flex-grow-1 h4 mb-0 fw-black text-danger">₹{advanceAmount}</div>
                     </div>
                   </div>
 
-                  <div className="d-flex justify-content-center gap-3">
-                    <button onClick={() => navigate('/')} className="btn booking-btn-primary px-5 py-3 rounded-pill shadow-sm">
-                      Return to Dashboard
+                  <div className="text-center">
+                    <button onClick={() => navigate('/')} className="btn booking-btn-primary px-5 py-3 uppercase fw-black letter-spacing-1">
+                      RETURN TO DASHBOARD
                     </button>
                   </div>
                 </motion.div>
@@ -455,11 +451,8 @@ export const Booking = () => {
                     whileHover={{ scale: 1.02 }}
                     transition={{ type: "spring", stiffness: 300 }}
                   >
-                    {/* <div className="booking-badge">
-                      <Sparkles size={14} className="me-1" /> Professional Grooming
-                    </div> */}
-                    <h1 className="h2 mb-2 booking-gradient-text">Reserve Your Experience</h1>
-                    <p className="text-secondary small">Personalized styling tailored just for you.</p>
+                    <h1 className="h2 mb-2 booking-gradient-text uppercase fw-black">BOOK SESSIONS</h1>
+                    <p className="text-secondary small font-weight-bold">TECHNICAL PRECISION • ELITE STYLING</p>
                   </motion.div>
                 </motion.header>
               )}
@@ -482,27 +475,30 @@ export const Booking = () => {
               </div>
               {steps.map((s) => {
                 const StepIcon = s.icon;
+                const isCompleted = step > s.num;
+                const isActive = step >= s.num;
+                
                 return (
                   <motion.div
                     key={s.num}
                     variants={itemVariants}
-                    whileHover={step >= s.num ? { scale: 1.05 } : {}}
-                    className={`booking-progress-step ${step >= s.num ? 'active' : ''} ${step > s.num ? 'completed' : ''}`}
+                    whileHover={isActive ? { scale: 1.05 } : {}}
+                    className={`booking-progress-step ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
                   >
                     <div className="booking-step-circle">
-                      {step > s.num ? (
+                      {isCompleted ? (
                         <motion.div
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
                           transition={{ type: "spring" }}
                         >
-                          <CheckCircle2 size={18} />
+                          <CheckCircle2 size={20} strokeWidth={3} />
                         </motion.div>
                       ) : (
-                        <StepIcon size={16} />
+                        <StepIcon size={20} strokeWidth={isActive ? 2.5 : 2} />
                       )}
                     </div>
-                    <span className="booking-step-label">{s.title}</span>
+                    <span className="booking-step-label">{s.title.toUpperCase()}</span>
                   </motion.div>
                 );
               })}
@@ -539,15 +535,15 @@ export const Booking = () => {
                     className="row g-4"
                   >
                     <div className="col-12 mb-2">
-                        <motion.h2 variants={itemVariants} className="fw-bold h4 mb-3">
-                        Choose Your Destination
+                        <motion.h2 variants={itemVariants} className="fw-black h5 mb-3 uppercase">
+                        SELECT STUDIO
                       </motion.h2>
                     </div>
                     {['Men', 'Women'].map((branch) => (
                       <motion.div
                         key={branch}
                         variants={itemVariants}
-                        whileHover={{ y: -8, transition: { type: "spring", stiffness: 300 } }}
+                        whileHover={{ y: -5 }}
                         whileTap={{ scale: 0.98 }}
                         className="col-md-6"
                       >
@@ -557,23 +553,21 @@ export const Booking = () => {
                         >
                           <motion.div
                             className="booking-branch-icon-box mx-auto"
-                            whileHover={{ rotate: [0, -5, 5, 0], transition: { duration: 0.5 } }}
                           >
                             <User size={32} />
                           </motion.div>
-                          <h3 className="fw-bold h5 mb-1">{branch}'s Salon</h3>
-                          <p className="text-muted small mb-3">
-                            {branch === 'Men' ? 'Expert Barbering & Styling' : 'Premium Hair & Beauty Care'}
+                          <h3 className="fw-black h6 mb-1 uppercase">{branch === 'Men' ? 'ELITE GROOMING' : 'PREMIUM STYLING'}</h3>
+                          <p className="text-muted small mb-2 font-weight-bold">
+                            {branch === 'Men' ? 'TECHNICAL BARBERING • CLINICAL SKINCARE' : 'MASTER STYLING • TECHNICAL COLOR'}
                           </p>
-                          <p className="text-secondary small mb-0 d-flex align-items-center justify-content-center gap-2">
-                            <Clock size={16} />
-                            {branch === 'Men' ? '7-Day Advance (3 Months for Grooming)' : '3-Month Advance'}
+                          <p className="text-dark small mb-0 d-flex align-items-center justify-content-center gap-2 font-weight-black">
+                            <Clock size={16} className="text-danger" />
+                            {branch === 'Men' ? '7-DAY ADVANCE (3 MONTHS GROOMING)' : '3-MONTH ADVANCE'}
                           </p>
                           <motion.div
-                            className="mt-4 booking-accent-text fw-bold d-flex align-items-center justify-content-center gap-2"
-                            whileHover={{ x: 5 }}
+                            className="mt-2 text-danger fw-black d-flex align-items-center justify-content-center gap-2 uppercase letter-spacing-1"
                           >
-                            Select <ArrowRight size={16} />
+                            SELECT STUDIO <ArrowRight size={18} />
                           </motion.div>
                         </button>
                       </motion.div>
@@ -590,16 +584,16 @@ export const Booking = () => {
                     animate="animate"
                     exit="exit"
                   >
-                    <div className="d-flex align-items-center gap-3 mb-4">
+                    <div className="d-flex align-items-center gap-3 mb-5">
                       <motion.button
                         whileHover={{ x: -3 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => goToStep(1)}
                         className="btn btn-link text-dark p-0"
                       >
-                        <ChevronLeft />
+                        <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-bold h3 mb-0">Select Services</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">SELECT SERVICES</h2>
                     </div>
 
                     <div className="row g-3">
@@ -609,8 +603,6 @@ export const Booking = () => {
                           <motion.div
                             key={service.id}
                             variants={itemVariants}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
                             className="col-md-4"
                             onHoverStart={() => setHoveredService(service.id)}
                             onHoverEnd={() => setHoveredService(null)}
@@ -623,32 +615,22 @@ export const Booking = () => {
                                 <div className="d-flex gap-3">
                                   <motion.div
                                     className="booking-checkbox-custom"
-                                    animate={isSelected ? { scale: [1, 1.2, 1] } : {}}
-                                    transition={{ duration: 0.3 }}
+                                    animate={isSelected ? { scale: [1, 1.1, 1] } : {}}
                                   >
                                     {isSelected && (
-                                      <motion.div
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ type: "spring" }}
-                                      >
-                                        <CheckCircle2 size={16} className="text-white" />
-                                      </motion.div>
+                                      <CheckCircle2 size={14} className="text-white" strokeWidth={4} />
                                     )}
                                   </motion.div>
                                   <div>
-                                    <h4 className="fw-bold h6 mb-1">{service.name}</h4>
-                                    <div className="text-muted small d-flex align-items-center gap-1">
-                                      <Clock size={12} /> {service.duration} mins
+                                    <h4 className="fw-black h6 mb-1 uppercase">{service.name}</h4>
+                                    <div className="text-muted small d-flex align-items-center gap-2 font-weight-bold">
+                                      <Clock size={12} className="text-danger" /> {service.duration} MINS
                                     </div>
                                   </div>
                                 </div>
-                                <motion.div
-                                  className="booking-price-tag"
-                                  animate={isSelected ? { scale: [1, 1.1, 1] } : {}}
-                                >
+                                <div className="booking-price-tag">
                                   ₹{service.price}
-                                </motion.div>
+                                </div>
                               </div>
                             </div>
                           </motion.div>
@@ -660,30 +642,29 @@ export const Booking = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="mt-5 p-4 booking-request-container"
+                        className="mt-3 booking-request-container"
                       >
-                        <div className="mb-4">
+                        <div className="mb-3">
                           <label className="booking-form-label">
-                            <User size={14} className="me-2" /> Request a Stylist (Optional)
+                            REQUEST MASTER TECHNICIAN (OPTIONAL)
                           </label>
                           <div
                             className={`booking-input-group-premium ${isEmployeeDropdownOpen ? 'active' : ''}`}
                             onClick={() => setIsEmployeeDropdownOpen(!isEmployeeDropdownOpen)}
                           >
-                            <div className="booking-input-icon"><User size={22} /></div>
+                            <div className="booking-input-icon"><User size={24} /></div>
                             <div className="position-relative w-100 d-flex align-items-center justify-content-between">
-                              <div className="fw-bold text-truncate pe-2">
+                              <div className="fw-black uppercase text-truncate pe-2">
                                 {selectedEmployeeId
                                   ? (() => {
                                     const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                    return emp ? `${emp.name} — ${emp.role}` : "Choose your preferred Stylist";
+                                    return emp ? `${emp.name} — ${emp.role}` : "CHOOSE YOUR PREFERRED STYLIST";
                                   })()
-                                  : "Choose your preferred Stylist"}
+                                  : "CHOOSE YOUR PREFERRED STYLIST"}
                               </div>
-                              <div className="text-muted">
+                              <div className="text-dark">
                                 <motion.div animate={{ rotate: isEmployeeDropdownOpen ? 180 : 0 }}>
-                                  <ChevronDown size={18} />
+                                  <ChevronDown size={22} />
                                 </motion.div>
                               </div>
                             </div>
@@ -692,10 +673,9 @@ export const Booking = () => {
                           <AnimatePresence>
                             {isEmployeeDropdownOpen && (
                               <motion.div
-                                initial={{ opacity: 0, y: -8, scaleY: 0.95 }}
-                                animate={{ opacity: 1, y: 0, scaleY: 1 }}
-                                exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
-                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -5 }}
                                 className="booking-employee-dropdown"
                               >
                                 <button
@@ -706,19 +686,19 @@ export const Booking = () => {
                                     setIsEmployeeDropdownOpen(false);
                                   }}
                                 >
-                                  <div className="booking-employee-option-avatar">
+                                  <div className="booking-employee-option-avatar bg-dark">
                                     <Scissors size={16} />
                                   </div>
                                   <div className="booking-employee-option-info">
-                                    <span className="booking-employee-option-name">Any Available Stylist</span>
-                                    <span className="booking-employee-option-role">We'll assign the best fit</span>
+                                    <span className="booking-employee-option-name uppercase fw-black">Any Available Master</span>
+                                    <span className="booking-employee-option-role uppercase small opacity-70">Technically assigned</span>
                                   </div>
-                                  {!selectedEmployeeId && <CheckCircle2 size={16} className="booking-employee-check" />}
+                                  {!selectedEmployeeId && <CheckCircle2 size={20} className="text-danger" strokeWidth={3} />}
                                 </button>
                                 {branchEmployees.length === 0 ? (
-                                  <div className="booking-employee-empty">
-                                    <User size={20} className="opacity-50 mb-1" />
-                                    <span>No stylists available for this branch</span>
+                                  <div className="booking-employee-empty p-4 text-center">
+                                    <User size={32} className="opacity-20 mb-2" />
+                                    <span className="d-block uppercase fw-bold small">No specialists available</span>
                                   </div>
                                 ) : (
                                   branchEmployees.map(emp => (
@@ -731,14 +711,14 @@ export const Booking = () => {
                                         setIsEmployeeDropdownOpen(false);
                                       }}
                                     >
-                                      <div className="booking-employee-option-avatar">
-                                        {emp.name.charAt(0).toUpperCase()}
+                                      <div className="booking-employee-option-avatar bg-dark text-white uppercase fw-black">
+                                        {emp.name.charAt(0)}
                                       </div>
                                       <div className="booking-employee-option-info">
-                                        <span className="booking-employee-option-name">{emp.name}</span>
-                                        <span className="booking-employee-option-role">{emp.role}{emp.skills ? ` · ${emp.skills}` : ''}</span>
+                                        <span className="booking-employee-option-name uppercase fw-black">{emp.name}</span>
+                                        <span className="booking-employee-option-role uppercase small opacity-70">{emp.role}</span>
                                       </div>
-                                      {selectedEmployeeId === emp.id.toString() && <CheckCircle2 size={16} className="booking-employee-check" />}
+                                      {selectedEmployeeId === emp.id.toString() && <CheckCircle2 size={20} className="text-danger" strokeWidth={3} />}
                                     </button>
                                   ))
                                 )}
@@ -746,26 +726,23 @@ export const Booking = () => {
                             )}
                           </AnimatePresence>
                         </div>
-                        <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div className="d-flex justify-content-between align-items-center pt-3 border-top border-dark border-opacity-10">
                           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                            <div className="text-muted small fw-bold">TOTAL ESTIMATE</div>
+                            <div className="text-dark small fw-black uppercase letter-spacing-1">TOTAL ESTIMATE</div>
                             <motion.div
-                              className="h3 fw-bold booking-accent-text mb-0"
+                              className="h2 fw-black text-dark mb-0"
                               key={totalPrice}
-                              initial={{ scale: 1.2 }}
-                              animate={{ scale: 1 }}
-                              transition={{ type: "spring" }}
                             >
                               ₹{totalPrice}
                             </motion.div>
                           </motion.div>
                           <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
                             onClick={() => goToStep(3)}
-                            className="btn booking-btn-primary px-5 py-3"
+                            className="btn booking-btn-primary px-4 py-2 uppercase fw-black letter-spacing-1"
                           >
-                            Next: Pick Time <ChevronRight size={18} />
+                            CHOOSE SLOT <ChevronRight size={22} className="ms-2" />
                           </motion.button>
                         </div>
                       </motion.div>
@@ -782,7 +759,7 @@ export const Booking = () => {
                     animate="animate"
                     exit="exit"
                   >
-                    <div className="d-flex justify-content-between align-items-center mb-4">
+                    <div className="d-flex justify-content-between align-items-center mb-5">
                       <div className="d-flex align-items-center gap-3">
                         <motion.button
                           whileHover={{ x: -3 }}
@@ -790,103 +767,82 @@ export const Booking = () => {
                           onClick={() => goToStep(2)}
                           className="btn btn-link text-dark p-0"
                         >
-                          <ChevronLeft />
+                          <ChevronLeft size={32} />
                         </motion.button>
-                        <h2 className="fw-bold h3 mb-0">Pick Your Time</h2>
+                        <h2 className="fw-black h5 mb-0 uppercase">CHOOSE SLOT</h2>
                       </div>
                     </div>
 
-                    <div className="row g-1">
-                      {/* Full Width: Date Selection */}
-                      <div className="col-12 mb-1">
-                        <div className="booking-date-section p-3 border rounded-4 bg-light bg-opacity-10">
-                          <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
-                            <CalendarIcon size={18} className="booking-accent-text" /> Select Date
-                          </h5>
-                          <motion.div variants={itemVariants} className="booking-date-scroller custom-scrollbar">
-                            {availableDates.map((date, index) => {
-                              const d = parse(date, 'yyyy-MM-dd', new Date());
-                              const isSelected = selectedDate === date;
+                    <div className="row g-4">
+                      {/* Date Selection */}
+                      <div className="col-12 mb-4">
+                        <label className="booking-form-label mb-3">SELECT DATE</label>
+                        <div className="booking-date-scroller">
+                          {availableDates.map((date) => {
+                            const d = parse(date, 'yyyy-MM-dd', new Date());
+                            const isActive = selectedDate === date;
+                            return (
+                              <div
+                                key={date}
+                                onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
+                                className={`booking-date-item ${isActive ? 'active' : ''}`}
+                              >
+                                <span className={`small uppercase fw-black ${isActive ? 'text-white' : 'text-muted'}`}>{format(d, 'EEE')}</span>
+                                <span className="h4 fw-black mb-0">{format(d, 'dd')}</span>
+                                <span className={`small uppercase fw-bold ${isActive ? 'text-white' : 'text-muted'}`}>{format(d, 'MMM')}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Time Slots */}
+                      <div className="col-12">
+                        <label className="booking-form-label mb-3">SELECT SESSION TIME</label>
+                        {isLoadingSlots ? (
+                          <div className="text-center py-5">
+                            <Loader2 size={40} className="animate-spin text-danger opacity-50" />
+                            <p className="mt-3 uppercase fw-bold small">Scanning Availability...</p>
+                          </div>
+                        ) : (
+                          <div className="booking-time-grid">
+                            {availableSlots.map((slot) => {
+                              const isActive = selectedTimeSlot === slot.time;
+                              const isBooked = !slot.available;
                               return (
-                                <motion.div
-                                  key={date}
-                                  initial={{ opacity: 0, x: -20 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: index * 0.01 }}
-                                  whileHover={{ y: -5 }}
-                                  whileTap={{ scale: 0.95 }}
-                                  onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
-                                  className={`booking-date-item ${isSelected ? 'active' : ''}`}
+                                <div
+                                  key={slot.time}
+                                  onClick={() => !isBooked && setSelectedTimeSlot(slot.time)}
+                                  className={`booking-time-slot ${isActive ? 'active' : ''} ${isBooked ? 'disabled-slot opacity-20' : 'cursor-pointer'}`}
                                 >
-                                  <span className="fw-bold h6 mb-0 me-1">{format(d, 'dd')}</span>
-                                  <span className="small opacity-75">{format(d, 'MMM')}, {format(d, 'EEE')}</span>
-                                </motion.div>
+                                  {slot.time}
+                                  {isBooked && <div className="small x-small uppercase">Unavailable</div>}
+                                </div>
                               );
                             })}
-                          </motion.div>
-                        </div>
+                          </div>
+                        )}
                       </div>
 
-                      {/* Full Width: Time Selection with Session Grouping */}
-                      <div className="col-12">
-                        <div className="booking-time-section p-3 border rounded-4">
-                          <h5 className="fw-bold mb-4 d-flex align-items-center gap-2">
-                            <Clock size={18} className="booking-accent-text" /> Select Time
-                          </h5>
-
-                          {isLoadingSlots ? (
-                            <div className="text-center p-5 text-muted">
-                              <Loader2 size={32} className="animate-spin mb-2 mx-auto" />
-                              <p>Loading available slots...</p>
-                            </div>
-                          ) : availableSlots.length === 0 ? (
-                            <div className="text-center p-4 text-muted">
-                              No slots available for this date.
-                            </div>
-                          ) : (
-                            <div className="booking-time-sessions d-grid gap-4">
-                              {Object.entries(
-                                availableSlots.reduce((acc, slot) => {
-                                  const shift = slot.shiftName || 'Other';
-                                  if (!acc[shift]) acc[shift] = [];
-                                  acc[shift].push(slot);
-                                  return acc;
-                                }, {})
-                              ).map(([sessionName, slots]) => (
-                                <div key={sessionName} className="booking-session row align-items-start mb-2">
-                                  <div className="col-md-2 py-2">
-                                    <h6 className="fw-bold text-muted text-uppercase mb-0 d-flex align-items-center gap-2 x-small">
-                                      {sessionName}
-                                    </h6>
-                                  </div>
-                                  <div className="col-md-10">
-                                    <div className="booking-time-grid">
-                                      {slots.map((slot, idx) => (
-                                        <motion.button
-                                          key={idx}
-                                          disabled={!slot.available}
-                                          onClick={() => { setSelectedTimeSlot(slot.time); goToStep(4); }}
-                                          className={`booking-time-slot ${selectedTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled-slot' : ''}`}
-                                          whileHover={slot.available ? { scale: 1.05 } : {}}
-                                          whileTap={slot.available ? { scale: 0.95 } : {}}
-                                        >
-                                          {slot.time}
-                                          {!slot.available && <span className="d-block x-small opacity-50">Booked</span>}
-                                        </motion.button>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                      {selectedTimeSlot && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="col-12 mt-5 pt-4 border-top border-dark border-opacity-10 d-flex justify-content-end"
+                        >
+                          <button
+                            onClick={() => goToStep(4)}
+                            className="btn booking-btn-primary px-5 py-3 uppercase fw-black letter-spacing-1"
+                          >
+                            CLIENT DETAILS <ChevronRight size={22} className="ms-2" />
+                          </button>
+                        </motion.div>
+                      )}
                     </div>
                   </motion.div>
                 )}
 
-                {/* Step 4: Details */}
+                {/* Step 4: Personal Details */}
                 {step === '4' && (
                   <motion.div
                     key="step4"
@@ -895,60 +851,100 @@ export const Booking = () => {
                     animate="animate"
                     exit="exit"
                   >
-                    <div className="d-flex align-items-center gap-3 mb-4">
+                    <div className="d-flex align-items-center gap-3 mb-5">
                       <motion.button
                         whileHover={{ x: -3 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => goToStep(3)}
                         className="btn btn-link text-dark p-0"
                       >
-                        <ChevronLeft />
+                        <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-bold h3 mb-0">Your Information</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">CLIENT INFORMATION</h2>
                     </div>
 
-                    <div className="row g-4">
-                      <motion.div variants={itemVariants} className="col-12">
-                        <label className="booking-form-label">Full Name</label>
-                        <div className={`booking-input-group-premium ${errors.name ? 'error' : ''}`}>
-                          <div className="booking-input-icon"><User size={22} /></div>
-                          <input
-                            type="text"
-                            className="booking-input-custom"
-                            placeholder="e.g. John Doe"
-                            value={formData.name}
-                            onChange={handleNameChange}
-                          />
-                        </div>
-                        {errors.name && <div className="booking-error-text x-small fw-bold mt-2">{errors.name}</div>}
-                      </motion.div>
+                    <div className="row g-5">
+                      <div className="col-lg-7">
+                        <div className="booking-request-container">
+                          <div className="mb-4">
+                            <label className="booking-form-label">FULL NAME</label>
+                            <div className={`booking-input-group-premium ${errors.name ? 'border-danger' : ''}`}>
+                              <div className="booking-input-icon"><User size={24} /></div>
+                              <input
+                                type="text"
+                                value={formData.name}
+                                onChange={handleNameChange}
+                                className="form-control border-0 bg-transparent fw-black uppercase h-100 shadow-none"
+                                placeholder="ENTER FULL NAME"
+                              />
+                            </div>
+                            {errors.name && <div className="text-danger small mt-2 fw-bold uppercase">{errors.name}</div>}
+                          </div>
 
-                      <motion.div variants={itemVariants} className="col-12">
-                        <label className="booking-form-label">Phone Number</label>
-                        <div className={`booking-input-group-premium ${errors.phone ? 'error' : ''}`}>
-                          <div className="booking-input-icon"><Phone size={22} /></div>
-                          <input
-                            type="tel"
-                            className="booking-input-custom"
-                            placeholder="e.g. 98765 43210"
-                            value={formData.phone}
-                            onChange={handlePhoneChange}
-                          />
-                        </div>
-                        {errors.phone && <div className="booking-error-text x-small fw-bold mt-1">{errors.phone}</div>}
-                      </motion.div>
+                          <div className="mb-4">
+                            <label className="booking-form-label">CONTACT NUMBER (10 DIGITS)</label>
+                            <div className={`booking-input-group-premium ${errors.phone ? 'border-danger' : ''}`}>
+                              <div className="booking-input-icon"><Phone size={24} /></div>
+                              <input
+                                type="tel"
+                                value={formData.phone}
+                                onChange={handlePhoneChange}
+                                className="form-control border-0 bg-transparent fw-black h-100 shadow-none"
+                                placeholder="98765 00000"
+                              />
+                            </div>
+                            {errors.phone && <div className="text-danger small mt-2 fw-bold uppercase">{errors.phone}</div>}
+                          </div>
 
-                      <motion.div variants={itemVariants} className="col-12 mt-5">
-                        <motion.button
-                          whileHover={isFormValid() ? { scale: 1.02 } : {}}
-                          whileTap={isFormValid() ? { scale: 0.98 } : {}}
+                          <div className="alert alert-dark bg-dark text-white border-0 rounded-2 p-4 mt-5">
+                            <div className="d-flex gap-3 align-items-center">
+                              <ShieldCheck size={28} className="text-danger" />
+                              <div>
+                                <h6 className="fw-black mb-1 uppercase">DATA SECURITY</h6>
+                                <p className="small mb-0 opacity-70">Your personal details are processed via clinical-grade encryption.</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-lg-5">
+                        <div className="booking-summary-box-premium h-100">
+                          <h4 className="fw-black h6 mb-4 uppercase letter-spacing-1">SESSION SUMMARY</h4>
+                          <div className="d-grid gap-3">
+                            <div className="d-flex justify-content-between align-items-center py-2 border-bottom border-dark border-opacity-10">
+                              <span className="text-muted small fw-bold uppercase">STUDIO</span>
+                              <span className="fw-black uppercase">{selectedBranch === 'Men' ? 'ELITE GROOMING' : 'PREMIUM STYLING'}</span>
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center py-2 border-bottom border-dark border-opacity-10">
+                              <span className="text-muted small fw-bold uppercase">DATE</span>
+                              <span className="fw-black uppercase">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM yyyy')}</span>
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center py-2 border-bottom border-dark border-opacity-10">
+                              <span className="text-muted small fw-bold uppercase">TIME</span>
+                              <span className="fw-black uppercase">{selectedTimeSlot}</span>
+                            </div>
+                            <div className="py-2">
+                              <span className="text-muted small fw-bold uppercase d-block mb-2">SERVICES</span>
+                              <div className="d-flex flex-wrap gap-2">
+                                {selectedServices.map(s => (
+                                  <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black small-tag">{s.name}</span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-12 text-end">
+                        <button
                           disabled={!isFormValid()}
                           onClick={() => goToStep(5)}
-                          className="booking-btn-premium w-100"
+                          className="btn booking-btn-primary px-5 py-3 uppercase fw-black letter-spacing-1"
                         >
-                          Review & Pay <Sparkles size={20} className="ms-2" />
-                        </motion.button>
-                      </motion.div>
+                          FINAL PAYMENT <ChevronRight size={22} className="ms-2" />
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -962,99 +958,73 @@ export const Booking = () => {
                     animate="animate"
                     exit="exit"
                   >
-                    <div className="d-flex align-items-center gap-3 mb-4 text-start">
+                    <div className="d-flex align-items-center gap-3 mb-5">
                       <motion.button
                         whileHover={{ x: -3 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={() => goToStep(4)}
                         className="btn btn-link text-dark p-0"
                       >
-                        <ChevronLeft />
+                        <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-bold h3 mb-0">Final Review</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">SECURE PAYMENT</h2>
                     </div>
 
-                    <div className="row g-2">
-                      {/* Left Column: Summary */}
-                      <div className="col-lg-7">
-                        <motion.div variants={itemVariants} className="booking-payment-summary">
-                          <div className="d-flex justify-content-between align-items-center mb-2">
-                            <h4 className="fw-bold h6 mb-0">Appointment Summary</h4>
-                            <div className="booking-info-badge px-2 py-1 x-small"><CheckCircle2 size={12} /> Validated</div>
+                    <div className="row g-5">
+                      <div className="col-lg-6">
+                        <div className="booking-request-container text-center">
+                          <h4 className="fw-black h5 mb-4 uppercase">SCAN TO DEPOSIT</h4>
+                          <div className="bg-white p-4 d-inline-block border border-dark border-opacity-10 rounded-2 mb-4">
+                            <QrCode size={240} strokeWidth={1} />
                           </div>
-
-                          <div className="booking-payment-detail-grid">
-                            <div className="booking-payment-detail-item">
-                              <div className="booking-payment-detail-icon"><User size={16} /></div>
-                              <div>
-                                <div className="booking-payment-detail-label">Client</div>
-                                <div className="booking-payment-detail-value">{formData.name}</div>
-                                <div className="booking-payment-detail-sub">{formData.phone}</div>
-                              </div>
-                            </div>
-                            <div className="booking-payment-detail-item">
-                              <div className="booking-payment-detail-icon"><User size={16} /></div>
-                              <div>
-                                <div className="booking-payment-detail-label">Stylist</div>
-                                <div className="booking-payment-detail-value">{employees.find(e => e.id.toString() === selectedEmployeeId)?.name || 'Any Available'}</div>
-                              </div>
-                            </div>
-                            <div className="booking-payment-detail-item">
-                              <div className="booking-payment-detail-icon"><MapPin size={16} /></div>
-                              <div>
-                                <div className="booking-payment-detail-label">Location</div>
-                                <div className="booking-payment-detail-value">{selectedBranch}'s Salon</div>
-                              </div>
-                            </div>
-                            <div className="booking-payment-detail-item">
-                              <div className="booking-payment-detail-icon"><CalendarIcon size={16} /></div>
-                              <div>
-                                <div className="booking-payment-detail-label">Schedule</div>
-                                <div className="booking-payment-detail-value">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM do')} @ {selectedTimeSlot}</div>
-                              </div>
-                            </div>
+                          <p className="text-muted small fw-bold uppercase letter-spacing-1">SECURE UPI GATEWAY • INSTANT VERIFICATION</p>
+                          <div className="d-flex justify-content-center gap-3 mt-4">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo.png/640px-UPI-Logo.png" height="24" alt="UPI" className="opacity-50 grayscale" />
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/1024px-Google_Pay_Logo.svg.png" height="24" alt="GPay" className="opacity-50 grayscale" />
                           </div>
-
-                          <div className="booking-payment-services-label">Services</div>
-                          <div className="booking-service-summary-list">
-                            {selectedServices.map((s) => (
-                              <div key={s.id} className="booking-service-summary-row">
-                                <span>{s.name}</span>
-                                <span className="fw-bold">₹{s.price}</span>
-                              </div>
-                            ))}
-                          </div>
-
-                          <div className="booking-advance-due-card">
-                            <div>
-                              <div className="small fw-bold text-uppercase mb-1">Advance Payable</div>
-                              <div className="small opacity-75">50% security deposit</div>
-                            </div>
-                            <div className="booking-advance-due-amount">₹{advanceAmount}</div>
-                          </div>
-                        </motion.div>
+                        </div>
                       </div>
 
-                      {/* Right Column: QR + Pay Button */}
-                      <div className="col-lg-5">
-                        <motion.div variants={itemVariants} className="booking-payment-qr-card">
-                          <div className="booking-payment-qr-inner">
-                            <QrCode size={120} strokeWidth={1.5} className="text-dark" />
-                          </div>
-                          <p className="x-small fw-bold text-uppercase text-muted mb-0 mt-2">Scan to pay ₹{advanceAmount}</p>
-                        </motion.div>
+                      <div className="col-lg-6">
+                        <div className="booking-summary-box-premium h-100">
+                          <h4 className="fw-black h6 mb-5 uppercase letter-spacing-2">BILLING OVERVIEW</h4>
+                          <div className="d-grid gap-4">
+                            <div className="d-flex justify-content-between align-items-center">
+                              <span className="text-muted fw-bold uppercase">TOTAL SERVICE VALUE</span>
+                              <span className="fw-black h5 mb-0">₹{totalPrice}</span>
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center">
+                              <span className="text-muted fw-bold uppercase">ADVANCE DEPOSIT (50%)</span>
+                              <span className="fw-black h5 mb-0">₹{advanceAmount}</span>
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center pt-3 border-top border-dark border-opacity-10">
+                              <span className="text-dark fw-black uppercase">REMAINING AT STUDIO</span>
+                              <span className="fw-black h4 mb-0 text-danger">₹{totalPrice - advanceAmount}</span>
+                            </div>
 
-                        <motion.button
-                          variants={itemVariants}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                          onClick={handleBookingSubmit}
-                          disabled={isSubmitting}
-                          className="booking-btn-premium w-100 mt-2"
-                        >
-                          {isSubmitting ? <Loader2 size={20} className="animate-spin me-2" /> : null}
-                          {isSubmitting ? 'Confirming...' : 'Complete Booking'}
-                        </motion.button>
+                            <div className="booking-advance-due-card mt-5">
+                              <div>
+                                <div className="small fw-black uppercase opacity-60">DUE NOW</div>
+                                <div className="booking-advance-due-amount">₹{advanceAmount}</div>
+                              </div>
+                              <ShieldCheck size={48} className="text-danger opacity-20" />
+                            </div>
+
+                            <button
+                              disabled={isSubmitting}
+                              onClick={handleBookingSubmit}
+                              className="btn booking-btn-primary w-100 py-4 mt-4 uppercase fw-black letter-spacing-2 h4"
+                            >
+                              {isSubmitting ? (
+                                <>
+                                  <Loader2 className="me-2 animate-spin" size={24} /> PROCESSING...
+                                </>
+                              ) : (
+                                'CONFIRM & PAY'
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </motion.div>
