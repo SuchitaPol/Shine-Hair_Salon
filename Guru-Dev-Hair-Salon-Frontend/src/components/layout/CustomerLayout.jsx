@@ -20,15 +20,15 @@ export const CustomerLayout = () => {
       <header className="customer-header">
         <div className="container">
           <div className="d-flex justify-content-between align-items-center customer-nav-container">
-            <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
-              <div className="customer-logo-icon">
-                <Scissors size={24} />
+            <Link to="/" className="d-flex align-items-center gap-3 text-decoration-none">
+              <div className="customer-logo-container">
+                <img src="/logoFree.png" alt="GURUDEV Logo" className="customer-logo-img" />
               </div>
-              <span className="h4 fw-bold customer-brand-name mb-0">Luxe <span className="customer-brand-luxe">Salon</span></span>
+              <span className="h3 fw-bold customer-brand-name mb-0">GURU<span className="customer-brand-luxe">DEV</span></span>
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="d-none d-md-flex align-items-center gap-4">
+            <nav className="d-none d-md-flex align-items-center gap-5">
               {links.map((link) => (
                 <Link
                   key={link.name}
@@ -45,7 +45,7 @@ export const CustomerLayout = () => {
                 className="btn customer-btn-primary"
               >
                 <CalendarIcon size={18} />
-                Book Appointment
+                Book Now
               </Link>
             </nav>
 
@@ -53,7 +53,7 @@ export const CustomerLayout = () => {
             <div className="d-md-none d-flex align-items-center">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="btn btn-link customer-mobile-toggle p-0 shadow-none"
+                className="btn btn-link customer-mobile-toggle p-0 shadow-none text-dark"
               >
                 {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
               </button>
@@ -80,7 +80,7 @@ export const CustomerLayout = () => {
               <Link
                 to="/booking"
                 onClick={() => setIsMenuOpen(false)}
-                className="btn customer-btn-primary mt-3"
+                className="btn customer-btn-primary mt-4 py-3 justify-content-center"
               >
                 Book Appointment
               </Link>
@@ -98,14 +98,14 @@ export const CustomerLayout = () => {
           <div className="row g-5 mb-5">
             <div className="col-lg-4">
               <div className="footer-brand mb-4">
-                <div className="d-flex align-items-center gap-2 mb-3">
-                  <div className="footer-logo-icon">
-                    <Scissors size={20} />
+                <div className="d-flex align-items-center gap-3 mb-4">
+                  <div className="customer-logo-container footer-logo">
+                    <img src="/logoFree.png" alt="GURUDEV Logo" className="customer-logo-img" />
                   </div>
-                  <span className="h4 fw-bold customer-brand-name mb-0">Luxe <span className="customer-accent-text">Salon</span></span>
+                  <span className="h4 fw-bold customer-brand-name mb-0">GURU<span className="customer-accent-text">DEV</span></span>
                 </div>
                 <p className="footer-about-text">
-                  Redefining the art of grooming since 2008. We provide a sanctuary of style where precision meets passion for both men and women.
+                  GURUDEV is a premium unisex salon dedicated to the art of grooming. We blend modern techniques with timeless elegance to provide a sanctuary of style for everyone.
                 </p>
                 <div className="footer-social-group">
                   <a href="#" className="footer-social-link"><Instagram size={18} /></a>
@@ -116,43 +116,44 @@ export const CustomerLayout = () => {
             </div>
             
             <div className="col-lg-2 col-md-4">
-              <h3 className="footer-heading">Navigation</h3>
+              <h3 className="footer-heading">Explore</h3>
               <ul className="footer-links">
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/about">Our Story</Link></li>
-                <li><Link to="/services">The Collection</Link></li>
-                <li><Link to="/booking">Book Now</Link></li>
+                <li><Link to="/services">Services</Link></li>
+                <li><Link to="/booking">Booking</Link></li>
+                <li><Link to="/contact">Contact</Link></li>
               </ul>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h3 className="footer-heading">Working Hours</h3>
+              <h3 className="footer-heading">Opening Hours</h3>
               <div className="footer-hours-grid">
                 <div className="hour-item">
-                  <span className="hour-label">Men's Salon</span>
-                  <span className="hour-value">9 AM - 12 PM • 5 PM - 8 PM</span>
+                  <span className="hour-label">Mon - Fri</span>
+                  <span className="hour-value">09:00 AM - 08:00 PM</span>
                 </div>
                 <div className="hour-item">
-                  <span className="hour-label">Women's Salon</span>
-                  <span className="hour-value">1 PM - 4 PM</span>
+                  <span className="hour-label">Sat - Sun</span>
+                  <span className="hour-value">10:00 AM - 06:00 PM</span>
                 </div>
               </div>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h3 className="footer-heading">Contact Us</h3>
+              <h3 className="footer-heading">Get in Touch</h3>
               <ul className="footer-contact-info">
                 <li>
-                  <MapPin size={16} className="customer-accent-text" />
-                  <span>123 Style Avenue, Fashion District</span>
+                  <MapPin size={18} className="customer-accent-text mt-1" />
+                  <span>123 Style Boulevard, Suite 456<br />Luxury District, City 560001</span>
                 </li>
                 <li>
-                  <Phone size={16} className="customer-accent-text" />
+                  <Phone size={18} className="customer-accent-text" />
                   <span>+91 98765 43210</span>
                 </li>
                 <li>
-                  <Mail size={16} className="customer-accent-text" />
-                  <span>hello@luxesalon.com</span>
+                  <Mail size={18} className="customer-accent-text" />
+                  <span>concierge@gurudevsalon.com</span>
                 </li>
               </ul>
             </div>
@@ -160,11 +161,11 @@ export const CustomerLayout = () => {
           
           <div className="footer-bottom">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-              <p className="footer-copy mb-0">&copy; {new Date().getFullYear()} Luxe Salon. All rights reserved.</p>
+              <p className="footer-copy mb-0">&copy; {new Date().getFullYear()} GURUDEV. All rights reserved.</p>
               <div className="footer-legal-links">
                 <a href="#">Privacy Policy</a>
                 <a href="#">Terms of Service</a>
-                <Link to="/admin" className="customer-accent-text text-decoration-none">Admin Portal</Link>
+                <Link to="/admin" className="text-decoration-none text-muted">Admin Portal</Link>
               </div>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { getAllAdvertisements, createAdvertisement, deleteAdvertisementApi } from '../api/advertisementApi';
 
 const defaultServices = [];
@@ -24,16 +24,16 @@ export const SalonProvider = ({ children }) => {
   const cancelAppointment = (id) => 
     setAppointments(appointments.map(app => app.id === id ? { ...app, status: 'Cancelled' } : app));
 
-  const fetchAds = async () => {
+  const fetchAds = useCallback(async () => {
     try {
       const data = await getAllAdvertisements();
       setAds(data);
     } catch (error) {
       console.error("Failed to fetch ads:", error);
     }
-  };
+  }, []);
 
-  const addAd = async (adData) => {
+  const addAd = useCallback(async (adData) => {
     try {
       const newAd = await createAdvertisement(adData);
       setAds(prevAds => [...prevAds, newAd]);
@@ -42,9 +42,9 @@ export const SalonProvider = ({ children }) => {
       console.error("Failed to add ad:", error);
       throw error;
     }
-  };
+  }, []);
 
-  const deleteAd = async (id) => {
+  const deleteAd = useCallback(async (id) => {
     try {
       await deleteAdvertisementApi(id);
       setAds(prevAds => prevAds.filter(ad => ad.id !== id));
@@ -52,7 +52,7 @@ export const SalonProvider = ({ children }) => {
       console.error("Failed to delete ad:", error);
       throw error;
     }
-  };
+  }, []);
 
   return (
     <SalonContext.Provider value={{
