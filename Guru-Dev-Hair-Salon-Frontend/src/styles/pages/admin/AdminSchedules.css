@@ -1,45 +1,47 @@
 /* Admin Schedules Isolated Styles */
 .admin-schedules-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-text: #333333;
-  --color-muted: #666666;
+  --color-1: var(--primary-light);
+  --color-2: var(--primary);
+  --color-3: var(--primary-hover);
+  --color-4: var(--bg-dark);
+  --color-white: var(--bg-white);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-muted);
 }
 
 .admin-schedules-btn-add {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
   padding: 10px 24px;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
 }
 
 .admin-schedules-alert {
-  background-color: #fffbeb;
-  border: 1px solid var(--color-1);
-  border-radius: 15px;
+  background-color: var(--primary-light);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
   padding: 20px;
   display: flex;
   gap: 15px;
   align-items: flex-start;
-  color: #92400e;
+  color: var(--primary);
   margin-bottom: 30px;
 }
 
 .admin-schedules-card {
-  background-color: white;
-  border-radius: 20px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
   padding: 30px;
-  border: 1px solid #eee;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--bg-alt);
+  box-shadow: var(--shadow-sm);
   height: 100%;
 }
 
 .admin-schedules-card.women-card {
-  border-top: 4px solid var(--color-3);
+  border-top: 4px solid var(--primary);
 }
 
 .admin-schedules-branch-letter {
@@ -48,18 +50,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-weight: 800;
   color: white;
+  font-family: 'Outfit', sans-serif;
 }
 
-.admin-schedules-branch-letter.men { background-color: var(--color-4); }
-.admin-schedules-branch-letter.women { background-color: var(--color-3); }
+.admin-schedules-branch-letter.men { background-color: var(--bg-dark); }
+.admin-schedules-branch-letter.women { background-color: var(--primary); }
 
 .admin-schedules-btn-edit {
-  border: 1px solid #eee;
-  background-color: #f8f9fa;
-  color: #666;
+  border: 1px solid var(--bg-alt);
+  background-color: var(--bg-main);
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.8rem;
   border-radius: 50px;
@@ -68,28 +71,28 @@
 
 .admin-schedules-shift-item {
   padding: 15px;
-  background-color: #fcfcfc;
-  border: 1px solid #f0f0f0;
-  border-radius: 12px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--bg-alt);
+  border-radius: var(--radius-md);
 }
 
 .admin-schedules-shift-icon {
   width: 36px;
   height: 36px;
-  background-color: white;
-  color: var(--color-3);
+  background-color: var(--bg-white);
+  color: var(--primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
-.admin-schedules-shift-icon.women { color: var(--color-4); }
+.admin-schedules-shift-icon.women { color: var(--primary); }
 
 .admin-schedules-time-badge {
-  background-color: white;
-  border: 1px solid #eee;
+  background-color: var(--bg-white);
+  border: 1px solid var(--bg-alt);
   padding: 4px 12px;
   border-radius: 50px;
   font-weight: 700;
@@ -97,20 +100,20 @@
 }
 
 .admin-schedules-exceptions-card {
-  background-color: white;
-  border-radius: 20px;
-  border: 1px solid #eee;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bg-alt);
   overflow: hidden;
   margin-top: 40px;
 }
 
 .admin-schedules-exceptions-header {
   padding: 25px 30px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--bg-alt);
 }
 
 .admin-schedules-table-head {
-  background-color: #fcfcfc;
+  background-color: var(--bg-main);
 }
 
 .admin-schedules-branch-badge {
@@ -119,10 +122,11 @@
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 50px;
+  font-family: 'Outfit', sans-serif;
 }
 
-.admin-schedules-branch-badge.MEN { background-color: #f3f4f6; color: #666; }
-.admin-schedules-branch-badge.WOMEN { background-color: var(--color-1); color: var(--color-4); }
+.admin-schedules-branch-badge.MEN { background-color: var(--bg-alt); color: var(--text-secondary); }
+.admin-schedules-branch-badge.WOMEN { background-color: var(--primary-light); color: var(--primary); }
 
 /* Modal */
 .admin-schedules-modal-overlay {
@@ -131,7 +135,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -141,17 +145,17 @@
 }
 
 .admin-schedules-modal-card {
-  background-color: white;
-  border-radius: 24px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 500px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .admin-schedules-modal-header {
   padding: 25px 30px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--bg-alt);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -165,36 +169,39 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--text-muted);
   margin-bottom: 8px;
   display: block;
+  font-family: 'Outfit', sans-serif;
 }
 
 .admin-schedules-form-label-small {
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--text-muted);
   margin-bottom: 5px;
   display: block;
+  font-family: 'Outfit', sans-serif;
 }
 
 .admin-schedules-input {
-  border-radius: 10px;
-  border: 1px solid #eee;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-alt);
   padding: 12px;
-  background-color: #fcfcfc;
+  background-color: var(--bg-main);
+  font-family: 'Inter', sans-serif;
 }
 
 .admin-schedules-switch:checked {
-  background-color: var(--color-4);
-  border-color: var(--color-4);
+  background-color: var(--primary);
+  border-color: var(--primary);
 }
 
 .admin-schedules-custom-times, .admin-schedules-routine-item {
-  background-color: #fcfcfc;
-  border: 1px solid #eee;
-  border-radius: 12px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--bg-alt);
+  border-radius: var(--radius-md);
   padding: 15px;
 }
 
@@ -208,11 +215,11 @@
 
 .admin-schedules-btn-add-shift {
   width: 100%;
-  border: 2px dashed var(--color-1);
-  background-color: #fffdf0;
-  color: var(--color-3);
+  border: 2px dashed var(--primary);
+  background-color: var(--primary-light);
+  color: var(--primary);
   padding: 15px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -222,24 +229,24 @@
 
 .admin-schedules-modal-footer {
   padding: 20px 30px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--bg-alt);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
 .admin-schedules-btn-cancel {
-  background-color: #f3f4f6;
-  color: #666;
+  background-color: var(--bg-alt);
+  color: var(--text-primary);
   font-weight: 700;
   padding: 10px 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .admin-schedules-btn-confirm {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
   font-weight: 700;
   padding: 10px 25px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }

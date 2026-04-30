@@ -38,11 +38,11 @@
 /* Hero Section */
 .home-page-wrapper .home-hero-section {
   position: relative;
-  height: 80vh;
-  min-height: 550px;
+  height: calc(100vh - 125px); /* Full height minus header (80px) and marquee (~45px) */
+  min-height: 500px;
   display: flex;
-  align-items: flex-start;
-  padding-top: 2rem;
+  align-items: center;
+  padding-top: 0;
   background-color: var(--bg-main);
   /* Neutral grey background */
   overflow: hidden;
@@ -51,6 +51,7 @@
 .home-page-wrapper .home-hero-content {
   position: relative;
   z-index: 10;
+  padding-bottom: 5vh;
 }
 
 .home-page-wrapper .home-hero-badge {
@@ -63,7 +64,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
 }
 
 .home-page-wrapper .home-hero-title {
@@ -72,7 +73,7 @@
   /* Extra bold */
   line-height: 0.95;
   color: var(--text-primary);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   letter-spacing: -0.04em;
 }
 
@@ -84,7 +85,7 @@
   font-size: 1.05rem;
   color: var(--text-secondary);
   max-width: 550px;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
   line-height: 1.5;
   font-weight: 500;
 }
@@ -120,6 +121,8 @@
 
   .home-page-wrapper .home-hero-section {
     text-align: center;
+    height: auto;
+    padding-bottom: 2rem;
   }
 
   .home-page-wrapper .home-hero-lead {
@@ -135,13 +138,13 @@
   text-transform: uppercase;
   letter-spacing: 4px;
   font-size: 0.75rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   display: block;
 }
 
 /* Branches / Locations Section */
 .home-page-wrapper .home-branches-section {
-  padding: 120px 0;
+  padding: 40px 0;
   background-color: var(--bg-white);
 }
 
@@ -173,13 +176,13 @@
 }
 
 .home-page-wrapper .home-branch-content {
-  padding: 3rem;
+  padding: 2rem;
 }
 
 .home-page-wrapper .home-branch-name {
   font-size: 1.75rem;
   font-weight: 800;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   text-transform: uppercase;
   letter-spacing: -0.5px;
 }
@@ -189,7 +192,7 @@
   align-items: center;
   gap: 15px;
   font-size: 0.95rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -201,15 +204,16 @@
 
 /* Featured Services */
 .home-page-wrapper .home-featured-services {
-  padding: 120px 0;
+  padding: 40px 0;
   background-color: var(--bg-alt);
 }
 
 .home-page-wrapper .home-service-card {
   background-color: var(--bg-white);
-  padding: 3rem;
+  padding: 2rem;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
+  min-height: 280px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -227,23 +231,23 @@
   font-weight: 800;
   text-transform: uppercase;
   color: var(--accent-slate);
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
   letter-spacing: 2px;
 }
 
 .home-page-wrapper .home-service-name {
   font-size: 1.5rem;
   font-weight: 800;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.8rem;
   color: var(--text-primary);
   text-transform: uppercase;
 }
 
 .home-page-wrapper .home-service-short-desc {
   color: var(--text-secondary);
-  font-size: 1rem;
-  margin-bottom: 2rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
 }
 
 .home-page-wrapper .home-service-meta {
@@ -251,14 +255,14 @@
   justify-content: space-between;
   align-items: center;
   margin-top: auto;
-  padding-top: 2rem;
+  padding-top: 1.2rem;
   border-top: 2px solid var(--bg-main);
 }
 
 .home-page-wrapper .home-service-price {
   font-weight: 800;
   color: var(--text-primary);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
 }
 
 .home-page-wrapper .home-service-footer {
@@ -266,7 +270,7 @@
   color: var(--primary);
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -275,14 +279,14 @@
 
 /* Gallery Section */
 .home-page-wrapper .home-gallery-section {
-  padding: 120px 0;
+  padding: 40px 0;
   background-color: var(--bg-white);
 }
 
 .home-page-wrapper .home-gallery-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(2, 350px);
+  grid-template-rows: repeat(2, 280px);
   gap: 15px;
 }
 
@@ -300,22 +304,22 @@
 }
 
 .home-page-wrapper .home-gallery-item:nth-child(1) {
-  grid-column: span 4;
+  grid-column: span 3;
   grid-row: span 2;
 }
 
 .home-page-wrapper .home-gallery-item:nth-child(2) {
-  grid-column: span 8;
+  grid-column: span 6;
   grid-row: span 1;
 }
 
 .home-page-wrapper .home-gallery-item:nth-child(3) {
-  grid-column: span 4;
+  grid-column: span 3;
   grid-row: span 1;
 }
 
 .home-page-wrapper .home-gallery-item:nth-child(4) {
-  grid-column: span 4;
+  grid-column: span 9;
   grid-row: span 1;
 }
 

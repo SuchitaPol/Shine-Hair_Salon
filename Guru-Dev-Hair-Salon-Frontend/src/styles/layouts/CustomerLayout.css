@@ -46,8 +46,13 @@
   text-transform: uppercase;
 }
 
-.customer-layout-wrapper .customer-brand-luxe {
+.customer-layout-wrapper .customer-brand-luxe,
+.customer-layout-wrapper .customer-accent-text {
   color: var(--primary);
+}
+
+.customer-layout-wrapper .customer-footer .customer-brand-name {
+  color: var(--bg-white);
 }
 
 .customer-layout-wrapper .customer-nav-link {
@@ -136,13 +141,13 @@
 .customer-layout-wrapper .customer-footer {
   background-color: var(--bg-dark); /* Deep neutral dark */
   color: var(--bg-white);
-  padding: 100px 0 40px;
+  padding: 40px 0 20px;
 }
 
 .customer-layout-wrapper .footer-heading {
   font-size: 1rem;
   font-weight: 800;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   text-transform: uppercase;
   letter-spacing: 2px;
   color: var(--bg-white);
@@ -155,7 +160,7 @@
 }
 
 .customer-layout-wrapper .footer-links li {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .customer-layout-wrapper .footer-links a {
@@ -171,19 +176,20 @@
 
 .customer-layout-wrapper .footer-about-text {
   color: #AAAAAA;
-  line-height: 1.8;
+  line-height: 1.6;
   font-size: 0.95rem;
+  margin-bottom: 1rem;
 }
 
 .customer-layout-wrapper .footer-social-group {
   display: flex;
   gap: 15px;
-  margin-top: 2rem;
+  margin-top: 1rem;
 }
 
 .customer-layout-wrapper .footer-social-link {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   background-color: rgba(255,255,255,0.05);
   color: var(--bg-white);
   border-radius: var(--radius-sm);
@@ -201,8 +207,8 @@
 }
 
 .customer-layout-wrapper .hour-item {
-  margin-bottom: 1.2rem;
-  padding-bottom: 0.8rem;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
@@ -215,8 +221,10 @@
 }
 
 .customer-layout-wrapper .hour-value {
+  display: block;
   color: #AAAAAA;
   font-size: 0.85rem;
+  margin-top: 4px;
 }
 
 .customer-layout-wrapper .footer-contact-info {
@@ -228,14 +236,14 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   color: #AAAAAA;
   font-size: 0.9rem;
 }
 
 .customer-layout-wrapper .footer-bottom {
-  margin-top: 80px;
-  padding-top: 30px;
+  margin-top: 25px;
+  padding-top: 20px;
   border-top: 1px solid rgba(255,255,255,0.05);
 }
 
@@ -250,7 +258,7 @@
 }
 
 .customer-layout-wrapper .footer-legal-links a {
-  color: #666666;
+  color: #AAAAAA;
   text-decoration: none;
   font-size: 0.85rem;
   transition: color 0.2s ease;

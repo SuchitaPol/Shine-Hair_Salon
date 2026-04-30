@@ -138,7 +138,7 @@ public class AppointmentService {
             // Men's: 9 AM - 12 PM (Morning) and 5 PM - 8 PM (Evening)
             // 9, 10, 11 AM are valid. 12 PM is the start of afternoon (usually excluded or inclusive). 
             // 5, 6, 7 PM are valid.
-            boolean validMorning = isAM && (hour >= 9 && hour < 3);
+            boolean validMorning = isAM && (hour >= 9 && hour < 12);
             boolean validEvening = isPM && (hour >= 5 && hour < 8);
             
             // Special case for 12:00 PM (often considered the end of morning session)
