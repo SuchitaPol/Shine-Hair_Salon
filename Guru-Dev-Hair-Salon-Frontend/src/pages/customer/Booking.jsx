@@ -235,10 +235,24 @@ export const Booking = () => {
   const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
   const advanceAmount = totalPrice / 2;
 
-  // Filter employees by selected branch
-  const branchEmployees = employees.filter(emp =>
-    !selectedBranch || emp.branch === selectedBranch || emp.branch === 'Both'
-  );
+  // Filter employees by selected branch and services (Must support ALL selected services)
+  const branchEmployees = employees.filter(emp => {
+    const branchMatch = !selectedBranch || emp.branch === selectedBranch || emp.branch === 'Both';
+    const servicesMatch = selectedServiceIds.every(serviceId =>
+      emp.services && emp.services.some(s => s.id === serviceId)
+    );
+    return branchMatch && servicesMatch;
+  });
+
+  // Reset selected employee if they no longer match the criteria
+  useEffect(() => {
+    if (selectedEmployeeId) {
+      const isValid = branchEmployees.some(emp => emp.id.toString() === selectedEmployeeId);
+      if (!isValid) {
+        setSelectedEmployeeId('');
+      }
+    }
+  }, [selectedServiceIds, branchEmployees, selectedEmployeeId]);
 
   const availableServices = services.filter(s =>
     selectedBranch ? s.branch === selectedBranch || s.branch === 'Both' : true
@@ -343,14 +357,14 @@ export const Booking = () => {
   if (isBooked) {
     return (
       <div className="booking-page-wrapper">
-        <div className="container py-5">
+        <div className="container-fluid px-0 py-5">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.6, type: "spring", bounce: 0.4 }}
-            className="row justify-content-center"
+            className="row justify-content-center mx-0"
           >
-            <div className="col-lg-10">
+            <div className="col-lg-12">
               <div className="booking-success-card">
                 <div className="booking-success-header">
                   <motion.div
@@ -452,8 +466,8 @@ export const Booking = () => {
 
   return (
     <div className="booking-page-wrapper">
-      <div className="container pt-1 pb-3">
-        <div className="row justify-content-center">
+      <div className="container-fluid px-0 pt-5 pb-3">
+        <div className="row justify-content-center mx-0">
           <div className="col-lg-12">
 
             <AnimatePresence>

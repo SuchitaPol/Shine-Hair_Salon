@@ -5,8 +5,10 @@ import com.hailsalon.dto.AdvertisementResponseDto;
 import com.hailsalon.service.AdvertisementService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -35,16 +37,19 @@ public class AdvertisementController {
         return ResponseEntity.ok(advertisementService.getAdvertisementById(id));
     }
 
-    @PostMapping
-    public ResponseEntity<AdvertisementResponseDto> createAdvertisement(@Valid @RequestBody AdvertisementRequestDto requestDto) {
-        return new ResponseEntity<>(advertisementService.createAdvertisement(requestDto), HttpStatus.CREATED);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AdvertisementResponseDto> createAdvertisement(
+            @RequestPart("advertisement") @Valid AdvertisementRequestDto requestDto,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return new ResponseEntity<>(advertisementService.createAdvertisement(requestDto, file), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AdvertisementResponseDto> updateAdvertisement(
             @PathVariable Long id,
-            @Valid @RequestBody AdvertisementRequestDto requestDto) {
-        return ResponseEntity.ok(advertisementService.updateAdvertisement(id, requestDto));
+            @RequestPart("advertisement") @Valid AdvertisementRequestDto requestDto,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return ResponseEntity.ok(advertisementService.updateAdvertisement(id, requestDto, file));
     }
 
     @DeleteMapping("/{id}")

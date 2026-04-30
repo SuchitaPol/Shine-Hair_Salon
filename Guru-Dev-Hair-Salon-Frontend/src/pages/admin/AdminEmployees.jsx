@@ -15,7 +15,7 @@ export const AdminEmployees = () => {
   const [branchFilter, setBranchFilter] = useState('All');
 
   const [formData, setFormData] = useState({
-    name: '', role: '', skills: '', availability: '', branch: 'Both', serviceIds: []
+    name: '', role: '', skills: '', serviceIds: []
   });
 
   const fetchData = async () => {
@@ -46,13 +46,11 @@ export const AdminEmployees = () => {
         name: employee.name,
         role: employee.role,
         skills: employee.skills || '',
-        availability: employee.availability || '',
-        branch: employee.branch,
         serviceIds: employee.services.map(s => s.id)
       });
     } else {
       setEditingId(null);
-      setFormData({ name: '', role: '', skills: '', availability: '', branch: 'Both', serviceIds: [] });
+      setFormData({ name: '', role: '', skills: '', serviceIds: [] });
     }
     setIsModalOpen(true);
   };
@@ -60,11 +58,18 @@ export const AdminEmployees = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Branch and availability are removed from UI, but we provide defaults if the backend expects them
+      const submissionData = {
+        ...formData,
+        branch: 'Both',
+        availability: 'Full-time'
+      };
+      
       if (editingId) {
-        await updateEmployeeApi(editingId, formData);
+        await updateEmployeeApi(editingId, submissionData);
         toast.success('Employee updated successfully');
       } else {
-        await createEmployee(formData);
+        await createEmployee(submissionData);
         toast.success('Employee created successfully');
       }
       setIsModalOpen(false);
@@ -137,20 +142,6 @@ export const AdminEmployees = () => {
                 />
               </div>
             </div>
-            <div className="col-md-6 d-flex justify-content-md-end">
-              <div className="d-flex align-items-center gap-2">
-                <Filter size={18} className="text-muted" />
-                <select 
-                  className="form-select form-select-sm admin-employees-select"
-                  value={branchFilter}
-                  onChange={(e) => setBranchFilter(e.target.value)}
-                >
-                  <option value="All">All Branches</option>
-                  <option value="Men">Man Saloon</option>
-                  <option value="Women">Women Saloon</option>
-                </select>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -159,7 +150,7 @@ export const AdminEmployees = () => {
             <thead>
               <tr className="admin-employees-table-header">
                 <th className="px-4 py-3 border-0">Professional</th>
-                <th className="px-4 py-3 border-0">Role & Branch</th>
+                <th className="px-4 py-3 border-0">Role</th>
                 <th className="px-4 py-3 border-0">Skills</th>
                 <th className="px-4 py-3 border-0">Assigned Services</th>
                 <th className="px-4 py-3 border-0 text-end">Actions</th>
@@ -184,15 +175,11 @@ export const AdminEmployees = () => {
                       </div>
                       <div>
                         <div className="fw-bold text-dark">{emp.name}</div>
-                        <div className="admin-employees-subtext">{emp.availability || 'Full-time'}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="small fw-medium text-dark">{emp.role}</div>
-                    <span className={`badge admin-employees-badge ${emp.branch.toUpperCase()}`}>
-                      {emp.branch === 'Both' ? 'Unisex' : emp.branch}
-                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="admin-employees-skills-text">
@@ -234,7 +221,7 @@ export const AdminEmployees = () => {
               {!isLoading && filteredEmployees.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center text-muted fst-italic">
-                    {searchTerm || branchFilter !== 'All' ? 'No results match your filters.' : 'No professionals found. Add your first employee.'}
+                    {searchTerm ? 'No results match your search.' : 'No professionals found. Add your first employee.'}
                   </td>
                 </tr>
               )}
@@ -276,29 +263,6 @@ export const AdminEmployees = () => {
                 </div>
               </div>
 
-              <div className="row g-3 mb-3">
-                <div className="col-md-6">
-                  <label className="admin-employees-form-label">Availability</label>
-                  <input 
-                    type="text" 
-                    value={formData.availability} onChange={e => setFormData({...formData, availability: e.target.value})}
-                    className="form-control admin-employees-input"
-                    placeholder="e.g. Mon-Fri, 9AM-6PM"
-                  />
-                </div>
-                <div className="col-md-6">
-                  <label className="admin-employees-form-label">Branch</label>
-                  <select 
-                    value={formData.branch} onChange={e => setFormData({...formData, branch: e.target.value})}
-                    className="form-select admin-employees-input"
-                  >
-                    <option value="Both">Both Branches</option>
-                    <option value="Men">Man Saloon Only</option>
-                    <option value="Women">Women Saloon Only</option>
-                  </select>
-                </div>
-              </div>
-
               <div className="mb-3">
                 <label className="admin-employees-form-label">Skills</label>
                 <textarea 
@@ -313,7 +277,7 @@ export const AdminEmployees = () => {
                 <label className="admin-employees-form-label d-block mb-2">Assign Services</label>
                 <div className="admin-employees-services-grid">
                   <div className="row g-2">
-                    {services.filter(s => formData.branch === 'Both' || s.branch === formData.branch || s.branch === 'Both').map(service => (
+                    {services.map(service => (
                       <div key={service.id} className="col-md-6">
                         <div 
                           className={`admin-employees-service-item ${formData.serviceIds.includes(service.id) ? 'active' : ''}`}

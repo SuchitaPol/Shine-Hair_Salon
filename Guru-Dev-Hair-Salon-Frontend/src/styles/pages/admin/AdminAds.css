@@ -81,6 +81,57 @@
   padding: 25px;
 }
 
+.admin-ads-card-media {
+  height: 180px;
+  background-color: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--bg-alt);
+}
+
+.admin-ads-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-ads-file-placeholder, .admin-ads-no-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.admin-ads-file-upload-container {
+  margin-top: 5px;
+}
+
+.admin-ads-file-upload-label {
+  display: block;
+  border: 2px dashed var(--bg-alt);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  overflow: hidden;
+  text-align: center;
+}
+
+.admin-ads-file-upload-label:hover {
+  border-color: var(--primary);
+  background-color: var(--primary-light);
+}
+
+.admin-ads-upload-preview {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+}
+
+.x-small {
+  font-size: 0.65rem;
+}
+
 .admin-ads-empty-state {
   background-color: var(--bg-white);
   border: 2px dashed var(--bg-alt);

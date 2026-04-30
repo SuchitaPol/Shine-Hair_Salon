@@ -1,9 +1,5 @@
 /* Admin Dashboard Isolated Styles */
 .admin-dashboard-wrapper {
-  --color-1: var(--primary-light);
-  --color-2: var(--primary);
-  --color-3: var(--primary-hover);
-  --color-4: var(--bg-dark);
   --color-white: var(--bg-white);
   --color-text: var(--text-primary);
   --color-muted: var(--text-muted);
@@ -12,55 +8,58 @@
 /* KPI Cards */
 .admin-dashboard-wrapper .admin-kpi-card {
   background-color: var(--bg-white);
-  border-radius: var(--radius-lg);
-  padding: 25px;
-  border: 1px solid var(--bg-alt);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
   height: 100%;
 }
 
 .admin-dashboard-wrapper .admin-kpi-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   border-color: var(--primary);
 }
 
 .admin-dashboard-wrapper .admin-kpi-label {
   font-family: 'Outfit', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--text-muted);
-  letter-spacing: 1px;
-  margin-bottom: 5px;
+  color: #64748b;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
 }
 
 .admin-dashboard-wrapper .admin-kpi-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: var(--radius-md);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: var(--primary-light); color: var(--primary); }
-.admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: #f0f7ff; color: #3b82f6; }
-.admin-dashboard-wrapper .admin-kpi-icon.icon-3 { background-color: #f0fdf4; color: #10b981; }
-.admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: rgba(46, 46, 46, 0.1); color: var(--bg-dark); }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: #fee2e2; color: #ef4444; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: #e0f2fe; color: #0ea5e9; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-3 { background-color: #dcfce7; color: #22c55e; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: #f1f5f9; color: #64748b; }
 
 /* Charts and Schedule */
 .admin-dashboard-wrapper .admin-chart-card,
 .admin-dashboard-wrapper .admin-schedule-card {
   background-color: var(--bg-white);
-  border-radius: var(--radius-lg);
-  padding: 30px;
-  border: 1px solid var(--bg-alt);
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
   height: 100%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
 .admin-dashboard-wrapper .admin-chart-container {
   height: 350px;
+  margin-top: 20px;
 }
 
 .admin-dashboard-wrapper .admin-schedule-list {
@@ -69,55 +68,55 @@
   padding-right: 5px;
 }
 
-.admin-dashboard-wrapper .admin-empty-schedule {
-  text-align: center;
-  padding: 60px 0;
-  color: var(--text-muted);
-}
-
 .admin-dashboard-wrapper .admin-schedule-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px;
-  background-color: var(--bg-main);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--bg-alt);
+  gap: 16px;
+  padding: 12px;
+  background-color: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid #f1f5f9;
   transition: all 0.2s ease;
 }
 
 .admin-dashboard-wrapper .admin-schedule-item:hover {
   border-color: var(--primary);
-  background-color: var(--primary-light);
+  background-color: #fff1f0;
 }
 
 .admin-dashboard-wrapper .admin-schedule-time-box {
   background-color: var(--bg-white);
-  border: 1px solid var(--bg-alt);
-  border-radius: var(--radius-sm);
-  width: 60px;
-  padding: 5px;
-  text-align: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .admin-dashboard-wrapper .admin-schedule-time-box .hour {
   display: block;
   font-weight: 800;
-  font-size: 0.85rem;
-  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--text-primary);
 }
 
 .admin-dashboard-wrapper .admin-schedule-time-box .period {
   display: block;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: #64748b;
+  margin-top: 2px;
 }
 
 .admin-dashboard-wrapper .admin-schedule-meta {
   font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 2px;
+  color: #64748b;
+  margin-top: 3px;
   margin-bottom: 0;
 }
+

@@ -124,13 +124,23 @@ export const Contact = () => {
 
               <div className="mt-5 pt-4 border-top">
                 <h4 className="contact-info-label-small mb-3">WORKING HOURS</h4>
-                <div className="small fw-bold text-muted d-flex justify-content-between mb-2">
-                  <span>MON - FRI</span>
-                  <span className="text-dark">{hours.week}</span>
+                <div className="mb-4">
+                  <div className="small fw-bold text-dark mb-2 uppercase">Men's Studio</div>
+                  <div className="small fw-bold text-muted d-flex justify-content-between mb-1">
+                    <span>Morning Session</span>
+                    <span className="text-dark">09:00 AM - 12:00 PM</span>
+                  </div>
+                  <div className="small fw-bold text-muted d-flex justify-content-between">
+                    <span>Evening Session</span>
+                    <span className="text-dark">05:00 PM - 08:00 PM</span>
+                  </div>
                 </div>
-                <div className="small fw-bold text-muted d-flex justify-content-between mb-2">
-                  <span>SAT - SUN</span>
-                  <span className="text-dark">{hours.weekend}</span>
+                <div>
+                  <div className="small fw-bold text-dark mb-2 uppercase">Women's Studio</div>
+                  <div className="small fw-bold text-muted d-flex justify-content-between">
+                    <span>Afternoon Session</span>
+                    <span className="text-dark">01:00 PM - 04:00 PM</span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -22,6 +22,9 @@ public class Advertisement {
     @Column(nullable = false, length = 1000)
     private String description;
 
+    @Column
+    private String imageUrl;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -58,6 +61,14 @@ public class Advertisement {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public boolean isActive() {

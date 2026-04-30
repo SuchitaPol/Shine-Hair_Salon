@@ -1,7 +1,8 @@
 import apiClient from './axiosConfig';
 
-export const getAllEmployees = async () => {
-  const response = await apiClient.get('/employees');
+export const getAllEmployees = async (serviceIds = []) => {
+  const params = serviceIds.length > 0 ? { serviceIds: serviceIds.join(',') } : {};
+  const response = await apiClient.get('/employees', { params });
   return response.data;
 };
 

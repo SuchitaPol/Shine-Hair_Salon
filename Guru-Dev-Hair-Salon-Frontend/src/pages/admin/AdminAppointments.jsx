@@ -146,30 +146,35 @@ export const AdminAppointments = () => {
   // Custom styling for events based on status
   const eventPropGetter = (event) => {
     const app = event.resource;
-    let backgroundColor = '#FFD400'; // Pending (Yellow)
-    let textColor = '#FF5F00';
+    let backgroundColor = '#fff7ed'; // Pending (Yellow)
+    let textColor = '#f59e0b';
+    let borderColor = '#fbbf24';
     let opacity = 1;
 
     const status = app.status ? app.status.toUpperCase() : 'PENDING';
     if (status === 'CONFIRMED') {
-      backgroundColor = '#FF8C00'; // Orange
-      textColor = 'white';
+      backgroundColor = '#ecfdf5'; // Green
+      textColor = '#10b981';
+      borderColor = '#34d399';
     } else if (status === 'REJECTED' || status === 'CANCELLED') {
-      backgroundColor = '#f3f4f6'; // Gray
-      textColor = '#999';
-      opacity = 0.7;
+      backgroundColor = '#fef2f2'; // Red
+      textColor = '#ef4444';
+      borderColor = '#f87171';
     }
 
     return {
       style: {
         backgroundColor,
         color: textColor,
-        borderRadius: '8px',
+        borderRadius: '4px',
         opacity,
-        border: 'none',
+        borderLeft: `4px solid ${borderColor}`,
+        borderTop: 'none',
+        borderRight: 'none',
+        borderBottom: 'none',
         display: 'block',
         boxShadow: '0 2px 5px rgba(0,0,0,0.05)',
-        fontWeight: '600',
+        fontWeight: '700',
         fontSize: '0.75rem'
       }
     };
