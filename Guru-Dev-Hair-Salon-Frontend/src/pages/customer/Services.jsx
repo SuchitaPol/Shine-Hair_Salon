@@ -73,37 +73,37 @@ export const Services = () => {
         </div>
       </div>
 
-      <div className="container py-5 mt-5">
+      <div className="container-fluid px-0 py-5 mt-4">
         {isLoading ? (
           <div className="services-loading-state text-center py-5">
             <Loader2 className="animate-spin text-red mb-3" size={48} />
-            <p className="uppercase fw-black small letter-spacing-2">Loading Services...</p>
+            <p className="uppercase fw-black medium letter-spacing-2">Loading Services...</p>
           </div>
         ) : error ? (
           <div className="services-error-box p-5 text-center">
             <X size={48} className="text-red mb-3" />
-            <h3 className="fw-black uppercase">Something went wrong</h3>
-            <p className="text-muted">{error}</p>
+            <h3 className="fw-black uppercase display-6">Something went wrong</h3>
+            <p className="lead text-muted">{error}</p>
             <button onClick={() => window.location.reload()} className="btn btn-premium btn-premium-primary mt-3">
               TRY AGAIN
             </button>
           </div>
         ) : (
-          <>
+          <div className="services-content-main px-md-5">
             <motion.div 
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="row g-5"
+              className="row g-5 mx-0"
             >
               {/* Men's Services Column */}
               <div className="col-lg-6">
                 <div className="services-cat-header-about">
                   <span className="about-section-tag">FOR MEN</span>
-                  <h2 className="display-5 fw-black text-dark mb-4">MEN'S SERVICES</h2>
-                  <p className="text-muted mb-5 font-weight-medium">
-                    Haircuts, beard styling, and skin care for men.
+                  <h2 className="display-4 fw-black text-dark mb-3">MEN'S SERVICES</h2>
+                  <p className="lead text-muted mb-4 font-weight-medium">
+                    Technical barbering, beard grooming, and premium skincare.
                   </p>
                 </div>
 
@@ -116,10 +116,11 @@ export const Services = () => {
                     >
                       <div className="d-flex justify-content-between align-items-center mb-1">
                         <h4 className="service-name-about">{service.name}</h4>
+                        <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>
                       <div className="service-meta-about">
-                        <span><Clock size={12} className="me-1" /> {service.duration} MINS</span>
+                        <span><Clock size={14} className="me-2 text-red" /> {service.duration} MINS</span>
                         {service.branch === 'Both' && <span className="unisex-tag-about">UNISEX</span>}
                       </div>
                     </motion.div>
@@ -131,9 +132,9 @@ export const Services = () => {
               <div className="col-lg-6">
                 <div className="services-cat-header-about">
                   <span className="about-section-tag">FOR HER</span>
-                  <h2 className="display-5 fw-black text-dark mb-4">WOMEN'S SERVICES</h2>
-                  <p className="text-muted mb-5 font-weight-medium">
-                    Hair styling, coloring, and hair care for women.
+                  <h2 className="display-4 fw-black text-dark mb-3">WOMEN'S SERVICES</h2>
+                  <p className="lead text-muted mb-4 font-weight-medium">
+                    Master styling, technical coloring, and advanced hair therapy.
                   </p>
                 </div>
 
@@ -146,10 +147,11 @@ export const Services = () => {
                     >
                       <div className="d-flex justify-content-between align-items-center mb-1">
                         <h4 className="service-name-about">{service.name}</h4>
+                        <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>
                       <div className="service-meta-about">
-                        <span><Clock size={12} className="me-1" /> {service.duration} MINS</span>
+                        <span><Clock size={14} className="me-2 text-red" /> {service.duration} MINS</span>
                         {service.branch === 'Both' && <span className="unisex-tag-about">UNISEX</span>}
                       </div>
                     </motion.div>
@@ -188,7 +190,7 @@ export const Services = () => {
                 BOOK NOW
               </a>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

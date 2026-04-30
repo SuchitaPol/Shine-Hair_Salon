@@ -32,6 +32,21 @@ public class EmployeeService {
                 .collect(Collectors.toList());
     }
 
+    public List<EmployeeResponseDto> getEmployeesByServices(List<Long> serviceIds) {
+        if (serviceIds == null || serviceIds.isEmpty()) {
+            return getAllEmployees();
+        }
+        return employeeRepository.findAll().stream()
+                .filter(emp -> {
+                    Set<Long> empServiceIds = emp.getServices().stream()
+                            .map(SalonService::getId)
+                            .collect(Collectors.toSet());
+                    return empServiceIds.containsAll(serviceIds);
+                })
+                .map(this::mapToResponseDto)
+                .collect(Collectors.toList());
+    }
+
     public EmployeeResponseDto getEmployeeById(Long id) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));

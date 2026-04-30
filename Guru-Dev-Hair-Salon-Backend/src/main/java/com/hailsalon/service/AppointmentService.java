@@ -101,6 +101,16 @@ public class AppointmentService {
         if (requestDto.getEmployeeId() != null) {
             com.hailsalon.entity.Employee employee = employeeRepository.findById(requestDto.getEmployeeId())
                     .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+            // Validate that the employee can perform all selected services
+            java.util.Set<Long> employeeSkillIds = employee.getServices().stream()
+                    .map(com.hailsalon.entity.SalonService::getId)
+                    .collect(java.util.stream.Collectors.toSet());
+
+            if (!employeeSkillIds.containsAll(requestDto.getServiceIds())) {
+                throw new RuntimeException("Selected stylist cannot perform all the chosen services");
+            }
+
             appointment.setEmployee(employee);
         }
 

@@ -12,6 +12,8 @@ public class AdvertisementRequestDto {
     @Size(max = 1000, message = "Description must be less than 1000 characters")
     private String description;
 
+    private String imageUrl;
+
     private boolean active = true;
 
     public String getTitle() {
@@ -28,6 +30,14 @@ public class AdvertisementRequestDto {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public boolean isActive() {

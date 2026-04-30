@@ -138,8 +138,8 @@ export const AdminSchedules = () => {
     <div className="admin-schedules-wrapper">
        <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Schedules Configuration</h2>
-          <p className="small text-muted mb-0">Manage working hours for salon branches.</p>
+          <h2 className="h4 fw-bold text-dark mb-1">Schedule Exceptions</h2>
+          <p className="small text-muted mb-0">Manage temporary closures or custom hours for specific dates.</p>
         </div>
         <button 
           onClick={() => setShowOverrideModal(true)}
@@ -153,85 +153,7 @@ export const AdminSchedules = () => {
         <Info className="flex-shrink-0" size={20} />
         <div className="small lh-base">
           <strong className="d-block mb-1">Dynamic Scheduling Active:</strong>
-          The booking page will automatically reflect the schedules defined below. You can add specific date exceptions (like closing early or taking a day off) using the "Add Exception" button.
-        </div>
-      </div>
-
-      <div className="row g-4 mb-4">
-        {/* Men's Salon Card */}
-        <div className="col-md-6">
-          <div className="admin-schedules-card">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h3 className="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                <span className="admin-schedules-branch-letter men">M</span>
-                Men's Salon Schedule
-              </h3>
-              <button onClick={() => handleOpenRoutineModal('Men')} className="btn admin-schedules-btn-edit">
-                <Edit3 size={14} className="me-1" /> Edit Routine
-              </button>
-            </div>
-            
-            <div className="d-grid gap-3">
-              {menShifts.length > 0 ? menShifts.map((shift, idx) => (
-                <div key={idx} className="admin-schedules-shift-item">
-                   <div className="d-flex align-items-center justify-content-between w-100">
-                      <div className="d-flex align-items-center gap-3">
-                         <div className="admin-schedules-shift-icon">
-                            <Clock size={18} />
-                         </div>
-                         <div>
-                           <p className="small fw-bold text-dark mb-0">{shift.shiftName || `Shift ${idx + 1}`}</p>
-                           <p className="x-small text-muted mb-0">Everyday</p>
-                         </div>
-                      </div>
-                      <div className="admin-schedules-time-badge">
-                        {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                      </div>
-                   </div>
-                </div>
-              )) : (
-                <p className="small text-muted text-center py-4">No regular shifts defined.</p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Women's Salon Card */}
-        <div className="col-md-6">
-          <div className="admin-schedules-card women-card">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h3 className="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                <span className="admin-schedules-branch-letter women">W</span>
-                Women's Salon Schedule
-              </h3>
-              <button onClick={() => handleOpenRoutineModal('Women')} className="btn admin-schedules-btn-edit">
-                <Edit3 size={14} className="me-1" /> Edit Routine
-              </button>
-            </div>
-            
-            <div className="d-grid gap-3">
-              {womenShifts.length > 0 ? womenShifts.map((shift, idx) => (
-                <div key={idx} className="admin-schedules-shift-item">
-                   <div className="d-flex align-items-center justify-content-between w-100">
-                      <div className="d-flex align-items-center gap-3">
-                         <div className="admin-schedules-shift-icon women">
-                            <Clock size={18} />
-                         </div>
-                         <div>
-                           <p className="small fw-bold text-dark mb-0">{shift.shiftName || `Shift ${idx + 1}`}</p>
-                           <p className="x-small text-muted mb-0">Everyday</p>
-                         </div>
-                      </div>
-                      <div className="admin-schedules-time-badge">
-                         {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                      </div>
-                   </div>
-                </div>
-              )) : (
-                <p className="small text-muted text-center py-4">No regular shifts defined.</p>
-              )}
-            </div>
-          </div>
+          Use this page to add specific date exceptions (like closing early or taking a day off). The regular salon hours are managed by the system, and these overrides will take priority on the selected dates.
         </div>
       </div>
 
@@ -239,9 +161,9 @@ export const AdminSchedules = () => {
       <div className="admin-schedules-exceptions-card">
         <div className="admin-schedules-exceptions-header">
           <h3 className="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-            <CalendarIcon size={20} className="text-danger" /> Schedule Exceptions
+            <CalendarIcon size={20} className="text-danger" /> Current Overrides
           </h3>
-          <p className="small text-muted mb-0 mt-1">Specific dates where the regular schedule is overridden.</p>
+          <p className="small text-muted mb-0 mt-1">List of all active and upcoming schedule modifications.</p>
         </div>
         <div className="p-0">
           {overrides.length > 0 ? (

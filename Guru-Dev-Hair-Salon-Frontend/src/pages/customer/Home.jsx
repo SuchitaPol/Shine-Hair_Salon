@@ -95,36 +95,6 @@ export const Home = () => {
 
   return (
     <div className="home-page-wrapper">
-      {/* Infinite Marquee Banner - Premium Light Theme */}
-      <div className="home-marquee-light mb-0">
-        <motion.div
-          className="home-marquee-track"
-          animate={{ x: [0, -1000] }}
-          transition={{
-            x: {
-              repeat: Infinity,
-              repeatType: "loop",
-              duration: 30,
-              ease: "linear",
-            },
-          }}
-        >
-          <div className="home-marquee-content">
-            {[...Array(10)].map((_, i) => (
-              <span key={i} className="home-marquee-item">
-                {activeAds.length > 0 ? (
-                  <>
-                    <span className="fw-black">{activeAds[0].title}:</span> {activeAds[0].description} •
-                  </>
-                ) : (
-                  "GURU-DEV SALON • BEST STYLE • EXPERT STYLISTS • QUALITY PRODUCTS • "
-                )}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-
       {/* Hero Section */}
       <section className="home-hero-section">
         <div className="container-fluid px-md-5 h-100 d-flex align-items-center">
@@ -199,6 +169,54 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Promotions Section */}
+      {activeAds.length > 0 && (
+        <section className="home-ads-section py-5 bg-light">
+          <div className="container-fluid px-md-5">
+            <div className="text-center mb-5">
+              <span className="home-section-tag">SPECIAL OFFERS</span>
+              <h2 className="h2 font-weight-black uppercase">CURRENT PROMOTIONS</h2>
+            </div>
+            <div className={`row g-4 justify-content-center ${activeAds.length > 1 ? 'flex-nowrap overflow-auto pb-4 hide-scrollbar' : ''}`}>
+              {activeAds.map((ad, idx) => (
+                <div 
+                  key={ad.id} 
+                  className={activeAds.length === 1 ? 'col-12' : 'col-auto'}
+                  style={activeAds.length > 1 ? { flex: `0 0 ${Math.max(30, 100 / activeAds.length)}%`, minWidth: '350px' } : {}}
+                >
+                  <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="home-ad-banner shadow-lg rounded-4 overflow-hidden position-relative"
+                    style={activeAds.length === 1 ? { width: '96%', margin: '0 auto' } : {}}
+                  >
+                    {ad.imageUrl ? (
+                      <img 
+                        src={`http://localhost:8080${ad.imageUrl}`} 
+                        alt={ad.title} 
+                        className="w-100 h-100 object-fit-cover" 
+                        style={{ minHeight: '350px' }} 
+                      />
+                    ) : (
+                      <div className="bg-primary-light p-5 text-center d-flex flex-column justify-content-center align-items-center" style={{ minHeight: '350px' }}>
+                        <Zap size={48} className="text-primary mb-3" />
+                        <h3 className="h3 fw-black text-primary mb-2 uppercase">{ad.title}</h3>
+                        <p className="lead text-dark mb-0 fw-bold">{ad.description}</p>
+                      </div>
+                    )}
+                    <div className="home-ad-overlay p-4 d-flex flex-column justify-content-end">
+                       <h3 className="h4 fw-black text-white mb-1 uppercase">{ad.title}</h3>
+                       <p className="text-white-50 mb-0 small fw-bold">{ad.description}</p>
+                    </div>
+                  </motion.div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Our Studios Section - Repositioned and Updated */}
       <section className="home-branches-section bg-white border-bottom shadow-sm">

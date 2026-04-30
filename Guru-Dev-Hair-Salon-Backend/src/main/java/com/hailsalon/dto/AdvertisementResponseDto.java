@@ -6,6 +6,7 @@ public class AdvertisementResponseDto {
     private Long id;
     private String title;
     private String description;
+    private String imageUrl;
     private boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -32,6 +33,14 @@ public class AdvertisementResponseDto {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public boolean isActive() {

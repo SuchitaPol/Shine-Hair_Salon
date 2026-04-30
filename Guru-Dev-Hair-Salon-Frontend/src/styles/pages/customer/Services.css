@@ -64,53 +64,71 @@
 
 /* Category Headers (About Style) */
 .services-cat-header-about {
-  margin-bottom: 3.5rem;
+  margin-bottom: 2.5rem;
 }
 
 .services-menu-list {
-  padding-right: 2rem;
+  padding-right: 0;
 }
 
 .services-menu-item {
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--bg-alt);
-  transition: all 0.3s ease;
+  padding: 1.25rem 0;
+  border-bottom: 1px dashed var(--bg-alt);
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.services-menu-item:last-child {
+  border-bottom: none;
 }
 
 .services-menu-item:hover {
-  transform: translateX(10px);
+  transform: translateX(12px);
+  background-color: rgba(0,0,0,0.01);
 }
 
 .service-name-about {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 900;
   color: var(--text-primary);
   text-transform: uppercase;
   margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.service-line-connector {
+  flex-grow: 1;
+  margin: 0 1.5rem;
+  border-bottom: 2px dotted var(--bg-alt);
+  position: relative;
+  top: -4px;
 }
 
 .service-price-about {
-  font-size: 1.4rem;
+  font-size: 1.8rem;
   font-weight: 900;
   color: var(--primary);
+  white-space: nowrap;
 }
 
 .service-meta-about {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 800;
   color: var(--text-muted);
   text-transform: uppercase;
   display: flex;
-  gap: 1.5rem;
-  margin-top: 0.5rem;
-  letter-spacing: 1px;
+  gap: 2rem;
+  margin-top: 0.25rem;
+  letter-spacing: 1.5px;
+  align-items: center;
 }
 
 .unisex-tag-about {
-  color: var(--primary);
-  background: var(--primary-light);
-  padding: 2px 8px;
+  color: white;
+  background: var(--bg-dark);
+  padding: 3px 10px;
   border-radius: 4px;
+  font-size: 0.65rem;
+  letter-spacing: 1px;
 }
 
 /* Mini Features Section */

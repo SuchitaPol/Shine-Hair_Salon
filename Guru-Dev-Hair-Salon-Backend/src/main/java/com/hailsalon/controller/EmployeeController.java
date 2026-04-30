@@ -21,7 +21,11 @@ public class EmployeeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<EmployeeResponseDto>> getAllEmployees() {
+    public ResponseEntity<List<EmployeeResponseDto>> getAllEmployees(
+            @RequestParam(required = false) List<Long> serviceIds) {
+        if (serviceIds != null && !serviceIds.isEmpty()) {
+            return ResponseEntity.ok(employeeService.getEmployeesByServices(serviceIds));
+        }
         return ResponseEntity.ok(employeeService.getAllEmployees());
     }
 

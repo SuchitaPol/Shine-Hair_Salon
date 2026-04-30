@@ -33,9 +33,9 @@
   border-radius: 50%;
 }
 
-.admin-appt-legend-circle.status-pending { background-color: var(--primary-light); border: 1px solid var(--primary); }
-.admin-appt-legend-circle.status-confirmed { background-color: var(--primary); }
-.admin-appt-legend-circle.status-rejected { background-color: var(--bg-alt); }
+.admin-appt-legend-circle.status-pending { background-color: var(--status-pending-bg); border: 1px solid var(--status-pending-border); }
+.admin-appt-legend-circle.status-confirmed { background-color: var(--status-confirmed-bg); border: 1px solid var(--status-confirmed-border); }
+.admin-appt-legend-circle.status-rejected { background-color: var(--status-rejected-bg); border: 1px solid var(--status-rejected-border); }
 
 .admin-appt-calendar-card {
   background-color: var(--bg-white);
@@ -104,9 +104,9 @@
   border-radius: 50px;
 }
 
-.admin-appt-badge.PENDING { background-color: var(--primary-light); color: var(--primary); }
-.admin-appt-badge.CONFIRMED { background-color: #ecfdf5; color: #10b981; }
-.admin-appt-badge.REJECTED, .admin-appt-badge.CANCELLED { background-color: #fef2f2; color: #ef4444; }
+.admin-appt-badge.PENDING { background-color: var(--status-pending-bg); color: var(--status-pending-text); border: 1px solid var(--status-pending-border); }
+.admin-appt-badge.CONFIRMED { background-color: var(--status-confirmed-bg); color: var(--status-confirmed-text); border: 1px solid var(--status-confirmed-border); }
+.admin-appt-badge.REJECTED, .admin-appt-badge.CANCELLED { background-color: var(--status-rejected-bg); color: var(--status-rejected-text); border: 1px solid var(--status-rejected-border); }
 
 .admin-appt-info-box {
   background-color: var(--bg-main);

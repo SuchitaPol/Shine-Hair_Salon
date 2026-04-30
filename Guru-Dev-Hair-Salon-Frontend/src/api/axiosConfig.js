@@ -3,10 +3,6 @@ import { toast } from 'sonner';
 
 const apiClient = axios.create({
   baseURL: 'http://localhost:8080/api', // Adjust if backend port changes
-  withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
 // Global error handler

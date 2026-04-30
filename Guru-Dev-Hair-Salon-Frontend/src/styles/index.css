@@ -31,6 +31,19 @@
   --radius-md: 4px; /* Slight rounding for elegant feel */
   --radius-lg: 8px;
 
+  /* Status Colors */
+  --status-pending-bg: #fff7ed;
+  --status-pending-text: #f59e0b;
+  --status-pending-border: #fbbf24;
+  
+  --status-confirmed-bg: #ecfdf5;
+  --status-confirmed-text: #10b981;
+  --status-confirmed-border: #34d399;
+  
+  --status-rejected-bg: #fef2f2;
+  --status-rejected-text: #ef4444;
+  --status-rejected-border: #f87171;
+
   /* Spacing */
   --space-unit: 1rem;
 }
