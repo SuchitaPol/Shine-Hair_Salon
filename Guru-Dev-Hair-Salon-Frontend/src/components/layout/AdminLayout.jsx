@@ -1,11 +1,21 @@
 import React from 'react';
-import { Outlet, Link, useLocation } from 'react-router';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu, X } from 'lucide-react';
+import { useSalonStore } from '../../store';
 import '../../styles/layouts/AdminLayout.css';
 
 export const AdminLayout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useSalonStore();
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
+
+  const handleLogout = () => {
+    // Clear the session storage manually to end the session
+    sessionStorage.removeItem('adminUser');
+    // Hard redirect to the landing page
+    window.location.href = '/';
+  };
 
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: <LayoutDashboard size={20} /> },
@@ -54,10 +64,10 @@ export const AdminLayout = () => {
         </nav>
 
         <div className="admin-sidebar-footer">
-          <Link to="/" className="admin-nav-item">
+          <button onClick={handleLogout} className="admin-nav-item admin-logout-btn w-100 border-0 bg-transparent text-start">
             <LogOut size={20} />
             Back to Website
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -77,9 +87,9 @@ export const AdminLayout = () => {
           </div>
           <div className="d-flex align-items-center gap-2">
             <div className="admin-profile-avatar">
-              A
+              {user?.email?.charAt(0).toUpperCase() || 'A'}
             </div>
-            <span className="small fw-medium text-secondary d-none d-sm-block">Admin User</span>
+            <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || 'Admin User'}</span>
           </div>
         </header>
 

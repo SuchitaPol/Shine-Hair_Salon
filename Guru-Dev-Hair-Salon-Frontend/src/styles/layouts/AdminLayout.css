@@ -80,17 +80,18 @@
   padding: 20px 0;
 }
 
-.admin-layout-wrapper .admin-sidebar-footer .admin-nav-item {
-  background-color: var(--bg-main);
-  border: 1px solid var(--bg-alt);
-  color: var(--text-primary);
+.admin-layout-wrapper .admin-sidebar-footer .admin-logout-btn {
+  background-color: #5d4037;
+  border: 1px solid #5d4037;
+  color: white;
   margin: 0 16px;
+  transition: all 0.3s ease;
 }
 
-.admin-layout-wrapper .admin-sidebar-footer .admin-nav-item:hover {
-  background-color: var(--primary);
-  color: white;
-  border-color: var(--primary);
+.admin-layout-wrapper .admin-sidebar-footer .admin-logout-btn:hover {
+  background-color: white;
+  color: #5d4037;
+  border-color: #5d4037;
 }
 
 .admin-layout-wrapper .admin-main-container {
