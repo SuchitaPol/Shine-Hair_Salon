@@ -1,74 +1,80 @@
 /* Admin Advertisements Isolated Styles */
 .admin-ads-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-text: #333333;
-  --color-muted: #666666;
+  --color-1: var(--primary-light);
+  --color-2: var(--primary);
+  --color-3: var(--primary-hover);
+  --color-4: var(--bg-dark);
+  --color-white: var(--bg-white);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-muted);
 }
 
 .admin-ads-btn-new {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
   padding: 10px 24px;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .admin-ads-btn-new:hover {
-  background-color: var(--color-3);
+  background-color: var(--primary-hover);
   color: white;
+  transform: translateY(-1px);
 }
 
 .admin-ads-card {
-  background-color: white;
-  border-radius: 20px;
-  border: 1px solid #eee;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--bg-alt);
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+  box-shadow: var(--shadow-sm);
   height: 100%;
   transition: all 0.3s ease;
 }
 
 .admin-ads-card.active {
-  border-color: var(--color-2);
+  border-color: var(--primary);
 }
 
 .admin-ads-card-header {
   padding: 15px 25px;
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid var(--bg-alt);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #fcfcfc;
+  background-color: var(--bg-main);
 }
 
 .admin-ads-card.active .admin-ads-card-header {
-  background-color: #fffdf0;
+  background-color: var(--primary-light);
 }
 
 .admin-ads-status-text {
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--text-muted);
+  font-family: 'Outfit', sans-serif;
 }
 
 .admin-ads-status-text.active {
-  color: var(--color-4);
+  color: var(--primary);
 }
 
 .admin-ads-btn-delete {
-  color: #999;
+  color: var(--text-muted);
   padding: 0;
   border: none;
   background: none;
+  transition: color 0.2s;
 }
 
 .admin-ads-btn-delete:hover {
-  color: #ef4444;
+  color: var(--primary);
 }
 
 .admin-ads-card-body {
@@ -76,9 +82,9 @@
 }
 
 .admin-ads-empty-state {
-  background-color: white;
-  border: 2px dashed #eee;
-  border-radius: 20px;
+  background-color: var(--bg-white);
+  border: 2px dashed var(--bg-alt);
+  border-radius: var(--radius-lg);
   padding: 60px;
   text-align: center;
 }
@@ -90,7 +96,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -100,17 +106,17 @@
 }
 
 .admin-ads-modal-card {
-  background-color: white;
-  border-radius: 24px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 450px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .admin-ads-modal-header {
   padding: 25px 30px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--bg-alt);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -124,46 +130,48 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--text-muted);
   margin-bottom: 8px;
   display: block;
+  font-family: 'Outfit', sans-serif;
 }
 
 .admin-ads-input {
-  border-radius: 10px;
-  border: 1px solid #eee;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-alt);
   padding: 12px;
-  background-color: #fcfcfc;
+  background-color: var(--bg-main);
+  font-family: 'Inter', sans-serif;
 }
 
 .admin-ads-checkbox {
   width: 1.2rem;
   height: 1.2rem;
-  border-color: var(--color-1);
+  border-color: var(--bg-alt);
 }
 
 .admin-ads-checkbox:checked {
-  background-color: var(--color-4);
-  border-color: var(--color-4);
+  background-color: var(--primary);
+  border-color: var(--primary);
 }
 
 .admin-ads-btn-cancel {
-  background-color: #f3f4f6;
-  color: #666;
+  background-color: var(--bg-alt);
+  color: var(--text-primary);
   font-weight: 700;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .admin-ads-btn-publish {
-  background-color: var(--color-4);
+  background-color: var(--primary);
   color: white;
   font-weight: 700;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .admin-ads-btn-publish:hover {
-  background-color: var(--color-3);
+  background-color: var(--primary-hover);
   color: white;
 }

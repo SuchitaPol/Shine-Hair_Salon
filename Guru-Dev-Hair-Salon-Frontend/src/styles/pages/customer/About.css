@@ -6,8 +6,8 @@
 /* Hero Section */
 .about-page-wrapper .about-hero {
   position: relative;
-  height: 65vh;
-  min-height: 550px;
+  height: 40vh;
+  min-height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,7 +23,7 @@
   height: 100%;
   object-fit: cover;
   z-index: 1;
-  filter: grayscale(30%) brightness(0.8);
+  filter: grayscale(30%) brightness(0.6);
 }
 
 .about-page-wrapper .about-hero-overlay {
@@ -32,7 +32,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(31, 31, 31, 0.9) 0%, rgba(31, 31, 31, 0.4) 100%);
+  background: linear-gradient(135deg, rgba(31, 31, 31, 0.8) 0%, rgba(31, 31, 31, 0.4) 100%);
   z-index: 2;
 }
 
@@ -44,15 +44,15 @@
 
 .about-page-wrapper .about-section-tag-hero {
   display: inline-block;
-  padding: 10px 24px;
+  padding: 6px 16px;
   background-color: var(--primary);
   color: white;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 3px;
-  margin-bottom: 2.5rem;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
 }
 
 .about-page-wrapper .about-accent-text {
@@ -60,12 +60,11 @@
 }
 
 .about-page-wrapper .about-hero-text {
-  font-size: 1.25rem;
-  opacity: 0.95;
-  max-width: 750px;
+  font-size: 1rem;
+  opacity: 0.9;
+  max-width: 600px;
   margin: 0 auto;
-  line-height: 1.6;
-  font-weight: 500;
+  line-height: 1.5;
 }
 
 /* Legacy Section */
@@ -73,74 +72,48 @@
   color: var(--primary);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 4px;
-  font-size: 0.75rem;
-  margin-bottom: 1.5rem;
+  letter-spacing: 3px;
+  font-size: 0.7rem;
+  margin-bottom: 0.8rem;
   display: block;
 }
 
 .about-page-wrapper .about-text {
   color: var(--text-secondary);
-  font-size: 1.1rem;
-  line-height: 1.8;
-  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 .about-page-wrapper .about-stat-card {
   display: flex;
   align-items: center;
-  gap: 25px;
-  padding: 2.5rem;
+  gap: 15px;
   background-color: var(--bg-white);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
   border: 1px solid var(--bg-alt);
 }
 
-.about-page-wrapper .about-icon-box {
-  width: 60px;
-  height: 60px;
-  background-color: var(--bg-dark);
-  color: var(--bg-white);
+.about-page-wrapper .about-icon-box-small {
+  width: 40px;
+  height: 40px;
+  background-color: var(--primary-light);
+  color: var(--primary);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.about-page-wrapper .about-stat-number {
-  font-size: 2rem;
-  font-weight: 900;
-  color: var(--text-primary);
-  line-height: 1;
-  font-family: 'Montserrat', sans-serif;
-  letter-spacing: -1px;
-}
-
-.about-page-wrapper .about-stat-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--accent-slate);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
 .about-page-wrapper .about-image-container {
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  background-color: var(--bg-alt);
+  box-shadow: var(--shadow-md);
 }
 
 .about-page-wrapper .about-main-img {
   width: 100%;
   display: block;
-  transition: transform 0.6s ease;
-  filter: grayscale(10%);
-}
-
-.about-page-wrapper .about-image-container:hover .about-main-img {
-  transform: scale(1.03);
 }
 
 .about-page-wrapper .about-exp-badge {
@@ -149,24 +122,7 @@
   right: 0;
   background-color: var(--primary);
   color: white;
-  padding: 30px;
   text-align: center;
-  box-shadow: -10px -10px 30px rgba(0, 0, 0, 0.1);
-}
-
-.about-page-wrapper .about-exp-badge .years {
-  display: block;
-  font-size: 3rem;
-  font-weight: 900;
-  line-height: 1;
-  margin-bottom: 5px;
-}
-
-.about-page-wrapper .about-exp-badge .text {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 2px;
 }
 
 /* Values Section */
@@ -175,13 +131,12 @@
   color: var(--primary);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 4px;
-  font-size: 0.75rem;
-  margin-bottom: 2rem;
+  letter-spacing: 3px;
+  font-size: 0.7rem;
+  margin-bottom: 1rem;
 }
 
 .about-page-wrapper .about-value-card {
-  padding: 4rem 3rem;
   background-color: var(--bg-white);
   border-radius: var(--radius-sm);
   text-align: center;
@@ -192,57 +147,48 @@
 
 .about-page-wrapper .about-value-card:hover {
   border-color: var(--primary);
-  transform: translateY(-5px);
+  transform: translateY(-3px);
 }
 
 .about-page-wrapper .about-value-icon {
-  width: 70px;
-  height: 70px;
+  width: 50px;
+  height: 50px;
   background-color: var(--bg-dark);
   color: var(--bg-white);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 2.5rem;
-  transition: all 0.3s ease;
-}
-
-.about-page-wrapper .about-value-card:hover .about-value-icon {
-  background-color: var(--primary);
+  margin: 0 auto;
 }
 
 /* Hours Section */
 .about-page-wrapper .about-hours-section {
-  background-color: var(--bg-main); /* Neutral grey background */
-  padding: 100px 60px;
-  margin-top: 120px;
+  background-color: var(--bg-white);
   border: 1px solid var(--bg-alt);
 }
 
 .about-page-wrapper .about-visit-tag {
   background-color: var(--bg-dark);
   color: white;
-  padding: 10px 28px;
+  padding: 6px 20px;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 2px;
 }
 
 .about-page-wrapper .about-hour-card {
-  background-color: var(--bg-white);
-  padding: 3rem;
+  background-color: var(--bg-main);
   border-radius: var(--radius-sm);
   height: 100%;
-  box-shadow: var(--shadow-sm);
   border: 1px solid var(--bg-alt);
 }
 
-.about-page-wrapper .about-branch-icon {
-  width: 60px;
-  height: 60px;
+.about-page-wrapper .about-branch-icon-small {
+  width: 40px;
+  height: 40px;
   background-color: var(--bg-dark);
   color: var(--bg-white);
   border-radius: var(--radius-sm);
@@ -251,28 +197,3 @@
   justify-content: center;
 }
 
-.about-page-wrapper .about-hour-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.5rem 0;
-  border-bottom: 2px solid var(--bg-main);
-}
-
-.about-page-wrapper .about-hour-row:last-child {
-  border-bottom: none;
-}
-
-.about-page-wrapper .about-session {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--accent-slate);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.about-page-wrapper .about-time {
-  font-weight: 900;
-  color: var(--text-primary);
-  font-size: 1.1rem;
-}

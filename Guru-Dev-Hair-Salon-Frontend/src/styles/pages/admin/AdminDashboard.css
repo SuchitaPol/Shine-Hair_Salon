@@ -1,35 +1,36 @@
 /* Admin Dashboard Isolated Styles */
 .admin-dashboard-wrapper {
-  --color-1: #FFD400;
-  --color-2: #FFC300;
-  --color-3: #FF8C00;
-  --color-4: #FF5F00;
-  --color-white: #ffffff;
-  --color-text: #333333;
-  --color-muted: #666666;
+  --color-1: var(--primary-light);
+  --color-2: var(--primary);
+  --color-3: var(--primary-hover);
+  --color-4: var(--bg-dark);
+  --color-white: var(--bg-white);
+  --color-text: var(--text-primary);
+  --color-muted: var(--text-muted);
 }
 
 /* KPI Cards */
 .admin-dashboard-wrapper .admin-kpi-card {
-  background-color: white;
-  border-radius: 20px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
   padding: 25px;
-  border: 1px solid #eee;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-  transition: transform 0.3s ease;
+  border: 1px solid var(--bg-alt);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s ease, border-color 0.3s ease;
   height: 100%;
 }
 
 .admin-dashboard-wrapper .admin-kpi-card:hover {
   transform: translateY(-5px);
-  border-color: var(--color-2);
+  border-color: var(--primary);
 }
 
 .admin-dashboard-wrapper .admin-kpi-label {
+  font-family: 'Outfit', sans-serif;
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--text-muted);
   letter-spacing: 1px;
   margin-bottom: 5px;
 }
@@ -37,24 +38,24 @@
 .admin-dashboard-wrapper .admin-kpi-icon {
   width: 50px;
   height: 50px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: #fffdf0; color: var(--color-3); }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: var(--primary-light); color: var(--primary); }
 .admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: #f0f7ff; color: #3b82f6; }
 .admin-dashboard-wrapper .admin-kpi-icon.icon-3 { background-color: #f0fdf4; color: #10b981; }
-.admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: #fff1f2; color: var(--color-4); }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: rgba(46, 46, 46, 0.1); color: var(--bg-dark); }
 
 /* Charts and Schedule */
 .admin-dashboard-wrapper .admin-chart-card,
 .admin-dashboard-wrapper .admin-schedule-card {
-  background-color: white;
-  border-radius: 24px;
+  background-color: var(--bg-white);
+  border-radius: var(--radius-lg);
   padding: 30px;
-  border: 1px solid #eee;
+  border: 1px solid var(--bg-alt);
   height: 100%;
 }
 
@@ -71,7 +72,7 @@
 .admin-dashboard-wrapper .admin-empty-schedule {
   text-align: center;
   padding: 60px 0;
-  color: var(--color-muted);
+  color: var(--text-muted);
 }
 
 .admin-dashboard-wrapper .admin-schedule-item {
@@ -79,21 +80,21 @@
   align-items: center;
   gap: 15px;
   padding: 15px;
-  background-color: #fcfcfc;
-  border-radius: 12px;
-  border: 1px solid #f0f0f0;
+  background-color: var(--bg-main);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-alt);
   transition: all 0.2s ease;
 }
 
 .admin-dashboard-wrapper .admin-schedule-item:hover {
-  border-color: var(--color-1);
-  background-color: #fffdf0;
+  border-color: var(--primary);
+  background-color: var(--primary-light);
 }
 
 .admin-dashboard-wrapper .admin-schedule-time-box {
-  background-color: white;
-  border: 1px solid #eee;
-  border-radius: 8px;
+  background-color: var(--bg-white);
+  border: 1px solid var(--bg-alt);
+  border-radius: var(--radius-sm);
   width: 60px;
   padding: 5px;
   text-align: center;
@@ -104,18 +105,19 @@
   display: block;
   font-weight: 800;
   font-size: 0.85rem;
+  font-family: 'Outfit', sans-serif;
 }
 
 .admin-dashboard-wrapper .admin-schedule-time-box .period {
   display: block;
   font-size: 0.6rem;
   font-weight: 700;
-  color: var(--color-muted);
+  color: var(--text-muted);
 }
 
 .admin-dashboard-wrapper .admin-schedule-meta {
   font-size: 0.75rem;
-  color: var(--color-muted);
+  color: var(--text-muted);
   margin-top: 2px;
   margin-bottom: 0;
 }

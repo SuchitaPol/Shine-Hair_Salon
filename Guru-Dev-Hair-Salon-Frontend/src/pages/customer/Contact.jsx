@@ -2,8 +2,48 @@ import React from 'react';
 import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import '../../styles/pages/customer/Contact.css';
+import { useSalonStore } from '../../store';
 
 export const Contact = () => {
+  const { schedules, fetchSchedules } = useSalonStore();
+
+  React.useEffect(() => {
+    if (schedules.length === 0) {
+      fetchSchedules();
+    }
+  }, [schedules.length, fetchSchedules]);
+
+  const getContactWorkingHours = React.useCallback(() => {
+    if (schedules.length === 0) return { week: "09:00 - 20:00", weekend: "10:00 - 18:00" };
+
+    const getRange = (days) => {
+      const activeSchedules = schedules.filter(s => days.includes(s.dayOfWeek) && !s.isClosed);
+      if (activeSchedules.length === 0) return "Closed";
+
+      let minStart = "23:59:59";
+      let maxEnd = "00:00:00";
+
+      activeSchedules.forEach(s => {
+        s.shifts.forEach(shift => {
+          if (shift.startTime < minStart) minStart = shift.startTime;
+          if (shift.endTime > maxEnd) maxEnd = shift.endTime;
+        });
+      });
+
+      if (minStart === "23:59:59") return "Closed";
+
+      const format = (t) => t.split(':').slice(0, 2).join(':');
+      return `${format(minStart)} - ${format(maxEnd)}`;
+    };
+
+    return {
+      week: getRange([1, 2, 3, 4, 5]),
+      weekend: getRange([6, 7])
+    };
+  }, [schedules]);
+
+  const hours = getContactWorkingHours();
+
   return (
     <div className="contact-page-wrapper">
       {/* About-Style Hero */}
@@ -85,8 +125,12 @@ export const Contact = () => {
               <div className="mt-5 pt-4 border-top">
                 <h4 className="contact-info-label-small mb-3">WORKING HOURS</h4>
                 <div className="small fw-bold text-muted d-flex justify-content-between mb-2">
-                  <span>MON - SUN</span>
-                  <span className="text-dark">09:00 - 21:00</span>
+                  <span>MON - FRI</span>
+                  <span className="text-dark">{hours.week}</span>
+                </div>
+                <div className="small fw-bold text-muted d-flex justify-content-between mb-2">
+                  <span>SAT - SUN</span>
+                  <span className="text-dark">{hours.weekend}</span>
                 </div>
               </div>
             </div>

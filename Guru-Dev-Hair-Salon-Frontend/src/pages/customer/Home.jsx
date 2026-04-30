@@ -17,7 +17,7 @@ import {
 import '../../styles/pages/customer/Home.css';
 
 export const Home = () => {
-  const { ads, services, fetchAds } = useSalonStore();
+  const { ads, services, fetchAds, schedules, fetchSchedules } = useSalonStore();
   const activeAds = ads.filter(ad => ad.active);
   const navigate = useNavigate();
 
@@ -26,7 +26,7 @@ export const Home = () => {
       id: 'Men',
       name: "MEN'S STUDIO",
       desc: "HAIRCUTS • SKINCARE",
-      time: "09:00 - 20:00",
+      time: "09:00 AM - 12:00 PM, 05:00 PM - 08:00 PM",
       location: "DOWNTOWN ELITE DISTRICT",
       img: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&q=80&w=800"
     },
@@ -34,26 +34,49 @@ export const Home = () => {
       id: 'Women',
       name: "WOMEN'S STUDIO",
       desc: "HAIR STYLING • COLORING",
-      time: "10:00 - 22:00",
+      time: "01:00 PM - 04:00 PM",
       location: "ROYAL PLAZA LUXURY WING",
       img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=800"
     }
   ]);
 
-  const handleSelectStudio = (studioId) => {
-    sessionStorage.setItem('booking_branch', studioId);
-    // Clear other booking data to avoid conflicts
-    sessionStorage.removeItem('booking_serviceIds');
-    sessionStorage.removeItem('booking_employeeId');
-    sessionStorage.removeItem('booking_timeSlot');
-    navigate('/booking?step=2');
-  };
+  const getBranchScheduleTime = React.useCallback((branchName) => {
+    const branchSchedules = schedules.filter(s => s.branchName === branchName && !s.isClosed);
+    if (branchSchedules.length === 0) return "Closed";
+
+    // Just take the first day's shifts for summary display
+    const firstDayShifts = branchSchedules[0].shifts;
+    if (firstDayShifts.length === 0) return "Closed";
+
+    // Format to 12h AM/PM
+    const formatTime = (timeStr) => {
+      let [h, m] = timeStr.split(':');
+      h = parseInt(h);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12;
+      h = h ? h : 12; // the hour '0' should be '12'
+      return `${h.toString().padStart(2, '0')}:${m} ${ampm}`;
+    };
+
+    // Join all shifts with commas
+    return firstDayShifts
+      .map(shift => `${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}`)
+      .join(', ');
+  }, [schedules]);
 
   React.useEffect(() => {
     fetchAds();
-    // This could be an API call in the future:
-    // fetchStudios().then(data => setStudios(data));
-  }, [fetchAds]);
+    fetchSchedules();
+  }, [fetchAds, fetchSchedules]);
+
+  React.useEffect(() => {
+    if (schedules.length > 0) {
+      setStudios(prev => prev.map(studio => ({
+        ...studio,
+        time: getBranchScheduleTime(studio.id)
+      })));
+    }
+  }, [schedules, getBranchScheduleTime]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -104,8 +127,8 @@ export const Home = () => {
 
       {/* Hero Section */}
       <section className="home-hero-section">
-        <div className="container h-100 d-flex align-items-start pt-4">
-          <div className="row w-100 align-items-start mt-3">
+        <div className="container-fluid px-md-5 h-100 d-flex align-items-center">
+          <div className="row w-100 align-items-center">
             <div className="col-lg-7">
               <motion.div
                 className="home-hero-content"
@@ -146,30 +169,30 @@ export const Home = () => {
       </section>
 
       {/* Trust Badges */}
-      <section className="py-5 bg-white border-bottom shadow-sm">
-        <div className="container">
+      <section className="py-4 bg-white border-bottom shadow-sm">
+        <div className="container-fluid px-md-5">
           <div className="row g-4 text-center">
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
-                <ShieldCheck size={32} className="text-red mb-3" />
+                <ShieldCheck size={28} className="text-red mb-2" />
                 <h5 className="h6 mb-0 font-weight-bold">CLEAN & SAFE</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
-                <Star size={32} className="text-red mb-3" />
+                <Star size={28} className="text-red mb-2" />
                 <h5 className="h6 mb-0 font-weight-bold">EXPERT STYLISTS</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
-                <Sparkles size={32} className="text-red mb-3" />
+                <Sparkles size={28} className="text-red mb-2" />
                 <h5 className="h6 mb-0 font-weight-bold">BEST PRODUCTS</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
-                <Clock size={32} className="text-red mb-3" />
+                <Clock size={28} className="text-red mb-2" />
                 <h5 className="h6 mb-0 font-weight-bold">ON TIME</h5>
               </div>
             </div>
@@ -178,16 +201,16 @@ export const Home = () => {
       </section>
 
       {/* Our Studios Section - Repositioned and Updated */}
-      <section className="home-branches-section py-5 bg-white border-bottom shadow-sm">
+      <section className="home-branches-section bg-white border-bottom shadow-sm">
         <div className="container-fluid px-md-5">
-          <div className="text-center mb-5">
+          <div className="text-center mb-4">
             <span className="home-section-tag">WHERE WE ARE</span>
             <h2 className="h2 font-weight-black uppercase letter-spacing-1">OUR SALON LOCATIONS</h2>
           </div>
 
           <div className="row g-4 justify-content-center">
             {studios.map((studio) => (
-              <div key={studio.id} className="col-lg-6 col-xl-5">
+              <div key={studio.id} className="col-lg-6">
                 <motion.div
                   whileHover={{ y: -8 }}
                   className="home-branch-card shadow-sm h-100"
@@ -197,14 +220,14 @@ export const Home = () => {
                   </div>
                   <div className="home-branch-content p-4 text-center">
                     <h3 className="h4 fw-black mb-2 uppercase">{studio.name}</h3>
-                    <p className="text-muted small mb-3 fw-bold letter-spacing-1">{studio.desc}</p>
-                    <div className="d-flex flex-column gap-2 align-items-center mb-4">
-                      <div className="home-info-item text-dark small fw-black">
-                        <Clock size={18} className="text-primary" />
+                    <p className="text-muted small mb-2 fw-bold letter-spacing-1">{studio.desc}</p>
+                    <div className="d-flex flex-column gap-1 align-items-center mb-3">
+                      <div className="home-info-item text-dark small fw-black mb-0">
+                        <Clock size={16} className="text-primary" />
                         <span>MON - SUN | {studio.time}</span>
                       </div>
-                      <div className="home-info-item text-muted small fw-bold">
-                        <MapPin size={16} className="text-primary" />
+                      <div className="home-info-item text-muted small fw-bold mb-0">
+                        <MapPin size={14} className="text-primary" />
                         <span>{studio.location}</span>
                       </div>
                     </div>
@@ -226,8 +249,8 @@ export const Home = () => {
 
       {/* Featured Services */}
       <section className="home-featured-services">
-        <div className="container">
-          <div className="text-center mb-5">
+        <div className="container-fluid px-md-5">
+          <div className="text-center mb-4">
             <span className="home-section-tag">SERVICES</span>
             <h2 className="h1 font-weight-black">OUR SERVICES</h2>
           </div>
@@ -243,11 +266,11 @@ export const Home = () => {
               <div className="col-lg-4" key={service.id}>
                 <motion.div className="home-service-card" variants={itemVariants}>
                   <span className="home-service-category">{service.branch === 'Both' ? 'Unisex' : service.branch}</span>
-                  <div className="d-flex justify-content-between align-items-start mb-4">
+                  <div className="d-flex justify-content-between align-items-start mb-3">
                     <h3 className="home-service-name mb-0">{service.name}</h3>
-                    <div className="text-red"><Scissors size={24} /></div>
+                    <div className="text-red"><Scissors size={20} /></div>
                   </div>
-                  <p className="home-service-short-desc">High-quality {service.name.toLowerCase()} for a great look.</p>
+                  <p className="home-service-short-desc mb-3">High-quality {service.name.toLowerCase()} for a great look.</p>
                   <div className="home-service-meta">
                     <span className="home-service-price">₹{service.price}</span>
                     <Link to="/booking" className="home-service-footer text-decoration-none">
@@ -259,7 +282,7 @@ export const Home = () => {
             ))}
           </motion.div>
 
-          <div className="text-center mt-5">
+          <div className="text-center mt-4">
             <Link to="/services" className="btn btn-premium btn-premium-secondary text-decoration-none">
               SEE ALL SERVICES
             </Link>
@@ -269,14 +292,11 @@ export const Home = () => {
 
       {/* Showcase Grid */}
       <section className="home-gallery-section">
-        <div className="container">
-          <div className="row align-items-end mb-5">
-            <div className="col-lg-6">
+        <div className="container-fluid px-md-5">
+          <div className="row align-items-end mb-4">
+            <div className="col-lg-12">
               <span className="home-section-tag">GALLERY</span>
               <h2 className="h1 mb-0 font-weight-black">OUR WORK</h2>
-            </div>
-            <div className="col-lg-6 text-lg-end">
-              <p className="text-muted mb-0">Follow us @gurudevsalon</p>
             </div>
           </div>
 
@@ -303,7 +323,7 @@ export const Home = () => {
               </div>
             </div>
             <div className="home-gallery-item">
-              <img src="https://images.unsplash.com/photo-1621605815841-aa88c82b0ad2?auto=format&fit=crop&q=80&w=800" alt="Grooming" />
+              <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" />
               <div className="home-gallery-overlay">
                 <h4 className="home-gallery-title">MODERN LOOK</h4>
                 <span className="home-gallery-tag">BEARD STYLE</span>
@@ -314,11 +334,11 @@ export const Home = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-5 bg-neutral">
-        <div className="container">
-          <div className="card-premium text-center py-5 border-0 bg-white shadow-lg">
-            <h2 className="h1 mb-4 font-weight-black">READY FOR A NEW LOOK?</h2>
-            <p className="text-muted mb-5 max-width-600 mx-auto font-weight-medium">
+      <section className="py-4 bg-neutral">
+        <div className="container-fluid px-md-5">
+          <div className="card-premium text-center py-4 border-0 bg-white shadow-lg">
+            <h2 className="h1 mb-3 font-weight-black">READY FOR A NEW LOOK?</h2>
+            <p className="text-muted mb-4 max-width-600 mx-auto font-weight-medium">
               Book your appointment today and get the best hair care and styling.
             </p>
             <Link to="/booking" className="btn btn-premium btn-premium-primary text-decoration-none px-5">

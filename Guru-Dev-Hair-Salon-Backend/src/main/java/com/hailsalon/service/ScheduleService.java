@@ -62,7 +62,7 @@ public class ScheduleService {
         // Seed weekly schedules if none exist
         if (weeklyScheduleRepository.count() == 0) {
             for (int day = 1; day <= 7; day++) {
-                // Men's default: Morning (09:00–12:00) + Evening (17:00–20:00)
+                // Men's requested timing: 9AM - 12PM, 5PM - 8PM
                 WeeklySchedule menSchedule = new WeeklySchedule();
                 menSchedule.setBranchId(menBranch.getId());
                 menSchedule.setDayOfWeek(day);
@@ -72,7 +72,7 @@ public class ScheduleService {
                 weeklyShiftRepository.save(new WeeklyShift("Morning", LocalTime.of(9, 0), LocalTime.of(12, 0)).withScheduleId(menSchedule.getId()));
                 weeklyShiftRepository.save(new WeeklyShift("Evening", LocalTime.of(17, 0), LocalTime.of(20, 0)).withScheduleId(menSchedule.getId()));
 
-                // Women's default: Afternoon (13:00–16:00)
+                // Women's requested timing: 1PM - 4PM
                 WeeklySchedule womenSchedule = new WeeklySchedule();
                 womenSchedule.setBranchId(womenBranch.getId());
                 womenSchedule.setDayOfWeek(day);

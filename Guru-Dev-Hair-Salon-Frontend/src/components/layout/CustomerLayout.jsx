@@ -2,10 +2,12 @@ import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
 import { Scissors, Menu, X, Calendar as CalendarIcon, Instagram, Facebook, Twitter, MapPin, Phone, Mail } from 'lucide-react';
 import '../../styles/layouts/CustomerLayout.css';
+import { useSalonStore } from '../../store';
 
 export const CustomerLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const location = useLocation();
+  const { schedules, fetchSchedules } = useSalonStore();
 
   const links = [
     { name: 'Home', path: '/' },
@@ -14,6 +16,43 @@ export const CustomerLayout = () => {
     { name: 'Contact', path: '/contact' },
     { name: 'My Bookings', path: '/my-bookings' },
   ];
+
+  React.useEffect(() => {
+    if (schedules.length === 0) {
+      fetchSchedules();
+    }
+  }, [schedules.length, fetchSchedules]);
+
+  const getGlobalWorkingHours = React.useCallback(() => {
+    if (schedules.length === 0) return { week: "09:00 - 20:00", weekend: "09:00 - 20:00" };
+
+    const getRange = (days) => {
+      const activeSchedules = schedules.filter(s => days.includes(s.dayOfWeek) && !s.isClosed);
+      if (activeSchedules.length === 0) return "Closed";
+
+      let minStart = "23:59:59";
+      let maxEnd = "00:00:00";
+
+      activeSchedules.forEach(s => {
+        s.shifts.forEach(shift => {
+          if (shift.startTime < minStart) minStart = shift.startTime;
+          if (shift.endTime > maxEnd) maxEnd = shift.endTime;
+        });
+      });
+
+      if (minStart === "23:59:59") return "Closed";
+
+      const format = (t) => t.split(':').slice(0, 2).join(':');
+      return `${format(minStart)} - ${format(maxEnd)}`;
+    };
+
+    return {
+      week: getRange([1, 2, 3, 4, 5]),
+      weekend: getRange([6, 7])
+    };
+  }, [schedules]);
+
+  const hours = getGlobalWorkingHours();
 
   return (
     <div className="customer-layout-wrapper">
@@ -95,10 +134,10 @@ export const CustomerLayout = () => {
 
       <footer className="customer-footer">
         <div className="container">
-          <div className="row g-5 mb-5">
+          <div className="row g-5 mb-3">
             <div className="col-lg-4">
-              <div className="footer-brand mb-4">
-                <div className="d-flex align-items-center gap-3 mb-4">
+              <div className="footer-brand mb-2">
+                <div className="d-flex align-items-center gap-3 mb-2">
                   <div className="customer-logo-container footer-logo">
                     <img src="/logoFree.png" alt="GURUDEV Logo" className="customer-logo-img" />
                   </div>
@@ -130,12 +169,13 @@ export const CustomerLayout = () => {
               <h3 className="footer-heading">Opening Hours</h3>
               <div className="footer-hours-grid">
                 <div className="hour-item">
-                  <span className="hour-label">Mon - Fri</span>
-                  <span className="hour-value">09:00 AM - 08:00 PM</span>
+                  <span className="hour-label">Men's Studio</span>
+                  <span className="hour-value">09:00 AM - 12:00 PM</span>
+                  <span className="hour-value">05:00 PM - 08:00 PM</span>
                 </div>
                 <div className="hour-item">
-                  <span className="hour-label">Sat - Sun</span>
-                  <span className="hour-value">10:00 AM - 06:00 PM</span>
+                  <span className="hour-label">Women's Studio</span>
+                  <span className="hour-value">01:00 PM - 04:00 PM</span>
                 </div>
               </div>
             </div>
@@ -165,7 +205,7 @@ export const CustomerLayout = () => {
               <div className="footer-legal-links">
                 <a href="#">Privacy Policy</a>
                 <a href="#">Terms of Service</a>
-                <Link to="/admin" className="text-decoration-none text-muted">Admin Portal</Link>
+                <Link to="/admin" className="text-decoration-none">Admin Portal</Link>
               </div>
             </div>
           </div>
