@@ -80,7 +80,13 @@ export const AdminAds = () => {
   const isImage = (url) => {
     if (!url) return false;
     const lower = url.toLowerCase();
-    return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp') || lower.endsWith('.gif');
+    return lower.endsWith('.jpg') || 
+           lower.endsWith('.jpeg') || 
+           lower.endsWith('.png') || 
+           lower.endsWith('.webp') || 
+           lower.endsWith('.gif') || 
+           lower.endsWith('.avif') || 
+           lower.endsWith('.jfif');
   };
 
   return (

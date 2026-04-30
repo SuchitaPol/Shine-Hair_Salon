@@ -80,7 +80,9 @@ public class AdvertisementService {
 
     private String saveFile(MultipartFile file) {
         try {
-            String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+            String originalFileName = file.getOriginalFilename();
+            String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "unnamed";
+            String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
             Path path = Paths.get(uploadDir + fileName);
             Files.copy(file.getInputStream(), path);
             return fileName;
