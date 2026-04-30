@@ -14,7 +14,20 @@ import { AdminServices } from "../pages/admin/AdminServices";
 import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
 import { AdminAds } from "../pages/admin/AdminAdvertisements";
+import { AdminLogin } from "../pages/admin/AdminLogin";
 import { SalonProvider, useSalonStore } from "../store";
+
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const { user } = useSalonStore();
+  const location = useLocation();
+
+  if (!user) {
+    return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+};
 import { Toaster } from "../components/common/Toaster";
 import { getAllServices } from "../api/salonServiceApi";
 
@@ -82,8 +95,16 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: "/admin/login",
+        Component: AdminLogin,
+      },
+      {
         path: "/admin",
-        Component: AdminLayout,
+        element: (
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        ),
         children: [
           { index: true, Component: AdminDashboard },
           { path: "appointments", Component: AdminAppointments },

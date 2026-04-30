@@ -12,6 +12,20 @@ export const SalonProvider = ({ children }) => {
   const [appointments, setAppointments] = useState([]);
   const [ads, setAds] = useState([]);
   const [schedules, setSchedules] = useState([]);
+  const [user, setUser] = useState(() => {
+    const savedUser = sessionStorage.getItem('adminUser');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  const login = (userData) => {
+    setUser(userData);
+    sessionStorage.setItem('adminUser', JSON.stringify(userData));
+  };
+
+  const logout = () => {
+    setUser(null);
+    sessionStorage.removeItem('adminUser');
+  };
 
   const addService = (s) => setServices([...services, s]);
   const updateService = (id, s) => 
@@ -67,11 +81,11 @@ export const SalonProvider = ({ children }) => {
 
   return (
     <SalonContext.Provider value={{
-      services, employees, appointments, ads, schedules,
+      services, employees, appointments, ads, schedules, user,
       setServices, setEmployees, setAppointments, setAds, setSchedules,
       addService, updateService, deleteService,
       bookAppointment, updateAppointmentStatus, cancelAppointment,
-      addAd, deleteAd, fetchAds, fetchSchedules
+      addAd, deleteAd, fetchAds, fetchSchedules, login, logout
     }}>
       {children}
     </SalonContext.Provider>
