@@ -29,7 +29,6 @@ public class WebConfig {
         return new CorsFilter(source);
     }
 
-    @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:uploads/");
