@@ -115,7 +115,14 @@ export const MyBookings = () => {
     if (rescheduleModalOpen && selectedBooking && selectedDate) {
       setIsLoadingSlots(true);
       getAvailableSlots(selectedBooking.branch, selectedDate)
-        .then(slots => setAvailableSlots(slots))
+        .then(slots => {
+          setAvailableSlots(slots);
+          // Auto-assign/suggest the first available slot
+          const firstAvailable = slots.find(s => s.available);
+          if (firstAvailable) {
+            setSelectedTimeSlot(firstAvailable.time);
+          }
+        })
         .catch(err => console.error("Failed to fetch slots:", err))
         .finally(() => setIsLoadingSlots(false));
     }
@@ -145,6 +152,9 @@ export const MyBookings = () => {
     switch (status.toUpperCase()) {
       case 'PENDING': return { label: 'Pending', color: 'status-pending', icon: <Clock size={14} /> };
       case 'CONFIRMED': return { label: 'Confirmed', color: 'status-confirmed', icon: <Sparkles size={14} /> };
+      case 'DELAYED': return { label: 'Delayed', color: 'bg-danger text-white', icon: <AlertCircle size={14} /> };
+      case 'IN_PROGRESS': return { label: 'In Progress', color: 'status-confirmed', icon: <Loader2 size={14} className="animate-spin" /> };
+      case 'COMPLETED': return { label: 'Completed', color: 'status-default', icon: <Check size={14} /> };
       case 'REJECTED': return { label: 'Rejected', color: 'status-rejected', icon: <X size={14} /> };
       case 'CANCELLED': return { label: 'Cancelled', color: 'status-cancelled', icon: <X size={14} /> };
       default: return { label: status, color: 'status-default', icon: <Info size={14} /> };
@@ -252,6 +262,15 @@ export const MyBookings = () => {
                                 <Clock size={14} className="my-bookings-accent" /> {booking.timeSlot}
                               </p>
 
+                              {booking.status.toUpperCase() === 'DELAYED' && (
+                                <div className="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3">
+                                  <AlertCircle size={14} />
+                                  <span>
+                                    <strong>DELAY NOTICE:</strong> This appointment is delayed by approximately <strong>{booking.delayMinutes} mins</strong>.
+                                  </span>
+                                </div>
+                              )}
+
                               <div className="d-flex flex-wrap gap-2 mt-2">
                                 {booking.services?.map(service => (
                                   <span key={service.id} className="my-bookings-service-tag">
@@ -276,7 +295,7 @@ export const MyBookings = () => {
                               </div>
                             </div>
 
-                            {(booking.status.toUpperCase() === 'PENDING' || booking.status.toUpperCase() === 'CONFIRMED') && (
+                            {(booking.status.toUpperCase() === 'PENDING' || booking.status.toUpperCase() === 'CONFIRMED' || booking.status.toUpperCase() === 'DELAYED') && (
                               <motion.button
                                 onClick={() => openRescheduleModal(booking)}
                                 className="btn my-bookings-btn-reschedule"
@@ -284,7 +303,7 @@ export const MyBookings = () => {
                                 whileTap={{ scale: 0.98 }}
                               >
                                 <CalendarIcon size={18} />
-                                Reschedule Booking
+                                {booking.status.toUpperCase() === 'DELAYED' ? 'Reschedule Delay' : 'Reschedule Booking'}
                               </motion.button>
                             )}
                           </div>

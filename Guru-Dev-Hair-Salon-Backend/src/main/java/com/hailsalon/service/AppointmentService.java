@@ -97,6 +97,19 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING);
         appointment.setTotalAmount(requestDto.getTotalAmount());
         appointment.setAmountPaid(requestDto.getAmountPaid());
+
+        // Calculate expected end time
+        int totalDuration = allServices.stream()
+                .mapToInt(s -> parseDuration(s.getDuration()))
+                .sum();
+        
+        try {
+            java.time.format.DateTimeFormatter slotFmt = java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.ENGLISH);
+            java.time.LocalTime startTime = java.time.LocalTime.parse(requestDto.getTimeSlot(), slotFmt);
+            appointment.setExpectedEndTime(requestDto.getAppointmentDate().atTime(startTime).plusMinutes(totalDuration));
+        } catch (Exception e) {
+            // fallback if parsing fails
+        }
         
         if (requestDto.getEmployeeId() != null) {
             com.hailsalon.entity.Employee employee = employeeRepository.findById(requestDto.getEmployeeId())
@@ -146,13 +159,8 @@ public class AppointmentService {
 
         if ("Men".equalsIgnoreCase(branch)) {
             // Men's: 9 AM - 12 PM (Morning) and 5 PM - 8 PM (Evening)
-            // 9, 10, 11 AM are valid. 12 PM is the start of afternoon (usually excluded or inclusive). 
-            // 5, 6, 7 PM are valid.
             boolean validMorning = isAM && (hour >= 9 && hour < 12);
             boolean validEvening = isPM && (hour >= 5 && hour < 8);
-            
-            // Special case for 12:00 PM (often considered the end of morning session)
-            // If the user meant UP TO 12:00 PM, then 11:30 is the last slot.
             
             if (!validMorning && !validEvening) {
                 throw new RuntimeException("Man Saloon bookings are only allowed between 9:00 AM - 12:00 PM and 5:00 PM - 8:00 PM");
@@ -173,7 +181,6 @@ public class AppointmentService {
         }
 
         if ("Men".equalsIgnoreCase(branch)) {
-            // If it's a Groom service under Men's branch, allow 3 months
             if (hasGroomService) {
                 java.time.LocalDate maxDate = today.plusMonths(3);
                 if (appointmentDate.isAfter(maxDate)) {
@@ -234,6 +241,80 @@ public class AppointmentService {
         return mapToResponseDto(savedAppointment);
     }
 
+    @Transactional
+    public AppointmentResponseDto startAppointment(Long id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+        
+        appointment.setStatus(AppointmentStatus.IN_PROGRESS);
+        appointment.setActualStartTime(java.time.LocalDateTime.now());
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+        return mapToResponseDto(savedAppointment);
+    }
+
+    @Transactional
+    public AppointmentResponseDto completeAppointment(Long id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+        
+        appointment.setStatus(AppointmentStatus.COMPLETED);
+        appointment.setActualEndTime(java.time.LocalDateTime.now());
+        
+        // Calculate delay if any
+        if (appointment.getExpectedEndTime() != null && appointment.getActualEndTime().isAfter(appointment.getExpectedEndTime())) {
+            long delay = java.time.Duration.between(appointment.getExpectedEndTime(), appointment.getActualEndTime()).toMinutes();
+            appointment.setDelayMinutes((int) delay);
+            detectAndNotifySubsequentDelays(appointment);
+        }
+        
+        Appointment savedAppointment = appointmentRepository.save(appointment);
+        return mapToResponseDto(savedAppointment);
+    }
+
+    private void detectAndNotifySubsequentDelays(Appointment completedAppointment) {
+        if (completedAppointment.getEmployee() == null) return;
+
+        List<Appointment> upcoming = appointmentRepository.findByBranchAndAppointmentDate(
+                completedAppointment.getBranch(), completedAppointment.getAppointmentDate());
+        
+        java.time.format.DateTimeFormatter slotFmt = java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.ENGLISH);
+        java.time.LocalTime completedEndTime = completedAppointment.getActualEndTime().toLocalTime();
+
+        List<Appointment> delayedAppointments = upcoming.stream()
+                .filter(a -> a.getEmployee() != null && a.getEmployee().getId().equals(completedAppointment.getEmployee().getId()))
+                .filter(a -> a.getStatus() == AppointmentStatus.PENDING || a.getStatus() == AppointmentStatus.CONFIRMED || a.getStatus() == AppointmentStatus.DELAYED)
+                .filter(a -> {
+                    try {
+                        java.time.LocalTime startTime = java.time.LocalTime.parse(a.getTimeSlot(), slotFmt);
+                        return startTime.isBefore(completedEndTime);
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .collect(Collectors.toList());
+
+        for (Appointment a : delayedAppointments) {
+            a.setStatus(AppointmentStatus.DELAYED);
+            long delay = java.time.Duration.between(completedAppointment.getExpectedEndTime(), completedAppointment.getActualEndTime()).toMinutes();
+            a.setDelayMinutes((int) delay);
+            appointmentRepository.save(a);
+        }
+    }
+
+    private int parseDuration(String duration) {
+        if (duration == null) return 30;
+        try {
+            String clean = duration.toLowerCase().replace("mins", "").replace("min", "").trim();
+            if (clean.contains("-")) {
+                String[] parts = clean.split("-");
+                return Integer.parseInt(parts[1].trim());
+            }
+            return Integer.parseInt(clean);
+        } catch (Exception e) {
+            return 30;
+        }
+    }
+
     public List<AppointmentResponseDto> getAppointmentsByPhoneNumber(String phoneNumber) {
         List<Appointment> appointments = appointmentRepository.findByPhoneNumberOrderByAppointmentDateDescCreatedAtDesc(phoneNumber);
         return appointments.stream().map(this::mapToResponseDto).collect(Collectors.toList());
@@ -248,7 +329,6 @@ public class AppointmentService {
             throw new RuntimeException("Cannot reschedule a rejected or cancelled appointment");
         }
 
-        // Validate new date (checks for past dates and groom service rules)
         List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
         boolean hasGroomService = false;
         for (com.hailsalon.entity.AppointmentService mapping : mappings) {
@@ -260,7 +340,6 @@ public class AppointmentService {
         }
         validateAppointmentDate(request.getNewDate(), appointment.getBranch(), hasGroomService);
 
-        // Validate new time slot using ScheduleService
         List<SlotDto> availableSlots = scheduleService.getAvailableSlots(appointment.getBranch(), request.getNewDate());
         boolean isSlotAvailable = availableSlots.stream()
                 .anyMatch(slot -> slot.getTime().equals(request.getNewTimeSlot()) && slot.isAvailable());
@@ -271,7 +350,24 @@ public class AppointmentService {
 
         appointment.setAppointmentDate(request.getNewDate());
         appointment.setTimeSlot(request.getNewTimeSlot());
-        appointment.setStatus(AppointmentStatus.PENDING); // Revert to pending for review
+        appointment.setStatus(AppointmentStatus.PENDING);
+
+        // Recalculate expected end time for the new slot
+        List<SalonService> selectedServices = new ArrayList<>();
+        for (com.hailsalon.entity.AppointmentService mapping : mappings) {
+            salonServiceRepository.findById(mapping.getServiceId()).ifPresent(selectedServices::add);
+        }
+        int totalDuration = selectedServices.stream()
+                .mapToInt(s -> parseDuration(s.getDuration()))
+                .sum();
+        
+        try {
+            java.time.format.DateTimeFormatter slotFmt = java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.ENGLISH);
+            java.time.LocalTime startTime = java.time.LocalTime.parse(request.getNewTimeSlot(), slotFmt);
+            appointment.setExpectedEndTime(request.getNewDate().atTime(startTime).plusMinutes(totalDuration));
+        } catch (Exception e) {
+            // fallback
+        }
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
         return mapToResponseDto(savedAppointment);
@@ -286,6 +382,10 @@ public class AppointmentService {
         dto.setAppointmentDate(appointment.getAppointmentDate());
         dto.setTimeSlot(appointment.getTimeSlot());
         dto.setStatus(appointment.getStatus());
+        dto.setActualStartTime(appointment.getActualStartTime());
+        dto.setActualEndTime(appointment.getActualEndTime());
+        dto.setExpectedEndTime(appointment.getExpectedEndTime());
+        dto.setDelayMinutes(appointment.getDelayMinutes());
         dto.setTotalAmount(appointment.getTotalAmount());
         dto.setAmountPaid(appointment.getAmountPaid());
         
