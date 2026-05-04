@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchDashboardData } from '../../api/dashboardApi';
-import { Calendar, Users, IndianRupee } from 'lucide-react';
+import { Calendar, Users, IndianRupee, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import '../../styles/pages/admin/AdminDashboard.css';
 
@@ -27,6 +27,10 @@ export const AdminDashboard = () => {
       }
     };
     loadData();
+
+    // Polling for real-time updates every 30 seconds
+    const interval = setInterval(loadData, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   if (loading) {
@@ -41,8 +45,29 @@ export const AdminDashboard = () => {
 
   const { todayAppointments, totalBookings, estimatedRevenue, activeAdsCount, bookingTrend, todaysSchedule } = dashboardData;
 
+  const delayedAppointments = todaysSchedule.filter(app => app.status === 'DELAYED');
+
   return (
     <div className="admin-dashboard-wrapper">
+      {/* Delay Alerts */}
+      {delayedAppointments.length > 0 && (
+        <div className="alert alert-danger mb-4 shadow-sm d-flex align-items-center gap-3">
+          <AlertCircle className="text-danger" size={28} />
+          <div>
+            <h4 className="h6 fw-bold mb-1">Queue Delay Detected</h4>
+            <p className="small mb-0">
+              {delayedAppointments.length} appointment(s) are currently delayed. Please check the calendar for details.
+            </p>
+          </div>
+          <button 
+            className="btn btn-sm btn-outline-danger ms-auto"
+            onClick={() => window.location.href = '/admin/appointments'}
+          >
+            Manage Delays
+          </button>
+        </div>
+      )}
+
       {/* KPI Cards Row */}
       <div className="row g-4 mb-2">
         <div className="col-sm-6 col-lg-3">
@@ -145,8 +170,13 @@ export const AdminDashboard = () => {
                           <span className="hour">{hourText}</span>
                           <span className="period">{periodText}</span>
                         </div>
-                        <div>
-                          <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
+                        <div className="flex-grow-1">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
+                            {app.status === 'DELAYED' && (
+                              <span className="badge bg-danger text-white x-small">DELAYED</span>
+                            )}
+                          </div>
                           <p className="admin-schedule-meta">{serviceNames} • {app.branch}'s</p>
                         </div>
                       </div>

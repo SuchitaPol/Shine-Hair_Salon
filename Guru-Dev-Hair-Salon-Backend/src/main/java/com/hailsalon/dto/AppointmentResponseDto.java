@@ -15,6 +15,10 @@ public class AppointmentResponseDto {
     private LocalDate appointmentDate;
     private String timeSlot;
     private AppointmentStatus status;
+    private LocalDateTime actualStartTime;
+    private LocalDateTime actualEndTime;
+    private LocalDateTime expectedEndTime;
+    private Integer delayMinutes;
     private Double totalAmount;
     private Double amountPaid;
     private Long employeeId;
@@ -80,6 +84,38 @@ public class AppointmentResponseDto {
 
     public void setStatus(AppointmentStatus status) {
         this.status = status;
+    }
+
+    public LocalDateTime getActualStartTime() {
+        return actualStartTime;
+    }
+
+    public void setActualStartTime(LocalDateTime actualStartTime) {
+        this.actualStartTime = actualStartTime;
+    }
+
+    public LocalDateTime getActualEndTime() {
+        return actualEndTime;
+    }
+
+    public void setActualEndTime(LocalDateTime actualEndTime) {
+        this.actualEndTime = actualEndTime;
+    }
+
+    public LocalDateTime getExpectedEndTime() {
+        return expectedEndTime;
+    }
+
+    public void setExpectedEndTime(LocalDateTime expectedEndTime) {
+        this.expectedEndTime = expectedEndTime;
+    }
+
+    public Integer getDelayMinutes() {
+        return delayMinutes;
+    }
+
+    public void setDelayMinutes(Integer delayMinutes) {
+        this.delayMinutes = delayMinutes;
     }
 
     public List<SalonServiceResponseDto> getServices() {
