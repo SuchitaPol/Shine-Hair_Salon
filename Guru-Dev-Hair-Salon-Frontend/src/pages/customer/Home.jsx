@@ -202,6 +202,10 @@ export const Home = () => {
       {activeAds.length > 0 && (
         <section className="home-ads-section py-5 bg-light overflow-hidden">
           <div className="container-fluid px-md-5">
+            <div className="text-center mb-5">
+              <span className="home-section-tag">SPECIAL OFFERS</span>
+              <h2 className="h2 font-weight-black uppercase">CURRENT PROMOTIONS</h2>
+            </div>
             {activeAds.length > 2 ? (
               <div className="home-ads-carousel">
                 <motion.div 
