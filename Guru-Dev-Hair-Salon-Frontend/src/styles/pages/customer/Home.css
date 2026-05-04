@@ -64,16 +64,16 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .home-page-wrapper .home-hero-title {
   font-size: clamp(2.5rem, 8vw, 4.2rem);
   font-weight: 900;
   /* Extra bold */
-  line-height: 0.95;
+  line-height: 1.1;
   color: var(--text-primary);
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
   letter-spacing: -0.04em;
 }
 
@@ -85,8 +85,8 @@
   font-size: 1.05rem;
   color: var(--text-secondary);
   max-width: 550px;
-  margin-bottom: 1.5rem;
-  line-height: 1.5;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
   font-weight: 500;
 }
 
