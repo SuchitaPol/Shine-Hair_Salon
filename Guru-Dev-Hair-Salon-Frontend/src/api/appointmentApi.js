@@ -15,6 +15,16 @@ export const updateAppointmentStatusApi = async (id, status) => {
   return response.data;
 };
 
+export const startAppointmentApi = async (id) => {
+  const response = await apiClient.patch(`/appointments/${id}/start`);
+  return response.data;
+};
+
+export const completeAppointmentApi = async (id) => {
+  const response = await apiClient.patch(`/appointments/${id}/complete`);
+  return response.data;
+};
+
 export const getAppointmentsByPhone = async (phoneNumber) => {
   const response = await apiClient.get(`/appointments/phone/${phoneNumber}`);
   return response.data;

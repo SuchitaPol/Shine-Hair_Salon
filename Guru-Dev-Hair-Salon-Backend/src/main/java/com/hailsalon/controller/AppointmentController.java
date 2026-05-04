@@ -36,6 +36,16 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.updateStatus(id, status));
     }
 
+    @PatchMapping("/{id}/start")
+    public ResponseEntity<AppointmentResponseDto> startAppointment(@PathVariable Long id) {
+        return ResponseEntity.ok(appointmentService.startAppointment(id));
+    }
+
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<AppointmentResponseDto> completeAppointment(@PathVariable Long id) {
+        return ResponseEntity.ok(appointmentService.completeAppointment(id));
+    }
+
     @GetMapping("/phone/{phoneNumber}")
     public ResponseEntity<List<AppointmentResponseDto>> getAppointmentsByPhone(@PathVariable String phoneNumber) {
         return ResponseEntity.ok(appointmentService.getAppointmentsByPhoneNumber(phoneNumber));

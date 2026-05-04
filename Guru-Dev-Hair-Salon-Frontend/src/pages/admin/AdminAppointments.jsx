@@ -8,7 +8,7 @@ import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
 import { Clock, User, Scissors, Check, X, XCircle, Loader2 } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
-import { getAllAppointments, updateAppointmentStatusApi } from '../../api/appointmentApi';
+import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
 import { getAllRegularSchedules } from '../../api/scheduleApi';
 
 
@@ -117,6 +117,41 @@ export const AdminAppointments = () => {
     setSelectedEvent(event.resource);
   };
 
+  const handleStartAppointment = async () => {
+    if (selectedEvent) {
+      try {
+        const updated = await startAppointmentApi(selectedEvent.id);
+        updateAppointmentStatus(selectedEvent.id, 'IN_PROGRESS');
+        setAppointments(appointments.map(a => a.id === selectedEvent.id ? { ...a, status: 'IN_PROGRESS', actualStartTime: updated.actualStartTime } : a));
+        setSelectedEvent({ ...selectedEvent, status: 'IN_PROGRESS', actualStartTime: updated.actualStartTime });
+        toast.success('Appointment Started!');
+      } catch (err) {
+        toast.error('Failed to start appointment');
+      }
+    }
+  };
+
+  const handleCompleteAppointment = async () => {
+    if (selectedEvent) {
+      try {
+        const updated = await completeAppointmentApi(selectedEvent.id);
+        updateAppointmentStatus(selectedEvent.id, 'COMPLETED');
+        
+        // Refresh all appointments to see if others are now DELAYED
+        const apptData = await getAllAppointments();
+        setAppointments(apptData);
+        
+        setSelectedEvent({ ...selectedEvent, status: 'COMPLETED', actualEndTime: updated.actualEndTime, delayMinutes: updated.delayMinutes });
+        toast.success('Appointment Completed!');
+        if (updated.delayMinutes > 0) {
+           toast.info(`Delay of ${updated.delayMinutes} mins recorded.`);
+        }
+      } catch (err) {
+        toast.error('Failed to complete appointment');
+      }
+    }
+  };
+
   const handleStatusUpdate = async (status) => {
     if (selectedEvent) {
       try {
@@ -156,6 +191,18 @@ export const AdminAppointments = () => {
       backgroundColor = '#ecfdf5'; // Green
       textColor = '#10b981';
       borderColor = '#34d399';
+    } else if (status === 'IN_PROGRESS') {
+      backgroundColor = '#eff6ff'; // Blue
+      textColor = '#3b82f6';
+      borderColor = '#60a5fa';
+    } else if (status === 'COMPLETED') {
+      backgroundColor = '#f3f4f6'; // Gray
+      textColor = '#6b7280';
+      borderColor = '#9ca3af';
+    } else if (status === 'DELAYED') {
+      backgroundColor = '#fff1f2'; // Dark Pink/Reddish
+      textColor = '#e11d48';
+      borderColor = '#fb7185';
     } else if (status === 'REJECTED' || status === 'CANCELLED') {
       backgroundColor = '#fef2f2'; // Red
       textColor = '#ef4444';
@@ -198,6 +245,18 @@ export const AdminAppointments = () => {
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle status-confirmed"></span>
             <span className="small text-muted">Confirmed</span>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <span className="admin-appt-legend-circle" style={{ backgroundColor: '#eff6ff', border: '2px solid #60a5fa' }}></span>
+            <span className="small text-muted">In Progress</span>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <span className="admin-appt-legend-circle" style={{ backgroundColor: '#fff1f2', border: '2px solid #fb7185' }}></span>
+            <span className="small text-muted">Delayed</span>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <span className="admin-appt-legend-circle" style={{ backgroundColor: '#f3f4f6', border: '2px solid #9ca3af' }}></span>
+            <span className="small text-muted">Completed</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle status-rejected"></span>
@@ -318,11 +377,17 @@ export const AdminAppointments = () => {
                     </button>
                   </div>
                 </div>
-              ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' ? (
-                <div className="pt-3">
+              ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
+                <div className="pt-3 d-flex flex-column gap-2">
+                  <button
+                    onClick={handleStartAppointment}
+                    className="btn btn-primary w-100"
+                  >
+                    Start Service
+                  </button>
                   <button
                     onClick={() => {
-                      if (window.confirm('Are you sure you want to cancel this confirmed appointment?')) {
+                      if (window.confirm('Are you sure you want to cancel this appointment?')) {
                         handleStatusUpdate('Cancelled');
                       }
                     }}
@@ -330,10 +395,27 @@ export const AdminAppointments = () => {
                   >
                     Cancel Appointment
                   </button>
+                  {selectedEvent.status.toUpperCase() === 'DELAYED' && (
+                    <div className="alert alert-danger mb-0 py-2 small">
+                      <strong>DELAYED:</strong> {selectedEvent.delayMinutes} mins delay detected.
+                    </div>
+                  )}
+                </div>
+              ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
+                <div className="pt-3">
+                  <button
+                    onClick={handleCompleteAppointment}
+                    className="btn btn-success w-100"
+                  >
+                    Complete Service
+                  </button>
                 </div>
               ) : (
                 <div className="pt-3 text-center">
                   <p className="small text-muted fst-italic mb-0">Appointment is {selectedEvent.status.toLowerCase()}.</p>
+                  {selectedEvent.delayMinutes > 0 && (
+                    <p className="small text-danger fw-bold mt-1">Delay: {selectedEvent.delayMinutes} mins</p>
+                  )}
                 </div>
               )}
             </div>
