@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router';
 import { motion } from 'framer-motion';
 import { useSalonStore } from '../../store';
+import { AdMediaRenderer } from '../../components/common/AdMediaRenderer';
 import {
   Scissors,
   MapPin,
@@ -18,8 +19,35 @@ import '../../styles/pages/customer/Home.css';
 
 export const Home = () => {
   const { ads, services, fetchAds, schedules, fetchSchedules } = useSalonStore();
-  const activeAds = ads.filter(ad => ad.active);
+  const activeAds = React.useMemo(() => {
+    return ads
+      .filter(ad => ad.active && (!ad.expiryDate || new Date(ad.expiryDate) > new Date()))
+      .sort((a, b) => {
+        const order = { 'IMAGE': 1, 'YOUTUBE': 2, 'INSTAGRAM': 3 };
+        return order[a.type] - order[b.type];
+      });
+  }, [ads]);
+
+  const [currentAdIdx, setCurrentAdIdx] = React.useState(0);
   const navigate = useNavigate();
+
+  // Carousel Logic
+  React.useEffect(() => {
+    if (activeAds.length <= 2) return;
+
+    const currentAd = activeAds[currentAdIdx];
+    let duration = 3000; // Default 3s for images
+    
+    if (currentAd?.type === 'YOUTUBE' || currentAd?.type === 'INSTAGRAM') {
+      duration = 60000; // Default 60s for videos/reels if we can't detect end
+    }
+
+    const timer = setTimeout(() => {
+      setCurrentAdIdx((prev) => (prev + 1) % activeAds.length);
+    }, duration);
+
+    return () => clearTimeout(timer);
+  }, [activeAds, currentAdIdx]);
 
   const [studios, setStudios] = React.useState([
     {
@@ -172,48 +200,77 @@ export const Home = () => {
 
       {/* Promotions Section */}
       {activeAds.length > 0 && (
-        <section className="home-ads-section py-5 bg-light">
+        <section className="home-ads-section py-5 bg-light overflow-hidden">
           <div className="container-fluid px-md-5">
-            <div className="text-center mb-5">
-              <span className="home-section-tag">SPECIAL OFFERS</span>
-              <h2 className="h2 font-weight-black uppercase">CURRENT PROMOTIONS</h2>
-            </div>
-            <div className={`row g-4 justify-content-center ${activeAds.length > 1 ? 'flex-nowrap overflow-auto pb-4 hide-scrollbar' : ''}`}>
-              {activeAds.map((ad, idx) => (
-                <div 
-                  key={ad.id} 
-                  className={activeAds.length === 1 ? 'col-12' : 'col-auto'}
-                  style={activeAds.length > 1 ? { flex: `0 0 ${Math.max(30, 100 / activeAds.length)}%`, minWidth: '350px' } : {}}
+            {activeAds.length > 2 ? (
+              <div className="home-ads-carousel">
+                <motion.div 
+                  key={activeAds[currentAdIdx].id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="home-ad-banner-wrapper w-100"
                 >
-                  <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.1 }}
-                    className="home-ad-banner shadow-lg rounded-4 overflow-hidden position-relative"
-                    style={activeAds.length === 1 ? { width: '96%', margin: '0 auto' } : {}}
-                  >
-                    {ad.imageUrl ? (
-                      <img 
-                        src={`http://localhost:8080${ad.imageUrl}`} 
-                        alt={ad.title} 
-                        className="w-100 h-100 object-fit-cover" 
-                        style={{ minHeight: '350px' }} 
-                      />
-                    ) : (
-                      <div className="bg-primary-light p-5 text-center d-flex flex-column justify-content-center align-items-center" style={{ minHeight: '350px' }}>
-                        <Zap size={48} className="text-primary mb-3" />
-                        <h3 className="h3 fw-black text-primary mb-2 uppercase">{ad.title}</h3>
-                        <p className="lead text-dark mb-0 fw-bold">{ad.description}</p>
+                  <div className="home-ad-banner premium-contained-ad position-relative">
+                    <AdMediaRenderer ad={activeAds[currentAdIdx]} className="full-width-media" />
+                    {activeAds[currentAdIdx].type === 'IMAGE' && (
+                      <div className="home-ad-overlay p-4 p-md-5 d-flex flex-column justify-content-end">
+                        <div className="container-fluid">
+                           <motion.div
+                             initial={{ y: 20, opacity: 0 }}
+                             animate={{ y: 0, opacity: 1 }}
+                             transition={{ delay: 0.3 }}
+                           >
+                             <h3 className="h1 fw-black text-white mb-2 uppercase display-4">{activeAds[currentAdIdx].title}</h3>
+                             <p className="text-white-50 mb-0 h5 fw-bold">{activeAds[currentAdIdx].description}</p>
+                           </motion.div>
+                        </div>
                       </div>
                     )}
-                    <div className="home-ad-overlay p-4 d-flex flex-column justify-content-end">
-                       <h3 className="h4 fw-black text-white mb-1 uppercase">{ad.title}</h3>
-                       <p className="text-white-50 mb-0 small fw-bold">{ad.description}</p>
+                  </div>
+                  
+                  {/* Carousel Indicators */}
+                  <div className="carousel-indicators-overlay">
+                    <div className="d-flex justify-content-center gap-2">
+                      {activeAds.map((_, i) => (
+                        <button 
+                          key={i} 
+                          onClick={() => setCurrentAdIdx(i)}
+                          className={`carousel-dot ${i === currentAdIdx ? 'active' : ''}`}
+                        />
+                      ))}
                     </div>
-                  </motion.div>
-                </div>
-              ))}
-            </div>
+                  </div>
+                </motion.div>
+              </div>
+            ) : (
+              <div className="row g-4 justify-content-center">
+                {activeAds.map((ad, idx) => (
+                  <div 
+                    key={ad.id} 
+                    className={activeAds.length === 1 ? 'col-12' : 'col-md-6'}
+                  >
+                    <motion.div 
+                      initial={{ opacity: 0, y: 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                    >
+                      <div className="home-ad-banner premium-contained-ad position-relative">
+                        <AdMediaRenderer ad={ad} className="full-width-media" />
+                        {ad.type === 'IMAGE' && (
+                          <div className="home-ad-overlay p-4 p-md-5 d-flex flex-column justify-content-end">
+                             <div className="container-fluid">
+                               <h3 className="h1 fw-black text-white mb-2 uppercase display-4">{ad.title}</h3>
+                               <p className="text-white-50 mb-0 h5 fw-bold">{ad.description}</p>
+                             </div>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}

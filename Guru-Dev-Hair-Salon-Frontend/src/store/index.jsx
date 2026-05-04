@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getAllAdvertisements, createAdvertisement, deleteAdvertisementApi } from '../api/advertisementApi';
+import { getAllAdvertisements, createAdvertisement, updateAdvertisement, deleteAdvertisementApi } from '../api/advertisementApi';
 import { getAllRegularSchedules } from '../api/scheduleApi';
 
 const defaultServices = [];
@@ -69,6 +69,17 @@ export const SalonProvider = ({ children }) => {
     }
   }, []);
 
+  const updateAd = useCallback(async (id, adData) => {
+    try {
+      const updatedAd = await updateAdvertisement(id, adData);
+      setAds(prevAds => prevAds.map(ad => ad.id === id ? updatedAd : ad));
+      return updatedAd;
+    } catch (error) {
+      console.error("Failed to update ad:", error);
+      throw error;
+    }
+  }, []);
+
   const deleteAd = useCallback(async (id) => {
     try {
       await deleteAdvertisementApi(id);
@@ -85,7 +96,7 @@ export const SalonProvider = ({ children }) => {
       setServices, setEmployees, setAppointments, setAds, setSchedules,
       addService, updateService, deleteService,
       bookAppointment, updateAppointmentStatus, cancelAppointment,
-      addAd, deleteAd, fetchAds, fetchSchedules, login, logout
+      addAd, updateAd, deleteAd, fetchAds, fetchSchedules, login, logout
     }}>
       {children}
     </SalonContext.Provider>

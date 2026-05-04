@@ -1,13 +1,16 @@
 package com.hailsalon.dto;
 
 import java.time.LocalDateTime;
+import com.hailsalon.entity.AdType;
 
 public class AdvertisementResponseDto {
     private Long id;
     private String title;
     private String description;
-    private String imageUrl;
+    private AdType type;
+    private String mediaUrl;
     private boolean active;
+    private LocalDateTime expiryDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -35,13 +38,6 @@ public class AdvertisementResponseDto {
         this.description = description;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
 
     public boolean isActive() {
         return active;
@@ -65,5 +61,29 @@ public class AdvertisementResponseDto {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public AdType getType() {
+        return type;
+    }
+
+    public void setType(AdType type) {
+        this.type = type;
+    }
+
+    public String getMediaUrl() {
+        return mediaUrl;
+    }
+
+    public void setMediaUrl(String mediaUrl) {
+        this.mediaUrl = mediaUrl;
+    }
+
+    public LocalDateTime getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDateTime expiryDate) {
+        this.expiryDate = expiryDate;
     }
 }
