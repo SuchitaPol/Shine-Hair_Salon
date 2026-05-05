@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSalonStore } from '../../store';
 import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay, parseISO, addMinutes } from 'date-fns';
@@ -6,7 +6,7 @@ import { enUS } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
-import { Clock, User, Scissors, Check, X, XCircle, Loader2 } from 'lucide-react';
+import { Clock, User, Scissors, Check, X, XCircle, Loader2, Camera, Upload, RefreshCw } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
 import { getAllRegularSchedules } from '../../api/scheduleApi';
@@ -33,6 +33,67 @@ export const AdminAppointments = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [currentView, setCurrentView] = useState(Views.WEEK);
   const [currentDate, setCurrentDate] = useState(new Date());
+
+  const [showPhotoUpload, setShowPhotoUpload] = useState(false);
+  const [servicePhoto, setServicePhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  const startCamera = async () => {
+    setIsCameraActive(true);
+    setPhotoPreview(null);
+    setServicePhoto(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (err) {
+      console.error("Camera access denied:", err);
+      toast.error("Could not access camera. Please check permissions.");
+      setIsCameraActive(false);
+    }
+  };
+
+  const stopCamera = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const tracks = videoRef.current.srcObject.getTracks();
+      tracks.forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    setIsCameraActive(false);
+  };
+
+  const takeSnapshot = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      canvas.toBlob((blob) => {
+        const file = new File([blob], "service_capture.jpg", { type: "image/jpeg" });
+        setServicePhoto(file);
+        setPhotoPreview(URL.createObjectURL(blob));
+        stopCamera();
+      }, 'image/jpeg', 0.9);
+    }
+  };
+
+  // Stop camera when modal is closed
+  useEffect(() => {
+    if (!selectedEvent || !showPhotoUpload) {
+      stopCamera();
+    }
+  }, [selectedEvent, showPhotoUpload]);
 
   // Fetch data on mount
   useEffect(() => {
@@ -132,23 +193,48 @@ export const AdminAppointments = () => {
     }
   };
 
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setServicePhoto(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleCompleteAppointment = async () => {
     if (selectedEvent) {
+      setIsSubmitting(true);
       try {
-        const updated = await completeAppointmentApi(selectedEvent.id);
+        const updated = await completeAppointmentApi(selectedEvent.id, servicePhoto);
         updateAppointmentStatus(selectedEvent.id, 'COMPLETED');
         
-        // Refresh all appointments to see if others are now DELAYED
+        // Refresh all appointments
         const apptData = await getAllAppointments();
         setAppointments(apptData);
         
-        setSelectedEvent({ ...selectedEvent, status: 'COMPLETED', actualEndTime: updated.actualEndTime, delayMinutes: updated.delayMinutes });
+        setSelectedEvent({ 
+          ...selectedEvent, 
+          status: 'COMPLETED', 
+          actualEndTime: updated.actualEndTime, 
+          delayMinutes: updated.delayMinutes,
+          servicePhoto: updated.servicePhoto 
+        });
+        
         toast.success('Appointment Completed!');
         if (updated.delayMinutes > 0) {
            toast.info(`Delay of ${updated.delayMinutes} mins recorded.`);
         }
+        setShowPhotoUpload(false);
+        setServicePhoto(null);
+        setPhotoPreview(null);
       } catch (err) {
         toast.error('Failed to complete appointment');
+      } finally {
+        setIsSubmitting(false);
       }
     }
   };
@@ -453,7 +539,135 @@ export const AdminAppointments = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
+                <div className="pt-3">
+                  {!showPhotoUpload ? (
+                    <button
+                      onClick={() => setShowPhotoUpload(true)}
+                      className="btn btn-success w-100"
+                    >
+                      Complete Service
+                    </button>
+                  ) : (
+                    <div className="photo-upload-form mt-2 border p-3 rounded bg-light">
+                      <p className="small fw-bold text-dark mb-2">Service Photo (Optional)</p>
+                      
+                      {isCameraActive ? (
+                        <div className="mb-3">
+                          <div className="position-relative rounded overflow-hidden border bg-dark" style={{ height: '250px' }}>
+                            <video 
+                              ref={videoRef} 
+                              autoPlay 
+                              playsInline 
+                              className="w-100 h-100 object-fit-cover"
+                            />
+                            <div className="position-absolute bottom-0 start-0 end-0 p-2 d-flex justify-content-center gap-2 bg-dark-50">
+                              <button 
+                                onClick={takeSnapshot}
+                                className="btn btn-sm btn-primary d-flex align-items-center gap-1"
+                              >
+                                <Camera size={14} />
+                                Snapshot
+                              </button>
+                              <button 
+                                onClick={stopCamera}
+                                className="btn btn-sm btn-outline-light d-flex align-items-center gap-1"
+                              >
+                                <X size={14} />
+                                Close
+                              </button>
+                            </div>
+                          </div>
+                          <canvas ref={canvasRef} style={{ display: 'none' }} />
+                        </div>
+                      ) : photoPreview ? (
+                        <div className="mb-3 position-relative">
+                          <img 
+                            src={photoPreview} 
+                            alt="Service preview" 
+                            className="img-fluid rounded border" 
+                            style={{ maxHeight: '200px', width: '100%', objectFit: 'cover' }} 
+                          />
+                          <button 
+                            onClick={() => { setServicePhoto(null); setPhotoPreview(null); }}
+                            className="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="d-flex flex-column gap-2 mb-3">
+                          <button 
+                            onClick={startCamera}
+                            className="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2"
+                          >
+                            <Camera size={18} />
+                            <span>Capture Live Photo</span>
+                          </button>
+                          <label className="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+                            <input 
+                              type="file" 
+                              accept=".jpg, .jpeg" 
+                              onChange={handlePhotoChange} 
+                              hidden 
+                            />
+                            <Upload size={18} />
+                            <span>Upload JPG Only</span>
+                          </label>
+                          <p className="text-center x-small text-muted mb-0" style={{ fontSize: '0.65rem' }}>
+                            Supported format: JPG/JPEG
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="d-flex gap-2">
+                        <button
+                          onClick={() => { setShowPhotoUpload(false); setServicePhoto(null); setPhotoPreview(null); }}
+                          className="btn btn-outline-secondary flex-grow-1"
+                          disabled={isSubmitting}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={handleCompleteAppointment}
+                          className="btn btn-success flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                          disabled={isSubmitting}
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <Loader2 size={16} className="animate-spin" />
+                              Completing...
+                            </>
+                          ) : (
+                            'Submit & Complete'
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="pt-3 text-center">
+                  <p className="small text-muted fst-italic mb-2">Appointment is {selectedEvent.status.toLowerCase()}.</p>
+                  
+                  {selectedEvent.servicePhoto && (
+                    <div className="mb-3">
+                      <p className="small fw-bold text-dark text-start mb-1">Service Result:</p>
+                      <img 
+                        src={`http://localhost:8080${selectedEvent.servicePhoto}`} 
+                        alt="Service Result" 
+                        className="img-fluid rounded border shadow-sm"
+                        style={{ maxHeight: '250px', width: '100%', objectFit: 'cover' }}
+                        onError={(e) => e.target.style.display = 'none'}
+                      />
+                    </div>
+                  )}
+
+                  {selectedEvent.delayMinutes > 0 && (
+                    <p className="small text-danger fw-bold mt-1">Delay: {selectedEvent.delayMinutes} mins</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

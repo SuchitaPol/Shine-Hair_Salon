@@ -14,10 +14,12 @@ import com.hailsalon.repository.SalonServiceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -50,6 +52,13 @@ public class AppointmentService {
             Files.createDirectories(Paths.get("uploads/payments/"));
         } catch (IOException e) {
             // Log or handle initial directory creation failure
+    private final String uploadDir = "uploads/appointments/";
+
+    public AppointmentService() {
+        try {
+            java.nio.file.Files.createDirectories(java.nio.file.Paths.get(uploadDir));
+        } catch (java.io.IOException e) {
+            // Log but don't crash if dir creation fails during bean init (might be handled by Spring differently)
         }
     }
 
@@ -270,12 +279,17 @@ public class AppointmentService {
     }
 
     @Transactional
-    public AppointmentResponseDto completeAppointment(Long id) {
+    public AppointmentResponseDto completeAppointment(Long id, MultipartFile file) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Appointment not found"));
         
         appointment.setStatus(AppointmentStatus.COMPLETED);
         appointment.setActualEndTime(java.time.LocalDateTime.now());
+        
+        if (file != null && !file.isEmpty()) {
+            String fileName = saveFile(file);
+            appointment.setServicePhoto("/uploads/appointments/" + fileName);
+        }
         
         // Calculate delay if any
         if (appointment.getExpectedEndTime() != null && appointment.getActualEndTime().isAfter(appointment.getExpectedEndTime())) {
@@ -286,6 +300,19 @@ public class AppointmentService {
         
         Appointment savedAppointment = appointmentRepository.save(appointment);
         return mapToResponseDto(savedAppointment);
+    }
+
+    private String saveFile(MultipartFile file) {
+        try {
+            String originalFileName = file.getOriginalFilename();
+            String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "unnamed";
+            String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
+            java.nio.file.Path path = java.nio.file.Paths.get(uploadDir + fileName);
+            java.nio.file.Files.copy(file.getInputStream(), path);
+            return fileName;
+        } catch (java.io.IOException e) {
+            throw new RuntimeException("Failed to store file", e);
+        }
     }
 
     private void detectAndNotifySubsequentDelays(Appointment completedAppointment) {
@@ -405,6 +432,7 @@ public class AppointmentService {
         dto.setDelayMinutes(appointment.getDelayMinutes());
         dto.setTotalAmount(appointment.getTotalAmount());
         dto.setAmountPaid(appointment.getAmountPaid());
+        dto.setServicePhoto(appointment.getServicePhoto());
         
         if (appointment.getEmployee() != null) {
             com.hailsalon.entity.Employee emp = appointment.getEmployee();

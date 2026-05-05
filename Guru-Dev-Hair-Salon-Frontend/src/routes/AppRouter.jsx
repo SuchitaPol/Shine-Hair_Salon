@@ -14,6 +14,7 @@ import { AdminServices } from "../pages/admin/AdminServices";
 import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
 import { AdminAds } from "../pages/admin/AdminAdvertisements";
+import { AdminReports } from "../pages/admin/AdminReports";
 import { AdminLogin } from "../pages/admin/AdminLogin";
 import { SalonProvider, useSalonStore } from "../store";
 
@@ -82,18 +83,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
-      {
-        path: "/",
-        Component: CustomerLayout,
-        children: [
-          { index: true, Component: Home },
-          { path: "about", Component: About },
-          { path: "services", Component: Services },
-          { path: "booking", Component: Booking },
-          { path: "contact", Component: Contact },
-          { path: "my-bookings", Component: MyBookings },
-        ],
-      },
+      // Admin Routes FIRST to avoid "/" prefix matching issues
       {
         path: "/admin/login",
         Component: AdminLogin,
@@ -112,6 +102,20 @@ export const router = createBrowserRouter([
           { path: "employees", Component: AdminEmployees },
           { path: "schedules", Component: AdminSchedules },
           { path: "ads", Component: AdminAds },
+          { path: "reports", Component: AdminReports },
+        ],
+      },
+      // Customer Routes
+      {
+        path: "/",
+        Component: CustomerLayout,
+        children: [
+          { index: true, Component: Home },
+          { path: "about", Component: About },
+          { path: "services", Component: Services },
+          { path: "booking", Component: Booking },
+          { path: "contact", Component: Contact },
+          { path: "my-bookings", Component: MyBookings },
         ],
       },
       { path: "*", Component: () => <Navigate to="/" replace /> },
