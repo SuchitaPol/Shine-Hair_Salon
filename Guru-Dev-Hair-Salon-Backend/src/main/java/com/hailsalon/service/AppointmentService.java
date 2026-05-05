@@ -45,20 +45,16 @@ public class AppointmentService {
     @Autowired
     private ScheduleService scheduleService;
 
-    private final String uploadDir = "uploads/payments/";
+    private final String paymentUploadDir = "uploads/payments/";
+    private final String appointmentUploadDir = "uploads/appointments/";
 
     public AppointmentService() {
         try {
-            Files.createDirectories(Paths.get("uploads/payments/"));
+            Files.createDirectories(Paths.get(paymentUploadDir));
+            Files.createDirectories(Paths.get(appointmentUploadDir));
         } catch (IOException e) {
-            // Log or handle initial directory creation failure
-    private final String uploadDir = "uploads/appointments/";
-
-    public AppointmentService() {
-        try {
-            java.nio.file.Files.createDirectories(java.nio.file.Paths.get(uploadDir));
-        } catch (java.io.IOException e) {
-            // Log but don't crash if dir creation fails during bean init (might be handled by Spring differently)
+            // Log error if needed
+            e.printStackTrace();
         }
     }
 
@@ -307,7 +303,7 @@ public class AppointmentService {
             String originalFileName = file.getOriginalFilename();
             String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "unnamed";
             String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
-            java.nio.file.Path path = java.nio.file.Paths.get(uploadDir + fileName);
+            Path path = Paths.get(appointmentUploadDir + fileName);
             java.nio.file.Files.copy(file.getInputStream(), path);
             return fileName;
         } catch (java.io.IOException e) {
@@ -478,7 +474,7 @@ public class AppointmentService {
             String originalFileName = file.getOriginalFilename();
             String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "payment";
             String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
-            Path path = Paths.get(uploadDir + fileName);
+            Path path = Paths.get(paymentUploadDir + fileName);
             Files.copy(file.getInputStream(), path);
             
             appointment.setPaymentImageUrl("/uploads/payments/" + fileName);

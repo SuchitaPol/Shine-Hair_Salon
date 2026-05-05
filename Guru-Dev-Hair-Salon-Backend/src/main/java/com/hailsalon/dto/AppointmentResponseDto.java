@@ -150,6 +150,7 @@ public class AppointmentResponseDto {
 
     public void setPaymentImageUrl(String paymentImageUrl) {
         this.paymentImageUrl = paymentImageUrl;
+    }
     public String getServicePhoto() {
         return servicePhoto;
     }

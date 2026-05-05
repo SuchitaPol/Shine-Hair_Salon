@@ -201,6 +201,8 @@ public class Appointment {
 
     public void setPaymentImageUrl(String paymentImageUrl) {
         this.paymentImageUrl = paymentImageUrl;
+    }
+    
     public String getServicePhoto() {
         return servicePhoto;
     }

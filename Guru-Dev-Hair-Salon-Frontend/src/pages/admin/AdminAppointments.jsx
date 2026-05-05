@@ -539,7 +539,8 @@ export const AdminAppointments = () => {
                     </div>
                   </div>
                 </div>
-              ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
+              </div>
+              {selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
                 <div className="pt-3">
                   {!showPhotoUpload ? (
                     <button
