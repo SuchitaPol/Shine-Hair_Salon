@@ -78,13 +78,13 @@
   background-color: var(--bg-white);
   border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 450px;
+  max-width: 850px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
 
 .admin-appt-modal-header {
-  padding: 25px 30px;
+  padding: 20px 30px;
   border-bottom: 1px solid var(--bg-alt);
   display: flex;
   justify-content: space-between;
@@ -92,7 +92,39 @@
 }
 
 .admin-appt-modal-body {
+  padding: 0;
+}
+
+.admin-appt-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 450px;
+}
+
+.admin-appt-modal-details {
   padding: 30px;
+  border-right: 1px solid var(--bg-alt);
+}
+
+.admin-appt-modal-payment {
+  padding: 30px;
+  background-color: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .admin-appt-modal-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-appt-modal-details {
+    border-right: none;
+    border-bottom: 1px solid var(--bg-alt);
+  }
+  .admin-appt-modal-card {
+    max-width: 100%;
+    margin: 10px;
+  }
 }
 
 .admin-appt-badge {
@@ -149,4 +181,35 @@
 .admin-appt-btn-confirm:hover {
   background-color: var(--primary-hover);
   color: white;
+}
+
+/* Payment Proof Styling */
+.appointment-payment-proof {
+  border-color: var(--bg-alt) !important;
+}
+
+.payment-proof-image-container {
+  max-height: 250px;
+  background-color: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.payment-proof-image-container:hover {
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+.payment-proof-image-container img {
+  object-fit: contain;
+  max-height: 250px;
+  transition: transform 0.3s ease;
+}
+
+.x-small {
+  font-size: 0.65rem;
+  letter-spacing: 0.5px;
+  font-weight: 600;
 }

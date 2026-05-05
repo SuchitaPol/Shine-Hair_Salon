@@ -21,6 +21,7 @@ public class AppointmentResponseDto {
     private Integer delayMinutes;
     private Double totalAmount;
     private Double amountPaid;
+    private String paymentImageUrl;
     private Long employeeId;
     private EmployeeResponseDto employee;
     private List<SalonServiceResponseDto> services;
@@ -140,6 +141,14 @@ public class AppointmentResponseDto {
 
     public void setAmountPaid(Double amountPaid) {
         this.amountPaid = amountPaid;
+    }
+
+    public String getPaymentImageUrl() {
+        return paymentImageUrl;
+    }
+
+    public void setPaymentImageUrl(String paymentImageUrl) {
+        this.paymentImageUrl = paymentImageUrl;
     }
 
     public Long getEmployeeId() {

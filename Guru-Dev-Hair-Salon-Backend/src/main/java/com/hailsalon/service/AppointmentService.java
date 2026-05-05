@@ -19,6 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 
 @Service
 public class AppointmentService {
@@ -36,6 +42,16 @@ public class AppointmentService {
     private com.hailsalon.repository.EmployeeRepository employeeRepository;
     @Autowired
     private ScheduleService scheduleService;
+
+    private final String uploadDir = "uploads/payments/";
+
+    public AppointmentService() {
+        try {
+            Files.createDirectories(Paths.get("uploads/payments/"));
+        } catch (IOException e) {
+            // Log or handle initial directory creation failure
+        }
+    }
 
     @Transactional
     public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
@@ -217,6 +233,7 @@ public class AppointmentService {
 
         return appointments.stream().map(appt -> {
             AppointmentResponseDto dto = createBaseDto(appt);
+            dto.setPaymentImageUrl(appt.getPaymentImageUrl());
             List<Long> serviceIds = appointmentServicesMap.getOrDefault(appt.getId(), new ArrayList<>());
             for (Long sId : serviceIds) {
                 SalonService s = serviceMap.get(sId);
@@ -412,6 +429,7 @@ public class AppointmentService {
     @Transactional(readOnly = true)
     private AppointmentResponseDto mapToResponseDto(Appointment appointment) {
         AppointmentResponseDto dto = createBaseDto(appointment);
+        dto.setPaymentImageUrl(appointment.getPaymentImageUrl());
         List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
         for (com.hailsalon.entity.AppointmentService mapping : mappings) {
             salonServiceRepository.findById(mapping.getServiceId()).ifPresent(s -> {
@@ -421,5 +439,25 @@ public class AppointmentService {
             });
         }
         return dto;
+    }
+
+    @Transactional
+    public AppointmentResponseDto uploadPaymentProof(Long id, MultipartFile file) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+
+        try {
+            String originalFileName = file.getOriginalFilename();
+            String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "payment";
+            String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
+            Path path = Paths.get(uploadDir + fileName);
+            Files.copy(file.getInputStream(), path);
+            
+            appointment.setPaymentImageUrl("/uploads/payments/" + fileName);
+            Appointment saved = appointmentRepository.save(appointment);
+            return mapToResponseDto(saved);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to store payment proof", e);
+        }
     }
 }

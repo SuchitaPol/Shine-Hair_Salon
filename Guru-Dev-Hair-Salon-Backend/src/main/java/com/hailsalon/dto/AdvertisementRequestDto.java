@@ -21,13 +21,14 @@ public class AdvertisementRequestDto {
     @NotNull(message = "Type is required")
     private AdType type = AdType.IMAGE;
 
-    @Pattern(regexp = "^(https?://)?(www\\.)?(youtube\\.com|youtu\\.?be|instagram\\.com)/.+$", message = "Must be a valid YouTube or Instagram URL")
+    @Pattern(regexp = "^(|(https?://)?(www\\.|m\\.)?(youtube\\.com|youtu\\.?be|instagram\\.com)/.*)$", message = "Must be a valid YouTube or Instagram URL")
     private String mediaUrl;
 
 
     private boolean active = true;
 
     @Future(message = "Expiry date must be in the future")
+    @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss[.SSS[Z]]]")
     private LocalDateTime expiryDate;
 
     public String getTitle() {

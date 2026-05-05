@@ -132,6 +132,8 @@
 
 .my-bookings-page-wrapper .status-pending { background-color: #fffbeb; color: #d97706; }
 .my-bookings-page-wrapper .status-confirmed { background-color: #ecfdf5; color: #10b981; }
+.my-bookings-page-wrapper .status-completed { background-color: #f0fdf4; color: #15803d; border: 1px solid #bcf0da; }
+.my-bookings-page-wrapper .status-in-progress { background-color: #eff6ff; color: #2563eb; }
 .my-bookings-page-wrapper .status-rejected { background-color: #fef2f2; color: #ef4444; }
 .my-bookings-page-wrapper .status-cancelled { background-color: #f3f4f6; color: #6b7280; }
 

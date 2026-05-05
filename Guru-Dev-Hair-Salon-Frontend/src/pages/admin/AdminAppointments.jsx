@@ -10,6 +10,7 @@ import { Clock, User, Scissors, Check, X, XCircle, Loader2 } from 'lucide-react'
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
 import { getAllRegularSchedules } from '../../api/scheduleApi';
+import { API_BASE_URL } from '../../api/axiosConfig';
 
 
 const locales = {
@@ -310,114 +311,149 @@ export const AdminAppointments = () => {
             </div>
 
             <div className="admin-appt-modal-body">
-              <div className="d-flex align-items-center justify-content-between mb-3">
-                <span className={`admin-appt-badge ${selectedEvent.status.toUpperCase()}`}>
-                  {selectedEvent.status}
-                </span>
-              </div>
+              <div className="admin-appt-modal-grid">
+                {/* Left Side: Appointment Info */}
+                <div className="admin-appt-modal-details">
+                  <div className="d-flex align-items-center justify-content-between mb-3">
+                    <span className={`admin-appt-badge ${selectedEvent.status.toUpperCase()}`}>
+                      {selectedEvent.status}
+                    </span>
+                  </div>
 
-              <div className="admin-appt-info-box">
-                <div className="d-flex align-items-center gap-3 mb-3">
-                  <User size={18} className="text-muted" />
-                  <div>
-                    <p className="fw-bold text-dark mb-0">{selectedEvent.customerName}</p>
-                    <p className="small text-muted mb-0">{selectedEvent.phoneNumber}</p>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center gap-3 mb-3">
-                  <Clock size={18} className="text-muted" />
-                  <div>
-                    <p className="fw-bold text-dark mb-0">
-                      {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMMM do, yyyy')}
-                    </p>
-                    <p className="small text-muted mb-0">{selectedEvent.timeSlot}</p>
-                  </div>
-                </div>
-                <div className="d-flex align-items-start gap-3">
-                  <Scissors size={18} className="text-muted mt-1" />
-                  <div className="flex-grow-1">
-                    <p className="fw-bold text-dark mb-1">
-                      {selectedEvent.services?.map(s => s.name).join(' + ') || 'Generic Service'}
-                    </p>
-                    <div className="d-flex flex-wrap gap-1 mb-2">
-                      {selectedEvent.services?.map((s, idx) => (
-                        <span key={idx} className="admin-appt-service-tag">
-                          {s.name} (₹{s.price})
-                        </span>
-                      ))}
+                  <div className="admin-appt-info-box">
+                    <div className="d-flex align-items-center gap-3 mb-3">
+                      <User size={18} className="text-muted" />
+                      <div>
+                        <p className="fw-bold text-dark mb-0">{selectedEvent.customerName}</p>
+                        <p className="small text-muted mb-0">{selectedEvent.phoneNumber}</p>
+                      </div>
                     </div>
-                    <div className="d-flex align-items-center justify-content-between">
-                       <p className="small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
-                       {selectedEvent.employee && (
-                         <p className="small fw-bold text-dark mb-0">
-                           Professional: {selectedEvent.employee.name}
-                         </p>
-                       )}
+                    <div className="d-flex align-items-center gap-3 mb-3">
+                      <Clock size={18} className="text-muted" />
+                      <div>
+                        <p className="fw-bold text-dark mb-0">
+                          {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMMM do, yyyy')}
+                        </p>
+                        <p className="small text-muted mb-0">{selectedEvent.timeSlot}</p>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-start gap-3">
+                      <Scissors size={18} className="text-muted mt-1" />
+                      <div className="flex-grow-1">
+                        <p className="fw-bold text-dark mb-1">
+                          {selectedEvent.services?.map(s => s.name).join(' + ') || 'Generic Service'}
+                        </p>
+                        <div className="d-flex flex-wrap gap-1 mb-2">
+                          {selectedEvent.services?.map((s, idx) => (
+                            <span key={idx} className="admin-appt-service-tag">
+                              {s.name} (₹{s.price})
+                            </span>
+                          ))}
+                        </div>
+                        <div className="d-flex align-items-center justify-content-between">
+                           <p className="small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
+                           {selectedEvent.employee && (
+                             <p className="small fw-bold text-dark mb-0">
+                               Stylist: {selectedEvent.employee.name}
+                             </p>
+                           )}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              {selectedEvent.status.toUpperCase() === 'PENDING' ? (
-                <div className="row g-2 pt-3">
-                  <div className="col-6">
-                    <button
-                      onClick={() => handleStatusUpdate('Rejected')}
-                      className="btn admin-appt-btn-reject"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                  <div className="col-6">
-                    <button
-                      onClick={() => handleStatusUpdate('Confirmed')}
-                      className="btn admin-appt-btn-confirm"
-                    >
-                      Accept
-                    </button>
+                  <div className="admin-appt-actions mt-4">
+                    {selectedEvent.status.toUpperCase() === 'PENDING' ? (
+                      <div className="row g-2">
+                        <div className="col-6">
+                          <button
+                            onClick={() => handleStatusUpdate('Rejected')}
+                            className="btn admin-appt-btn-reject"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                        <div className="col-6">
+                          <button
+                            onClick={() => handleStatusUpdate('Confirmed')}
+                            className="btn admin-appt-btn-confirm"
+                          >
+                            Accept
+                          </button>
+                        </div>
+                      </div>
+                    ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
+                      <div className="d-flex flex-column gap-2">
+                        <button
+                          onClick={handleStartAppointment}
+                          className="btn btn-primary w-100 fw-bold py-2"
+                        >
+                          Start Service
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (window.confirm('Are you sure you want to cancel this appointment?')) {
+                              handleStatusUpdate('Cancelled');
+                            }
+                          }}
+                          className="btn admin-appt-btn-reject w-100"
+                        >
+                          Cancel Appointment
+                        </button>
+                      </div>
+                    ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
+                      <button
+                        onClick={handleCompleteAppointment}
+                        className="btn btn-success w-100 fw-bold py-2"
+                      >
+                        Complete Service
+                      </button>
+                    ) : (
+                      <div className="text-center bg-light rounded py-2">
+                        <p className="small text-muted fst-italic mb-0 uppercase fw-black">Appointment {selectedEvent.status.toLowerCase()}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
-              ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
-                <div className="pt-3 d-flex flex-column gap-2">
-                  <button
-                    onClick={handleStartAppointment}
-                    className="btn btn-primary w-100"
-                  >
-                    Start Service
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (window.confirm('Are you sure you want to cancel this appointment?')) {
-                        handleStatusUpdate('Cancelled');
-                      }
-                    }}
-                    className="btn admin-appt-btn-reject w-100"
-                  >
-                    Cancel Appointment
-                  </button>
-                  {selectedEvent.status.toUpperCase() === 'DELAYED' && (
-                    <div className="alert alert-danger mb-0 py-2 small">
-                      <strong>DELAYED:</strong> {selectedEvent.delayMinutes} mins delay detected.
+
+                {/* Right Side: Payment Proof */}
+                <div className="admin-appt-modal-payment">
+                  <h6 className="fw-black uppercase small mb-3 letter-spacing-1">Payment Proof</h6>
+                  {selectedEvent.paymentImageUrl ? (
+                    <div className="flex-grow-1 d-flex flex-column">
+                      <div className="payment-proof-image-container rounded overflow-hidden border flex-grow-1 mb-2">
+                        <img 
+                          src={`${API_BASE_URL}${selectedEvent.paymentImageUrl}`} 
+                          alt="Payment Proof" 
+                          className="img-fluid cursor-pointer"
+                          onClick={() => window.open(`${API_BASE_URL}${selectedEvent.paymentImageUrl}`, '_blank')}
+                        />
+                      </div>
+                      <p className="x-small text-muted text-center mb-0">Click image to enlarge</p>
+                    </div>
+                  ) : (
+                    <div className="flex-grow-1 d-flex flex-column align-items-center justify-content-center bg-white rounded border border-dashed p-4">
+                      <div className="opacity-20 mb-3">
+                        <Clock size={48} />
+                      </div>
+                      <p className="small text-muted fw-bold uppercase letter-spacing-1 text-center">
+                        No payment proof uploaded yet
+                      </p>
                     </div>
                   )}
+                  
+                  <div className="mt-4 pt-3 border-top">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <span className="small text-muted fw-bold uppercase">Total Amount:</span>
+                      <span className="fw-black">₹{selectedEvent.totalAmount}</span>
+                    </div>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <span className="small text-muted fw-bold uppercase">Advance Paid:</span>
+                      <span className="fw-black text-success">₹{selectedEvent.amountPaid || 0}</span>
+                    </div>
+                  </div>
                 </div>
-              ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
-                <div className="pt-3">
-                  <button
-                    onClick={handleCompleteAppointment}
-                    className="btn btn-success w-100"
-                  >
-                    Complete Service
-                  </button>
-                </div>
-              ) : (
-                <div className="pt-3 text-center">
-                  <p className="small text-muted fst-italic mb-0">Appointment is {selectedEvent.status.toLowerCase()}.</p>
-                  {selectedEvent.delayMinutes > 0 && (
-                    <p className="small text-danger fw-bold mt-1">Delay: {selectedEvent.delayMinutes} mins</p>
-                  )}
-                </div>
-              )}
+              </div>
             </div>
           </div>
         </div>

@@ -60,6 +60,9 @@ public class Appointment {
     
     @Column(name = "amount_paid")
     private Double amountPaid;
+
+    @Column(name = "payment_image_url")
+    private String paymentImageUrl;
     
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "employee_id")
@@ -187,6 +190,14 @@ public class Appointment {
 
     public void setAmountPaid(Double amountPaid) {
         this.amountPaid = amountPaid;
+    }
+
+    public String getPaymentImageUrl() {
+        return paymentImageUrl;
+    }
+
+    public void setPaymentImageUrl(String paymentImageUrl) {
+        this.paymentImageUrl = paymentImageUrl;
     }
 
     public Employee getEmployee() {

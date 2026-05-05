@@ -1,11 +1,23 @@
 import apiClient from './axiosConfig';
 
-export const createAppointment = async (appointmentData) => {
-  const response = await apiClient.post('/appointments', appointmentData);
+export const createAppointment = async (apptData) => {
+  const response = await apiClient.post('/appointments', apptData);
+  return response.data;
+};
+
+export const uploadPaymentProofApi = async (id, file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await apiClient.patch(`/appointments/${id}/payment-proof`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
   return response.data;
 };
 
 export const getAllAppointments = async () => {
+
   const response = await apiClient.get('/appointments');
   return response.data;
 };
