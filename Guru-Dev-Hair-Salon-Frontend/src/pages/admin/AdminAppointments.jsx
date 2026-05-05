@@ -6,7 +6,7 @@ import { enUS } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
-import { Clock, User, Scissors, Check, X, XCircle, Loader2, Camera, Upload, RefreshCw } from 'lucide-react';
+import { Clock, User, Scissors, Check, X, XCircle, Loader2, Camera, Upload, RefreshCw, Calendar as CalendarIcon } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
 import { getAllRegularSchedules } from '../../api/scheduleApi';
@@ -14,7 +14,7 @@ import { API_BASE_URL } from '../../api/axiosConfig';
 
 
 const locales = {
-  enUS,
+  'en-US': enUS,
 }
 
 const localizer = dateFnsLocalizer({
@@ -400,81 +400,106 @@ export const AdminAppointments = () => {
               <div className="admin-appt-modal-grid">
                 {/* Left Side: Appointment Info */}
                 <div className="admin-appt-modal-details">
-                  <div className="d-flex align-items-center justify-content-between mb-3">
+                  <div className="d-flex align-items-center justify-content-between mb-4">
+                    <h4 className="small fw-black uppercase letter-spacing-1 text-muted mb-0">Customer Information</h4>
                     <span className={`admin-appt-badge ${selectedEvent.status.toUpperCase()}`}>
                       {selectedEvent.status}
                     </span>
                   </div>
 
-                  <div className="admin-appt-info-box">
-                    <div className="d-flex align-items-center gap-3 mb-3">
-                      <User size={18} className="text-muted" />
+                  <div className="admin-appt-info-box shadow-sm mb-4">
+                    <div className="d-flex align-items-center gap-3 mb-4">
+                      <div className="bg-primary-light p-2 rounded-circle">
+                        <User size={20} className="text-primary" />
+                      </div>
                       <div>
-                        <p className="fw-bold text-dark mb-0">{selectedEvent.customerName}</p>
+                        <p className="fw-bold text-dark mb-0 fs-5">{selectedEvent.customerName}</p>
                         <p className="small text-muted mb-0">{selectedEvent.phoneNumber}</p>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center gap-3 mb-3">
-                      <Clock size={18} className="text-muted" />
-                      <div>
+
+                    <div className="row g-3 mb-4">
+                      <div className="col-6">
+                        <div className="d-flex align-items-center gap-2 mb-1">
+                          <CalendarIcon size={14} className="text-muted" />
+                          <span className="x-small text-muted uppercase fw-bold">Date</span>
+                        </div>
                         <p className="fw-bold text-dark mb-0">
-                          {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMMM do, yyyy')}
+                          {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMM do, yyyy')}
                         </p>
-                        <p className="small text-muted mb-0">{selectedEvent.timeSlot}</p>
+                      </div>
+                      <div className="col-6">
+                        <div className="d-flex align-items-center gap-2 mb-1">
+                          <Clock size={14} className="text-muted" />
+                          <span className="x-small text-muted uppercase fw-bold">Time Slot</span>
+                        </div>
+                        <p className="fw-bold text-dark mb-0">{selectedEvent.timeSlot}</p>
                       </div>
                     </div>
-                    <div className="d-flex align-items-start gap-3">
-                      <Scissors size={18} className="text-muted mt-1" />
-                      <div className="flex-grow-1">
-                        <p className="fw-bold text-dark mb-1">
-                          {selectedEvent.services?.map(s => s.name).join(' + ') || 'Generic Service'}
-                        </p>
-                        <div className="d-flex flex-wrap gap-1 mb-2">
-                          {selectedEvent.services?.map((s, idx) => (
-                            <span key={idx} className="admin-appt-service-tag">
-                              {s.name} (₹{s.price})
-                            </span>
-                          ))}
+
+                    <div className="border-top pt-3 mt-3">
+                      <div className="d-flex align-items-start gap-3">
+                        <div className="bg-secondary-light p-2 rounded-circle mt-1">
+                          <Scissors size={18} className="text-secondary" />
                         </div>
-                        <div className="d-flex align-items-center justify-content-between">
-                           <p className="small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
-                           {selectedEvent.employee && (
-                             <p className="small fw-bold text-dark mb-0">
-                               Stylist: {selectedEvent.employee.name}
-                             </p>
-                           )}
+                        <div className="flex-grow-1">
+                          <span className="x-small text-muted uppercase fw-bold d-block mb-2">Services Requested</span>
+                          <div className="d-flex flex-wrap gap-2 mb-3">
+                            {selectedEvent.services?.map((s, idx) => (
+                              <span key={idx} className="admin-appt-service-tag shadow-sm py-1 px-3">
+                                {s.name} <span className="text-primary fw-bold ml-1">₹{s.price}</span>
+                              </span>
+                            ))}
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between bg-white p-2 rounded border">
+                             <div className="d-flex align-items-center gap-2">
+                               <div className="bg-light p-1 rounded">
+                                 <RefreshCw size={12} className="text-muted" />
+                               </div>
+                               <p className="small text-muted mb-0">{selectedEvent.branch}'s Salon</p>
+                             </div>
+                             {selectedEvent.employee && (
+                               <div className="d-flex align-items-center gap-2">
+                                 <div className="bg-success-light p-1 rounded">
+                                   <User size={12} className="text-success" />
+                                 </div>
+                                 <p className="small fw-bold text-dark mb-0">
+                                   {selectedEvent.employee.name}
+                                 </p>
+                               </div>
+                             )}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="admin-appt-actions mt-4">
+                  <div className="admin-appt-actions mt-2">
                     {selectedEvent.status.toUpperCase() === 'PENDING' ? (
-                      <div className="row g-2">
-                        <div className="col-6">
-                          <button
-                            onClick={() => handleStatusUpdate('Rejected')}
-                            className="btn admin-appt-btn-reject"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                        <div className="col-6">
-                          <button
-                            onClick={() => handleStatusUpdate('Confirmed')}
-                            className="btn admin-appt-btn-confirm"
-                          >
-                            Accept
-                          </button>
-                        </div>
+                      <div className="d-flex gap-3">
+                        <button
+                          onClick={() => handleStatusUpdate('Rejected')}
+                          className="btn admin-appt-btn-reject flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                        >
+                          <XCircle size={18} />
+                          Reject
+                        </button>
+                        <button
+                          onClick={() => handleStatusUpdate('Confirmed')}
+                          className="btn admin-appt-btn-confirm flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                        >
+                          <Check size={18} />
+                          Confirm Booking
+                        </button>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
-                      <div className="d-flex flex-column gap-2">
+                      <div className="d-flex flex-column gap-3">
                         <button
                           onClick={handleStartAppointment}
-                          className="btn btn-primary w-100 fw-bold py-2"
+                          className="btn btn-primary w-100 fw-bold py-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
                         >
-                          Start Service
+                          <Clock size={20} />
+                          START SERVICE NOW
                         </button>
                         <button
                           onClick={() => {
@@ -482,193 +507,238 @@ export const AdminAppointments = () => {
                               handleStatusUpdate('Cancelled');
                             }
                           }}
-                          className="btn admin-appt-btn-reject w-100"
+                          className="btn btn-link text-danger w-100 text-decoration-none fw-bold small"
                         >
                           Cancel Appointment
                         </button>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
-                      <button
-                        onClick={handleCompleteAppointment}
-                        className="btn btn-success w-100 fw-bold py-2"
-                      >
-                        Complete Service
-                      </button>
+                      <div className="bg-primary-light p-3 rounded border border-primary-subtle text-center">
+                        <Loader2 size={24} className="animate-spin text-primary mb-2 mx-auto" />
+                        <p className="fw-bold text-primary mb-0">Service is currently In Progress</p>
+                        <p className="x-small text-primary-emphasis mb-0">Use the completion form below</p>
+                      </div>
                     ) : (
-                      <div className="text-center bg-light rounded py-2">
-                        <p className="small text-muted fst-italic mb-0 uppercase fw-black">Appointment {selectedEvent.status.toLowerCase()}</p>
+                      <div className="text-center bg-light rounded-pill py-3 border">
+                        <p className="small text-muted uppercase fw-black mb-0 letter-spacing-2">
+                          {selectedEvent.status}
+                        </p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Right Side: Payment Proof */}
-                <div className="admin-appt-modal-payment">
-                  <h6 className="fw-black uppercase small mb-3 letter-spacing-1">Payment Proof</h6>
-                  {selectedEvent.paymentImageUrl ? (
-                    <div className="flex-grow-1 d-flex flex-column">
-                      <div className="payment-proof-image-container rounded overflow-hidden border flex-grow-1 mb-2">
+                <div className="admin-appt-modal-payment border-start">
+                  <div className="d-flex align-items-center justify-content-between mb-4">
+                    <h6 className="fw-black uppercase small mb-0 letter-spacing-1">Payment Verification</h6>
+                    <div className={`badge ${selectedEvent.amountPaid > 0 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} border rounded-pill px-3`}>
+                      {selectedEvent.amountPaid > 0 ? 'Advance Paid' : 'Pending Payment'}
+                    </div>
+                  </div>
+
+                  <div className="flex-grow-1 d-flex flex-column">
+                    {selectedEvent.paymentImageUrl ? (
+                      <div className="payment-proof-image-container rounded-4 overflow-hidden border shadow-sm flex-grow-1 mb-3 position-relative bg-white">
                         <img 
                           src={`${API_BASE_URL}${selectedEvent.paymentImageUrl}`} 
                           alt="Payment Proof" 
                           className="img-fluid cursor-pointer"
+                          style={{ objectFit: 'contain', width: '100%', height: '100%' }}
                           onClick={() => window.open(`${API_BASE_URL}${selectedEvent.paymentImageUrl}`, '_blank')}
                         />
+                        <div className="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white p-2 text-center x-small backdrop-blur">
+                          Click to view full size
+                        </div>
                       </div>
-                      <p className="x-small text-muted text-center mb-0">Click image to enlarge</p>
-                    </div>
-                  ) : (
-                    <div className="flex-grow-1 d-flex flex-column align-items-center justify-content-center bg-white rounded border border-dashed p-4">
-                      <div className="opacity-20 mb-3">
-                        <Clock size={48} />
+                    ) : (
+                      <div className="flex-grow-1 d-flex flex-column align-items-center justify-content-center bg-white rounded-4 border border-dashed p-5 shadow-inner mb-3">
+                        <div className="bg-light p-4 rounded-circle mb-3">
+                          <Upload size={32} className="text-muted opacity-50" />
+                        </div>
+                        <p className="small text-muted fw-bold uppercase letter-spacing-1 text-center mb-0">
+                          No payment proof<br/>uploaded
+                        </p>
                       </div>
-                      <p className="small text-muted fw-bold uppercase letter-spacing-1 text-center">
-                        No payment proof uploaded yet
-                      </p>
-                    </div>
-                  )}
-                  
-                  <div className="mt-4 pt-3 border-top">
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span className="small text-muted fw-bold uppercase">Total Amount:</span>
-                      <span className="fw-black">₹{selectedEvent.totalAmount}</span>
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center">
-                      <span className="small text-muted fw-bold uppercase">Advance Paid:</span>
-                      <span className="fw-black text-success">₹{selectedEvent.amountPaid || 0}</span>
+                    )}
+                    
+                    <div className="bg-white p-4 rounded-4 shadow-sm border mt-auto">
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span className="small text-muted fw-bold uppercase">Total Bill:</span>
+                        <span className="fs-5 fw-black text-dark">₹{selectedEvent.totalAmount}</span>
+                      </div>
+                      <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span className="small text-muted fw-bold uppercase">Paid Advance:</span>
+                        <span className="fs-5 fw-black text-success">₹{selectedEvent.amountPaid || 0}</span>
+                      </div>
+                      {selectedEvent.amountPaid < selectedEvent.totalAmount && (
+                        <div className="d-flex justify-content-between align-items-center pt-2">
+                          <span className="x-small text-muted fw-bold uppercase">Balance Due:</span>
+                          <span className="x-small fw-black text-danger">₹{selectedEvent.totalAmount - (selectedEvent.amountPaid || 0)}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
-              {selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
-                <div className="pt-3">
-                  {!showPhotoUpload ? (
-                    <button
-                      onClick={() => setShowPhotoUpload(true)}
-                      className="btn btn-success w-100"
-                    >
-                      Complete Service
-                    </button>
-                  ) : (
-                    <div className="photo-upload-form mt-2 border p-3 rounded bg-light">
-                      <p className="small fw-bold text-dark mb-2">Service Photo (Optional)</p>
-                      
-                      {isCameraActive ? (
-                        <div className="mb-3">
-                          <div className="position-relative rounded overflow-hidden border bg-dark" style={{ height: '250px' }}>
-                            <video 
-                              ref={videoRef} 
-                              autoPlay 
-                              playsInline 
-                              className="w-100 h-100 object-fit-cover"
-                            />
-                            <div className="position-absolute bottom-0 start-0 end-0 p-2 d-flex justify-content-center gap-2 bg-dark-50">
-                              <button 
-                                onClick={takeSnapshot}
-                                className="btn btn-sm btn-primary d-flex align-items-center gap-1"
-                              >
-                                <Camera size={14} />
-                                Snapshot
-                              </button>
-                              <button 
-                                onClick={stopCamera}
-                                className="btn btn-sm btn-outline-light d-flex align-items-center gap-1"
-                              >
-                                <X size={14} />
-                                Close
-                              </button>
+
+              {/* Completion Form / Service Result */}
+              <div className="p-4 border-top bg-white">
+                {selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
+                  <div className="photo-upload-container">
+                    {!showPhotoUpload ? (
+                      <button
+                        onClick={() => setShowPhotoUpload(true)}
+                        className="btn btn-success w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
+                      >
+                        <Check size={20} />
+                        COMPLETE & CLOSE APPOINTMENT
+                      </button>
+                    ) : (
+                      <div className="photo-upload-form border-0 p-0">
+                        <div className="d-flex align-items-center justify-content-between mb-3">
+                          <h6 className="fw-bold text-dark mb-0">Service Completion Details</h6>
+                          <button 
+                            onClick={() => setShowPhotoUpload(false)}
+                            className="btn btn-sm btn-link text-muted text-decoration-none"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                        
+                        <div className="bg-light p-4 rounded-4 border mb-4">
+                          <p className="small fw-bold text-muted mb-3 uppercase letter-spacing-1 text-center">Capture or Upload After-Service Photo</p>
+                          
+                          {isCameraActive ? (
+                            <div className="mb-0">
+                              <div className="position-relative rounded-4 overflow-hidden border-4 border-white shadow bg-dark" style={{ height: '350px' }}>
+                                <video 
+                                  ref={videoRef} 
+                                  autoPlay 
+                                  playsInline 
+                                  className="w-100 h-100 object-fit-cover"
+                                />
+                                <div className="position-absolute bottom-0 start-0 end-0 p-3 d-flex justify-content-center gap-3 bg-gradient-to-t from-black-70">
+                                  <button 
+                                    onClick={takeSnapshot}
+                                    className="btn btn-primary rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-lg"
+                                  >
+                                    <Camera size={18} />
+                                    Capture Photo
+                                  </button>
+                                  <button 
+                                    onClick={stopCamera}
+                                    className="btn btn-dark rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-lg"
+                                  >
+                                    <X size={18} />
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                              <canvas ref={canvasRef} style={{ display: 'none' }} />
                             </div>
-                          </div>
-                          <canvas ref={canvasRef} style={{ display: 'none' }} />
-                        </div>
-                      ) : photoPreview ? (
-                        <div className="mb-3 position-relative">
-                          <img 
-                            src={photoPreview} 
-                            alt="Service preview" 
-                            className="img-fluid rounded border" 
-                            style={{ maxHeight: '200px', width: '100%', objectFit: 'cover' }} 
-                          />
-                          <button 
-                            onClick={() => { setServicePhoto(null); setPhotoPreview(null); }}
-                            className="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="d-flex flex-column gap-2 mb-3">
-                          <button 
-                            onClick={startCamera}
-                            className="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2"
-                          >
-                            <Camera size={18} />
-                            <span>Capture Live Photo</span>
-                          </button>
-                          <label className="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2">
-                            <input 
-                              type="file" 
-                              accept=".jpg, .jpeg" 
-                              onChange={handlePhotoChange} 
-                              hidden 
-                            />
-                            <Upload size={18} />
-                            <span>Upload JPG Only</span>
-                          </label>
-                          <p className="text-center x-small text-muted mb-0" style={{ fontSize: '0.65rem' }}>
-                            Supported format: JPG/JPEG
-                          </p>
-                        </div>
-                      )}
-
-                      <div className="d-flex gap-2">
-                        <button
-                          onClick={() => { setShowPhotoUpload(false); setServicePhoto(null); setPhotoPreview(null); }}
-                          className="btn btn-outline-secondary flex-grow-1"
-                          disabled={isSubmitting}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleCompleteAppointment}
-                          className="btn btn-success flex-grow-1 d-flex align-items-center justify-content-center gap-2"
-                          disabled={isSubmitting}
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <Loader2 size={16} className="animate-spin" />
-                              Completing...
-                            </>
+                          ) : photoPreview ? (
+                            <div className="mb-0 position-relative">
+                              <img 
+                                src={photoPreview} 
+                                alt="Service preview" 
+                                className="img-fluid rounded-4 border-4 border-white shadow w-100" 
+                                style={{ maxHeight: '350px', objectFit: 'cover' }} 
+                              />
+                              <div className="position-absolute top-0 end-0 p-3">
+                                <button 
+                                  onClick={() => { setServicePhoto(null); setPhotoPreview(null); }}
+                                  className="btn btn-danger btn-sm rounded-circle shadow-lg p-2"
+                                >
+                                  <X size={20} />
+                                </button>
+                              </div>
+                            </div>
                           ) : (
-                            'Submit & Complete'
+                            <div className="row g-3">
+                              <div className="col-md-6">
+                                <button 
+                                  onClick={startCamera}
+                                  className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-primary-subtle hover-bg-primary-light transition-all"
+                                >
+                                  <div className="bg-primary-light p-3 rounded-circle text-primary">
+                                    <Camera size={32} />
+                                  </div>
+                                  <span className="fw-bold text-primary">Use Live Camera</span>
+                                </button>
+                              </div>
+                              <div className="col-md-6">
+                                <label className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-secondary-subtle hover-bg-secondary-light transition-all cursor-pointer">
+                                  <input 
+                                    type="file" 
+                                    accept=".jpg, .jpeg" 
+                                    onChange={handlePhotoChange} 
+                                    hidden 
+                                  />
+                                  <div className="bg-secondary-light p-3 rounded-circle text-secondary">
+                                    <Upload size={32} />
+                                  </div>
+                                  <span className="fw-bold text-secondary">Upload from Device</span>
+                                </label>
+                              </div>
+                            </div>
                           )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="pt-3 text-center">
-                  <p className="small text-muted fst-italic mb-2">Appointment is {selectedEvent.status.toLowerCase()}.</p>
-                  
-                  {selectedEvent.servicePhoto && (
-                    <div className="mb-3">
-                      <p className="small fw-bold text-dark text-start mb-1">Service Result:</p>
-                      <img 
-                        src={`http://localhost:8080${selectedEvent.servicePhoto}`} 
-                        alt="Service Result" 
-                        className="img-fluid rounded border shadow-sm"
-                        style={{ maxHeight: '250px', width: '100%', objectFit: 'cover' }}
-                        onError={(e) => e.target.style.display = 'none'}
-                      />
-                    </div>
-                  )}
+                        </div>
 
-                  {selectedEvent.delayMinutes > 0 && (
-                    <p className="small text-danger fw-bold mt-1">Delay: {selectedEvent.delayMinutes} mins</p>
-                  )}
-                </div>
-              )}
+                        <div className="d-flex gap-3">
+                          <button
+                            onClick={handleCompleteAppointment}
+                            className="btn btn-success btn-lg flex-grow-1 fw-black py-3 rounded-4 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                            disabled={isSubmitting}
+                          >
+                            {isSubmitting ? (
+                              <>
+                                <Loader2 size={24} className="animate-spin" />
+                                PROCESSING...
+                              </>
+                            ) : (
+                              <>
+                                <Check size={24} />
+                                FINALIZE APPOINTMENT
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="service-result-section">
+                    {selectedEvent.servicePhoto && (
+                      <div className="mb-0">
+                        <div className="d-flex align-items-center gap-2 mb-3">
+                           <div className="bg-success-light p-1 rounded">
+                             <Check size={14} className="text-success" />
+                           </div>
+                           <h6 className="fw-bold text-dark mb-0">Service Result Photo</h6>
+                        </div>
+                        <div className="rounded-4 overflow-hidden border-4 border-light shadow-sm bg-light">
+                          <img 
+                            src={`${API_BASE_URL}${selectedEvent.servicePhoto}`} 
+                            alt="Service Result" 
+                            className="img-fluid w-100"
+                            style={{ maxHeight: '400px', objectFit: 'cover' }}
+                            onError={(e) => e.target.parentElement.style.display = 'none'}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedEvent.delayMinutes > 0 && (
+                      <div className="mt-3 bg-danger-light p-2 rounded-pill text-center border border-danger-subtle">
+                        <p className="small text-danger fw-black uppercase mb-0 letter-spacing-1">
+                          Record Delay: {selectedEvent.delayMinutes} Minutes
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
