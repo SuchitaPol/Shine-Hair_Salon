@@ -65,8 +65,8 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -78,9 +78,12 @@
   background-color: var(--bg-white);
   border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 850px;
+  max-width: 900px;
+  max-height: 90vh;
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
 }
 
 .admin-appt-modal-header {
@@ -89,15 +92,19 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
+  background-color: var(--bg-white);
 }
 
 .admin-appt-modal-body {
   padding: 0;
+  overflow-y: auto;
+  flex-grow: 1;
 }
 
 .admin-appt-modal-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.2fr 0.8fr;
   min-height: 450px;
 }
 
@@ -113,6 +120,15 @@
   flex-direction: column;
 }
 
+.admin-appt-modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid var(--bg-alt);
+  background-color: var(--bg-white);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 @media (max-width: 768px) {
   .admin-appt-modal-grid {
     grid-template-columns: 1fr;
@@ -124,14 +140,13 @@
   .admin-appt-modal-card {
     max-width: 100%;
     margin: 10px;
+    max-height: 95vh;
   }
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
 /* Custom Scrollbar for Modal Body */
 .admin-appt-modal-body::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .admin-appt-modal-body::-webkit-scrollbar-track {
@@ -139,26 +154,50 @@
 }
 
 .admin-appt-modal-body::-webkit-scrollbar-thumb {
-  background: var(--bg-alt);
+  background: #cbd5e1;
   border-radius: 10px;
+  border: 2px solid var(--bg-main);
 }
 
 .admin-appt-modal-body::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: #94a3b8;
 }
 
 .admin-appt-badge {
   font-family: 'Outfit', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: 50px;
+  letter-spacing: 0.5px;
 }
 
 .admin-appt-badge.PENDING { background-color: var(--status-pending-bg); color: var(--status-pending-text); border: 1px solid var(--status-pending-border); }
 .admin-appt-badge.CONFIRMED { background-color: var(--status-confirmed-bg); color: var(--status-confirmed-text); border: 1px solid var(--status-confirmed-border); }
 .admin-appt-badge.REJECTED, .admin-appt-badge.CANCELLED { background-color: var(--status-rejected-bg); color: var(--status-rejected-text); border: 1px solid var(--status-rejected-border); }
+
+/* Custom Utility Classes for Admin Appointments */
+.fw-black { font-weight: 900 !important; }
+.uppercase { text-transform: uppercase !important; }
+.letter-spacing-1 { letter-spacing: 1px !important; }
+.letter-spacing-2 { letter-spacing: 2px !important; }
+.x-small { font-size: 0.7rem !important; }
+.fs-5 { font-size: 1.25rem !important; }
+
+.bg-primary-light { background-color: rgba(168, 50, 40, 0.1) !important; }
+.bg-secondary-light { background-color: rgba(107, 114, 128, 0.1) !important; }
+.bg-success-light { background-color: rgba(16, 185, 129, 0.1) !important; }
+.bg-danger-light { background-color: rgba(239, 68, 68, 0.1) !important; }
+
+.backdrop-blur { backdrop-filter: blur(4px); }
+.shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); }
+.rounded-4 { border-radius: 1rem !important; }
+
+.hover-bg-primary-light:hover { background-color: rgba(168, 50, 40, 0.05) !important; }
+.hover-bg-secondary-light:hover { background-color: rgba(107, 114, 128, 0.05) !important; }
+
+.transition-all { transition: all 0.3s ease; }
 
 .admin-appt-info-box {
   background-color: var(--bg-main);

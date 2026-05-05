@@ -10,6 +10,7 @@ import { Contact } from "../pages/customer/Contact";
 import { MyBookings } from "../pages/customer/MyBookings";
 import { AdminDashboard } from "../pages/admin/AdminDashboard";
 import { AdminAppointments } from "../pages/admin/AdminAppointments";
+import { AdminCustomerHistory } from "../pages/admin/AdminCustomerHistory";
 import { AdminServices } from "../pages/admin/AdminServices";
 import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
@@ -98,6 +99,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: AdminDashboard },
           { path: "appointments", Component: AdminAppointments },
+          { path: "customers", Component: AdminCustomerHistory },
           { path: "services", Component: AdminServices },
           { path: "employees", Component: AdminEmployees },
           { path: "schedules", Component: AdminSchedules },

@@ -55,6 +55,30 @@
   font-weight: 900;
 }
 
+.admin-layout-wrapper .admin-sidebar nav {
+  overflow-y: auto;
+  min-height: 0;
+  flex-grow: 1;
+}
+
+/* Custom Scrollbar for Sidebar */
+.admin-layout-wrapper .admin-sidebar nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-layout-wrapper .admin-sidebar nav::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-layout-wrapper .admin-sidebar nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.admin-layout-wrapper .admin-sidebar nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 .admin-layout-wrapper .admin-nav-item {
   display: flex;
   align-items: center;
