@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/appointments")
@@ -24,6 +25,13 @@ public class AppointmentController {
     @PostMapping
     public ResponseEntity<AppointmentResponseDto> createAppointment(@Valid @RequestBody AppointmentRequestDto requestDto) {
         return ResponseEntity.ok(appointmentService.createAppointment(requestDto));
+    }
+
+    @PatchMapping("/{id}/payment-proof")
+    public ResponseEntity<AppointmentResponseDto> uploadPaymentProof(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(appointmentService.uploadPaymentProof(id, file));
     }
 
     @GetMapping

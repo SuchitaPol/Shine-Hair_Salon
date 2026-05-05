@@ -24,7 +24,7 @@ import confetti from 'canvas-confetti';
 
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllEmployees } from '../../api/employeeApi';
-import { createAppointment, getAllAppointments } from '../../api/appointmentApi';
+import { createAppointment, getAllAppointments, uploadPaymentProofApi } from '../../api/appointmentApi';
 import { getAvailableSlots } from '../../api/scheduleApi';
 import '../../styles/pages/customer/Booking.css';
 
@@ -69,6 +69,12 @@ export const Booking = () => {
   const [availableSlots, setAvailableSlots] = useState([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [isEmployeeDropdownOpen, setIsEmployeeDropdownOpen] = useState(false);
+
+  // New Payment Proof State
+  const [paymentFile, setPaymentFile] = useState(null);
+  const [paymentPreview, setPaymentPreview] = useState(null);
+  const [createdAppointmentId, setCreatedAppointmentId] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   // Sync state to sessionStorage
   useEffect(() => {
@@ -275,8 +281,9 @@ export const Booking = () => {
           employeeId: selectedEmployeeId ? parseInt(selectedEmployeeId) : null
         };
         const saved = await createAppointment(newApptRequest);
+        setCreatedAppointmentId(saved.id);
         bookAppointment(saved);
-        setSearchParams({ step: 'success' }, { replace: true });
+        setSearchParams({ step: '6' }); // Go to payment proof step
       } catch (err) {
         console.error('Booking failed:', err);
         const data = err.response?.data;
@@ -304,12 +311,37 @@ export const Booking = () => {
     }
   };
 
+  const handlePaymentProofSubmit = async (e) => {
+    e.preventDefault();
+    if (!paymentFile || !createdAppointmentId) return;
+
+    setIsUploading(true);
+    try {
+      await uploadPaymentProofApi(createdAppointmentId, paymentFile);
+      setSearchParams({ step: 'success' }, { replace: true });
+    } catch (err) {
+      console.error('Payment proof upload failed:', err);
+      setBookingError('Failed to upload payment proof. Please try again.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setPaymentFile(file);
+      setPaymentPreview(URL.createObjectURL(file));
+    }
+  };
+
   const steps = [
     { num: 1, title: 'Branch', icon: MapPin },
     { num: 2, title: 'Services', icon: Scissors },
     { num: 3, title: 'Schedule', icon: CalendarIcon },
     { num: 4, title: 'Details', icon: User },
     { num: 5, title: 'Payment', icon: ShieldCheck },
+    { num: 6, title: 'Proof', icon: CheckCircle2 },
   ];
 
   // Animation variants
@@ -1084,6 +1116,75 @@ export const Booking = () => {
                           )}
                         </button>
                       </div>
+                    </div>
+                  </motion.div>
+                )}
+                {/* Step 6: Payment Proof Upload */}
+                {step === '6' && (
+                  <motion.div
+                    key="step6"
+                    variants={pageVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="text-center"
+                  >
+                    <div className="d-flex align-items-center gap-3 mb-4 text-start">
+                      <h2 className="fw-black h5 mb-0 uppercase">UPLOAD PAYMENT PROOF</h2>
+                    </div>
+
+                    <div className="booking-request-container py-5">
+                      <div className="mb-4">
+                        <div className="upload-payment-icon-wrapper mb-3">
+                          <CheckCircle2 size={48} className="text-success" />
+                        </div>
+                        <h3 className="h5 fw-black uppercase mb-2">BOOKING CREATED!</h3>
+                        <p className="text-muted small fw-bold uppercase letter-spacing-1">
+                          PLEASE UPLOAD A SCREENSHOT OF YOUR PAYMENT TO FINALIZE.
+                        </p>
+                      </div>
+
+                      <form onSubmit={handlePaymentProofSubmit}>
+                        <div className="mb-4">
+                          <label className="booking-payment-upload-label w-100">
+                            <input 
+                              type="file" 
+                              accept="image/*" 
+                              onChange={handleFileChange} 
+                              className="d-none"
+                              required
+                            />
+                            {paymentPreview ? (
+                              <div className="payment-preview-container">
+                                <img src={paymentPreview} alt="Payment Proof" className="payment-preview-img" />
+                                <div className="payment-preview-overlay">
+                                  <Sparkles size={24} />
+                                  <span>CHANGE IMAGE</span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="payment-upload-placeholder">
+                                <QrCode size={48} className="opacity-20 mb-2" />
+                                <span className="fw-black uppercase small">TAP TO UPLOAD SCREENSHOT</span>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={!paymentFile || isUploading}
+                          className="btn booking-btn-primary w-100 py-3 uppercase fw-black letter-spacing-2"
+                        >
+                          {isUploading ? (
+                            <>
+                              <Loader2 className="me-2 animate-spin" size={20} /> UPLOADING...
+                            </>
+                          ) : (
+                            'FINALIZE BOOKING'
+                          )}
+                        </button>
+                      </form>
                     </div>
                   </motion.div>
                 )}
