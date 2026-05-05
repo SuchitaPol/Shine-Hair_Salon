@@ -41,9 +41,11 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.startAppointment(id));
     }
 
-    @PatchMapping("/{id}/complete")
-    public ResponseEntity<AppointmentResponseDto> completeAppointment(@PathVariable Long id) {
-        return ResponseEntity.ok(appointmentService.completeAppointment(id));
+    @PatchMapping(value = "/{id}/complete", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AppointmentResponseDto> completeAppointment(
+            @PathVariable Long id,
+            @RequestPart(value = "file", required = false) org.springframework.web.multipart.MultipartFile file) {
+        return ResponseEntity.ok(appointmentService.completeAppointment(id, file));
     }
 
     @GetMapping("/phone/{phoneNumber}")

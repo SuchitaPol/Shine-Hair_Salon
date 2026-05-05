@@ -34,7 +34,7 @@ export const CustomerLayout = () => {
       let maxEnd = "00:00:00";
 
       activeSchedules.forEach(s => {
-        s.shifts.forEach(shift => {
+        s.shifts?.forEach(shift => {
           if (shift.startTime < minStart) minStart = shift.startTime;
           if (shift.endTime > maxEnd) maxEnd = shift.endTime;
         });

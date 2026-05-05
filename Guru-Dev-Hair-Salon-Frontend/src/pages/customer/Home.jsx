@@ -21,6 +21,10 @@ export const Home = () => {
   const activeAds = ads.filter(ad => ad.active);
   const navigate = useNavigate();
 
+  const handleSelectStudio = (branchId) => {
+    navigate('/booking', { state: { selectedBranch: branchId } });
+  };
+
   const [studios, setStudios] = React.useState([
     {
       id: 'Men',
