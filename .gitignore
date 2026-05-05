@@ -10,4 +10,5 @@ bin/
 Thumbs.db
 node_modules/
 dist/
+uploads/
 Booking.jsx.before_pull
