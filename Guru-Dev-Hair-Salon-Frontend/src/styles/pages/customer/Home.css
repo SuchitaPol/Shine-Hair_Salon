@@ -64,16 +64,16 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .home-page-wrapper .home-hero-title {
   font-size: clamp(2.5rem, 8vw, 4.2rem);
   font-weight: 900;
   /* Extra bold */
-  line-height: 0.95;
+  line-height: 1.1;
   color: var(--text-primary);
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
   letter-spacing: -0.04em;
 }
 
@@ -85,8 +85,8 @@
   font-size: 1.05rem;
   color: var(--text-secondary);
   max-width: 550px;
-  margin-bottom: 1.5rem;
-  line-height: 1.5;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
   font-weight: 500;
 }
 
@@ -262,6 +262,70 @@
 .home-ad-banner:hover .home-ad-overlay {
   opacity: 1;
 }
+
+/* Contained Premium Ad Styles */
+.premium-contained-ad {
+  height: 80vh;
+  min-height: 450px;
+  width: 100%;
+  border: 1px solid var(--bg-alt);
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.full-width-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel-indicators-overlay {
+  position: absolute;
+  bottom: 25px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+
+/* Carousel Indicators */
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  padding: 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.carousel-dot.active {
+  background: white;
+  width: 35px;
+  border-radius: 10px;
+  border-color: white;
+}
+
+@media (max-width: 768px) {
+  .premium-contained-ad {
+    height: 65vh;
+    min-height: 380px;
+  }
+  
+  .display-4 {
+    font-size: 2rem !important;
+  }
+  
+  .home-ad-overlay h3 {
+    font-size: 1.6rem !important;
+  }
+}
+
+.home-ad-banner-wrapper {
+  position: relative;
+}
+
 
 /* Featured Services */
 .home-page-wrapper .home-featured-services {

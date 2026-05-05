@@ -22,8 +22,15 @@ public class Advertisement {
     @Column(nullable = false, length = 1000)
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AdType type = AdType.IMAGE;
+
     @Column
-    private String imageUrl;
+    private String mediaUrl;
+
+    @Column
+    private LocalDateTime expiryDate;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -63,12 +70,30 @@ public class Advertisement {
         this.description = description;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+
+
+    public AdType getType() {
+        return type;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setType(AdType type) {
+        this.type = type;
+    }
+
+    public String getMediaUrl() {
+        return mediaUrl;
+    }
+
+    public void setMediaUrl(String mediaUrl) {
+        this.mediaUrl = mediaUrl;
+    }
+
+    public LocalDateTime getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDateTime expiryDate) {
+        this.expiryDate = expiryDate;
     }
 
     public boolean isActive() {
