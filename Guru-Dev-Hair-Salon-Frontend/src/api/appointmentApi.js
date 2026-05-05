@@ -20,8 +20,16 @@ export const startAppointmentApi = async (id) => {
   return response.data;
 };
 
-export const completeAppointmentApi = async (id) => {
-  const response = await apiClient.patch(`/appointments/${id}/complete`);
+export const completeAppointmentApi = async (id, file) => {
+  const formData = new FormData();
+  if (file) {
+    formData.append('file', file);
+  }
+  const response = await apiClient.patch(`/appointments/${id}/complete`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
   return response.data;
 };
 

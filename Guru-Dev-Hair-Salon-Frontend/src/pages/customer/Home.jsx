@@ -31,6 +31,9 @@ export const Home = () => {
   const [currentAdIdx, setCurrentAdIdx] = React.useState(0);
   const navigate = useNavigate();
 
+  const handleSelectStudio = (branchId) => {
+    navigate('/booking', { state: { selectedBranch: branchId } });
+  };
   // Carousel Logic
   React.useEffect(() => {
     if (activeAds.length <= 2) return;

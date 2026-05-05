@@ -93,6 +93,26 @@
 
 .admin-appt-modal-body {
   padding: 30px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* Custom Scrollbar for Modal Body */
+.admin-appt-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-appt-modal-body::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+.admin-appt-modal-body::-webkit-scrollbar-thumb {
+  background: var(--bg-alt);
+  border-radius: 10px;
+}
+
+.admin-appt-modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .admin-appt-badge {

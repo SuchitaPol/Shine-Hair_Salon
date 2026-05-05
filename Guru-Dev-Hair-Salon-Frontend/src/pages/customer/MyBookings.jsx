@@ -17,7 +17,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import '../../styles/pages/customer/MyBookings.css';
+import '@/styles/pages/customer/MyBookings.css';
 
 // Floating particle component for background animation
 const FloatingParticles = () => {
@@ -152,9 +152,9 @@ export const MyBookings = () => {
     switch (status.toUpperCase()) {
       case 'PENDING': return { label: 'Pending', color: 'status-pending', icon: <Clock size={14} /> };
       case 'CONFIRMED': return { label: 'Confirmed', color: 'status-confirmed', icon: <Sparkles size={14} /> };
-      case 'DELAYED': return { label: 'Delayed', color: 'bg-danger text-white', icon: <AlertCircle size={14} /> };
-      case 'IN_PROGRESS': return { label: 'In Progress', color: 'status-confirmed', icon: <Loader2 size={14} className="animate-spin" /> };
-      case 'COMPLETED': return { label: 'Completed', color: 'status-default', icon: <Check size={14} /> };
+      case 'DELAYED': return { label: 'Delayed', color: 'status-delayed', icon: <AlertCircle size={14} /> };
+      case 'IN_PROGRESS': return { label: 'In Progress', color: 'status-in-progress', icon: <Loader2 size={14} className="animate-spin" /> };
+      case 'COMPLETED': return { label: 'Completed', color: 'status-completed', icon: <Check size={14} /> };
       case 'REJECTED': return { label: 'Rejected', color: 'status-rejected', icon: <X size={14} /> };
       case 'CANCELLED': return { label: 'Cancelled', color: 'status-cancelled', icon: <X size={14} /> };
       default: return { label: status, color: 'status-default', icon: <Info size={14} /> };
@@ -168,9 +168,36 @@ export const MyBookings = () => {
 
   return (
     <div className="my-bookings-page-wrapper">
+      <style>{`
+        .my-bookings-page-wrapper {
+          background-color: #F2F2F0 !important;
+          min-height: 100vh;
+          padding: 40px 0 !important;
+        }
+        .my-bookings-card {
+          background-color: white !important;
+          border-radius: 16px !important;
+          border: 1px solid #eee !important;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+          margin-bottom: 20px;
+        }
+        .my-bookings-title {
+          color: #2E2E2E !important;
+          font-weight: 900 !important;
+        }
+        .my-bookings-search-group {
+          display: flex !important;
+          background-color: white !important;
+          padding: 8px 8px 8px 20px !important;
+          max-width: 800px !important;
+          margin: 0 auto !important;
+          border-radius: 8px !important;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+        }
+      `}</style>
       <FloatingParticles />
 
-      <div className="container position-relative" style={{ maxWidth: '900px' }}>
+      <div className="container position-relative" style={{ maxWidth: '1400px' }}>
 
         {/* Header Section */}
         <motion.div
@@ -179,7 +206,6 @@ export const MyBookings = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <span className="my-bookings-badge">Customer Portal</span>
           <h1 className="display-4 fw-bold mb-3 my-bookings-title">Manage Your Bookings</h1>
           <p className="my-bookings-lead">
             Find your upcoming and past appointments by entering your registered phone number.
@@ -218,102 +244,105 @@ export const MyBookings = () => {
         {/* Bookings List */}
         <AnimatePresence mode="wait">
           {bookings.length > 0 ? (
-            <motion.div
-              className="d-grid gap-3 px-3"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              key="bookings-list"
-            >
-              <div className="d-flex align-items-center justify-content-between mb-2">
+            <div key="bookings-container">
+              <div className="d-flex align-items-center justify-content-between mb-4 px-3">
                 <h3 className="h5 fw-bold text-dark mb-0">Found {bookings.length} Bookings</h3>
                 <span className="text-muted small">Most recent first</span>
               </div>
-              {bookings.map((booking) => {
-                const status = getStatusInfo(booking.status);
-                const date = parse(booking.appointmentDate, 'yyyy-MM-dd', new Date());
+              <motion.div
+                className={`row g-4 px-3 ${bookings.length > 1 ? 'row-cols-1 row-cols-lg-2' : 'row-cols-1'}`}
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                key="bookings-list"
+              >
+                {bookings.map((booking) => {
+                  const status = getStatusInfo(booking.status);
+                  const date = parse(booking.appointmentDate, 'yyyy-MM-dd', new Date());
 
-                return (
-                  <motion.div
-                    key={booking.id}
-                    className="my-bookings-card"
-                    variants={itemVariants}
-                    whileHover={{ y: -5 }}
-                  >
-                    <div className="p-3 p-md-4">
-                      <div className="row g-3 align-items-center">
-                        <div className="col-md-7 my-bookings-card-left">
-                          <div className="d-flex align-items-start gap-4">
-                            <div className="my-bookings-date-box">
-                              <span className="month">{format(date, 'MMM')}</span>
-                              <span className="day">{format(date, 'dd')}</span>
-                            </div>
-                            <div className="flex-grow-1">
-                              <div className="d-flex align-items-center gap-2 mb-2">
-                                <span className={`badge my-bookings-status ${status.color}`}>
-                                  {status.icon} {status.label}
-                                </span>
-                                <span className="badge my-bookings-branch-badge">
-                                  {booking.branch} Branch
-                                </span>
-                              </div>
-                              <h4 className="fw-bold text-dark mb-1 h5">{format(date, 'EEEE, MMMM dd, yyyy')}</h4>
-                              <p className="text-muted mb-3 d-flex align-items-center gap-2 small fw-medium">
-                                <Clock size={14} className="my-bookings-accent" /> {booking.timeSlot}
-                              </p>
-
-                              {booking.status.toUpperCase() === 'DELAYED' && (
-                                <div className="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3">
-                                  <AlertCircle size={14} />
-                                  <span>
-                                    <strong>DELAY NOTICE:</strong> This appointment is delayed by approximately <strong>{booking.delayMinutes} mins</strong>.
-                                  </span>
+                  return (
+                    <div className="col" key={booking.id}>
+                      <motion.div
+                        className="my-bookings-card h-100"
+                        variants={itemVariants}
+                        whileHover={{ y: -5 }}
+                      >
+                        <div className="p-3 p-md-4">
+                          <div className="row g-3 align-items-center">
+                            <div className="col-md-7 my-bookings-card-left">
+                              <div className="d-flex align-items-start gap-4">
+                                <div className="my-bookings-date-box">
+                                  <span className="month">{format(date, 'MMM')}</span>
+                                  <span className="day">{format(date, 'dd')}</span>
                                 </div>
-                              )}
+                                <div className="flex-grow-1">
+                                  <div className="d-flex align-items-center gap-2 mb-2">
+                                    <span className={`badge my-bookings-status ${status.color}`}>
+                                      {status.icon} {status.label}
+                                    </span>
+                                    <span className="badge my-bookings-branch-badge">
+                                      {booking.branch} Branch
+                                    </span>
+                                  </div>
+                                  <h4 className="fw-bold text-dark mb-1 h5">{format(date, 'EEEE, MMMM dd, yyyy')}</h4>
+                                  <p className="text-muted mb-3 d-flex align-items-center gap-2 small fw-medium">
+                                    <Clock size={14} className="my-bookings-accent" /> {booking.timeSlot}
+                                  </p>
 
-                              <div className="d-flex flex-wrap gap-2 mt-2">
-                                {booking.services?.map(service => (
-                                  <span key={service.id} className="my-bookings-service-tag">
-                                    <Scissors size={10} /> {service.name}
-                                  </span>
-                                ))}
+                                  {booking.status.toUpperCase() === 'DELAYED' && (
+                                    <div className="alert alert-danger py-2 px-3 small d-flex align-items-center gap-2 mb-3">
+                                      <AlertCircle size={14} />
+                                      <span>
+                                        <strong>DELAY NOTICE:</strong> This appointment is delayed by approximately <strong>{booking.delayMinutes} mins</strong>.
+                                      </span>
+                                    </div>
+                                  )}
+
+                                  <div className="d-flex flex-wrap gap-2 mt-2">
+                                    {booking.services?.map(service => (
+                                      <span key={service.id} className="my-bookings-service-tag">
+                                        <Scissors size={10} /> {service.name}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="col-md-5 ps-md-4">
+                              <div className="d-flex flex-column gap-2">
+                                <div className="my-bookings-price-box">
+                                  <div className="d-flex justify-content-between align-items-center mb-1">
+                                    <span className="label">Total Amount</span>
+                                    <span className="paid-badge">₹{booking.amountPaid} Paid</span>
+                                  </div>
+                                  <div className="d-flex align-items-end gap-1">
+                                    <span className="amount">₹{booking.totalAmount}</span>
+                                    <span className="approx">approx.</span>
+                                  </div>
+                                </div>
+
+                                {(booking.status.toUpperCase() === 'PENDING' || booking.status.toUpperCase() === 'CONFIRMED' || booking.status.toUpperCase() === 'DELAYED') && (
+                                  <motion.button
+                                    onClick={() => openRescheduleModal(booking)}
+                                    className="btn my-bookings-btn-reschedule"
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.98 }}
+                                  >
+                                    <CalendarIcon size={18} />
+                                    {booking.status.toUpperCase() === 'DELAYED' ? 'Reschedule Delay' : 'Reschedule Booking'}
+                                  </motion.button>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
-
-                        <div className="col-md-5 ps-md-4">
-                          <div className="d-flex flex-column gap-2">
-                            <div className="my-bookings-price-box">
-                              <div className="d-flex justify-content-between align-items-center mb-1">
-                                <span className="label">Total Amount</span>
-                                <span className="paid-badge">₹{booking.amountPaid} Paid</span>
-                              </div>
-                              <div className="d-flex align-items-end gap-1">
-                                <span className="amount">₹{booking.totalAmount}</span>
-                                <span className="approx">approx.</span>
-                              </div>
-                            </div>
-
-                            {(booking.status.toUpperCase() === 'PENDING' || booking.status.toUpperCase() === 'CONFIRMED' || booking.status.toUpperCase() === 'DELAYED') && (
-                              <motion.button
-                                onClick={() => openRescheduleModal(booking)}
-                                className="btn my-bookings-btn-reschedule"
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                              >
-                                <CalendarIcon size={18} />
-                                {booking.status.toUpperCase() === 'DELAYED' ? 'Reschedule Delay' : 'Reschedule Booking'}
-                              </motion.button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                      </motion.div>
                     </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
+                  );
+                })}
+              </motion.div>
+            </div>
           ) : hasSearched && !isLoading ? (
             <motion.div
               className="text-center py-5 px-3"

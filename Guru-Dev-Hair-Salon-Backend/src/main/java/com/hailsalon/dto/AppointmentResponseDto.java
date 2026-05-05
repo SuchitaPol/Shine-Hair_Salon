@@ -21,6 +21,7 @@ public class AppointmentResponseDto {
     private Integer delayMinutes;
     private Double totalAmount;
     private Double amountPaid;
+    private String servicePhoto;
     private Long employeeId;
     private EmployeeResponseDto employee;
     private List<SalonServiceResponseDto> services;
@@ -140,6 +141,14 @@ public class AppointmentResponseDto {
 
     public void setAmountPaid(Double amountPaid) {
         this.amountPaid = amountPaid;
+    }
+
+    public String getServicePhoto() {
+        return servicePhoto;
+    }
+
+    public void setServicePhoto(String servicePhoto) {
+        this.servicePhoto = servicePhoto;
     }
 
     public Long getEmployeeId() {
