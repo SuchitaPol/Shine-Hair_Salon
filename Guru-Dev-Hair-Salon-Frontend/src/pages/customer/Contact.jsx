@@ -62,7 +62,7 @@ export const Contact = () => {
             className="text-center"
           >
             <span className="contact-section-tag-hero">CONTACT US</span>
-            <h1 className="display-3 fw-black text-white mb-4">REACH <span className="text-red">OUT</span></h1>
+            <h1 className="display-5 fw-black text-white mb-3">REACH <span className="text-red">OUT</span></h1>
             <p className="contact-hero-text-about">
               Have a question or want to book an appointment? We are here to help you get the best style.
             </p>
@@ -70,14 +70,14 @@ export const Contact = () => {
         </div>
       </div>
 
-      <div className="container py-5 mt-5">
+      <div className="container-fluid px-md-5 py-4 mt-2">
         <div className="row g-5">
           {/* Contact Info Column */}
           <div className="col-lg-4">
             <div className="contact-info-column">
               <span className="about-section-tag">FIND US</span>
-              <h2 className="display-5 fw-black text-dark mb-4">GET IN TOUCH</h2>
-              <p className="text-muted mb-5 font-weight-medium">
+              <h2 className="h2 fw-black text-dark mb-3">GET IN TOUCH</h2>
+              <p className="text-muted mb-4 font-weight-medium">
                 Visit us at our studio or reach out through any of our channels below.
               </p>
 
@@ -115,7 +115,7 @@ export const Contact = () => {
 
               <div className="mt-5 pt-4 border-top">
                 <h4 className="contact-info-label-small mb-3">FOLLOW US</h4>
-                <div className="d-flex gap-3">
+                <div className="d-flex gap-2">
                   <a href="#" className="contact-social-btn"><Instagram size={18} /></a>
                   <a href="#" className="contact-social-btn"><Facebook size={18} /></a>
                   <a href="#" className="contact-social-btn"><MessageSquare size={18} /></a>
@@ -124,8 +124,8 @@ export const Contact = () => {
 
               <div className="mt-5 pt-4 border-top">
                 <h4 className="contact-info-label-small mb-3">WORKING HOURS</h4>
-                <div className="mb-4">
-                  <div className="small fw-bold text-dark mb-2 uppercase">Men's Studio</div>
+                <div className="working-hours-item mb-4">
+                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">Men's Studio</div>
                   <div className="small fw-bold text-muted d-flex justify-content-between mb-1">
                     <span>Morning Session</span>
                     <span className="text-dark">09:00 AM - 12:00 PM</span>
@@ -135,8 +135,8 @@ export const Contact = () => {
                     <span className="text-dark">05:00 PM - 08:00 PM</span>
                   </div>
                 </div>
-                <div>
-                  <div className="small fw-bold text-dark mb-2 uppercase">Women's Studio</div>
+                <div className="working-hours-item">
+                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">Women's Studio</div>
                   <div className="small fw-bold text-muted d-flex justify-content-between">
                     <span>Afternoon Session</span>
                     <span className="text-dark">01:00 PM - 04:00 PM</span>
@@ -149,8 +149,8 @@ export const Contact = () => {
           {/* Form Column */}
           <div className="col-lg-8">
             <div className="contact-form-card-premium">
-              <h3 className="h3 fw-black text-dark mb-2">SEND US A MESSAGE</h3>
-              <p className="text-muted mb-5 font-weight-medium">Fill out the form below and we will get back to you soon.</p>
+              <h3 className="h3 fw-black text-dark mb-2 text-center">SEND US A MESSAGE</h3>
+              <p className="text-muted mb-5 font-weight-medium text-center">Fill out the form below and we will get back to you soon.</p>
               
               <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert('Message sent! We will contact you shortly.'); }}>
                 <div className="row g-4">

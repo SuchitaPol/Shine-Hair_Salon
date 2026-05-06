@@ -95,23 +95,18 @@ export const AdminReports = () => {
       <div className="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h2 className="h4 fw-bold text-dark mb-1">Booking History</h2>
-          <p className="small text-muted mb-0">View and filter all past and upcoming appointment records.</p>
-        </div>
-        <div className="d-flex gap-2">
-          <button className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2">
-            <Download size={16} /> Export CSV
-          </button>
+          <p className="text-muted mb-0">View and filter all past and upcoming appointment records.</p>
         </div>
       </div>
 
       {/* Filters Section */}
       <div className="report-filters mb-4">
-        <div className="row g-3 w-100">
+        <div className="row g-3 w-100 align-items-center m-0">
           <div className="col-md-3">
             <div className="filter-group">
-              <Filter size={16} className="text-muted" />
+              <Filter size={18} className="text-muted" />
               <select 
-                className="form-select form-select-sm" 
+                className="form-select" 
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -125,33 +120,35 @@ export const AdminReports = () => {
               </select>
             </div>
           </div>
-          <div className="col-md-4">
-            <div className="filter-group">
-              <Calendar size={16} className="text-muted" />
-              <input 
-                type="date" 
-                className="form-control form-control-sm" 
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                placeholder="From Date"
-              />
-              <span className="text-muted">to</span>
-              <input 
-                type="date" 
-                className="form-control form-control-sm" 
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                placeholder="To Date"
-              />
-            </div>
-          </div>
           <div className="col-md-5">
             <div className="filter-group">
-              <Search size={16} className="text-muted" />
+              <Calendar size={18} className="text-muted" />
+              <div className="d-flex align-items-center gap-2 flex-grow-1">
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  placeholder="From Date"
+                />
+                <span className="text-muted small fw-bold">TO</span>
+                <input 
+                  type="date" 
+                  className="form-control" 
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  placeholder="To Date"
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="filter-group">
+              <Search size={18} className="text-muted" />
               <input 
                 type="text" 
-                className="form-control form-control-sm" 
-                placeholder="Search by customer name or phone..."
+                className="form-control" 
+                placeholder="Search name or phone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -163,7 +160,9 @@ export const AdminReports = () => {
       <div className="report-table-card">
         <div className="report-table-header d-flex justify-content-between align-items-center">
           <h3 className="chart-title mb-0">Appointment Records</h3>
-          <span className="badge bg-light text-dark border">{filteredAppointments.length} Results</span>
+          <span className="badge bg-light text-dark border px-3 py-2">
+            {filteredAppointments.length} Results
+          </span>
         </div>
         <div className="table-responsive">
           <table className="table report-table">
@@ -174,7 +173,7 @@ export const AdminReports = () => {
                 <th>Status</th>
                 <th>Professional</th>
                 <th>Services</th>
-                <th>Amount</th>
+                <th className="text-end pe-5">Amount</th>
                 <th>Service Photo</th>
               </tr>
             </thead>
@@ -184,32 +183,32 @@ export const AdminReports = () => {
                   <td>
                     <div>
                       <p className="fw-bold mb-0 text-dark">{app.customerName}</p>
-                      <p className="small text-muted mb-0">{app.phoneNumber}</p>
+                      <p className="text-muted mb-0 small">{app.phoneNumber}</p>
                     </div>
                   </td>
                   <td>
                     <div>
                       <p className="mb-0 fw-medium">{format(parseISO(app.appointmentDate), 'MMM dd, yyyy')}</p>
-                      <p className="small text-muted mb-0">{app.timeSlot}</p>
+                      <p className="text-muted mb-0 small">{app.timeSlot}</p>
                     </div>
                   </td>
                   <td>
-                    <span className={`badge border px-2 py-1 ${getStatusBadgeClass(app.status)}`}>
+                    <span className={`badge border px-3 py-2 ${getStatusBadgeClass(app.status)}`}>
                       {app.status}
                     </span>
                   </td>
                   <td>
                     <div className="d-flex align-items-center gap-2">
-                      <div className="bg-light rounded-circle p-1" style={{ width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <span className="x-small fw-bold">{app.employee?.name?.charAt(0) || 'N'}</span>
+                      <div className="bg-light rounded-circle p-1" style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span className="small fw-bold">{app.employee?.name?.charAt(0) || 'N'}</span>
                       </div>
-                      <span className="small">{app.employee?.name || 'Not Assigned'}</span>
+                      <span className="fw-medium">{app.employee?.name || 'Not Assigned'}</span>
                     </div>
                   </td>
                   <td>
                     <div className="d-flex flex-wrap gap-1">
                       {app.services?.map((s, idx) => (
-                        <span key={idx} className="x-small badge bg-white border text-secondary fw-normal">
+                        <span key={idx} className="small badge bg-white border text-secondary fw-normal">
                           {s.name}
                         </span>
                       ))}
@@ -219,7 +218,7 @@ export const AdminReports = () => {
                     <div className="text-end pe-4">
                       <p className="fw-black text-dark mb-0">₹{app.totalAmount}</p>
                       {app.amountPaid > 0 && (
-                        <p className="x-small text-success mb-0">₹{app.amountPaid} Paid</p>
+                        <p className="small text-success mb-0 fw-bold">₹{app.amountPaid} Paid</p>
                       )}
                     </div>
                   </td>
@@ -232,11 +231,11 @@ export const AdminReports = () => {
                         <img 
                           src={`${API_BASE_URL}${app.servicePhoto}`} 
                           alt="Service" 
-                          style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #eee' }}
+                          style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #eee' }}
                         />
                       </div>
                     ) : (
-                      <span className="x-small text-muted italic">No photo</span>
+                      <span className="small text-muted italic">No photo</span>
                     )}
                   </td>
                 </tr>
