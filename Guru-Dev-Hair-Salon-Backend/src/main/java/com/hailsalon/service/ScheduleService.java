@@ -268,7 +268,9 @@ public class ScheduleService {
                     totalDurationMinutes = 45; // Default if no services
                 }
                 
-                int slotsToBlock = (int) Math.ceil((double) totalDurationMinutes / 30.0);
+                // Add 15-minute buffer after the appointment
+                int totalDurationWithBuffer = totalDurationMinutes + 15;
+                int slotsToBlock = (int) Math.ceil((double) totalDurationWithBuffer / 30.0);
                 if (slotsToBlock < 1) slotsToBlock = 1;
                 
                 try {

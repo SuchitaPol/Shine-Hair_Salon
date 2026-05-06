@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSalonStore } from '../../store';
 import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, MapPin, AlertCircle } from 'lucide-react';
 import { getAllServices, createService, updateService as updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminServices.css';
 import { toast } from 'sonner';
+import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminServices = () => {
   const { services, setServices } = useSalonStore();
@@ -12,6 +13,10 @@ export const AdminServices = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const [formData, setFormData] = useState({
     name: '', price: '', duration: '', branch: 'Both'
@@ -209,6 +214,13 @@ export const AdminServices = () => {
     }
   };
 
+  // Pagination Logic
+  const totalPages = Math.ceil(services.length / itemsPerPage);
+  const paginatedServices = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return services.slice(startIndex, startIndex + itemsPerPage);
+  }, [services, currentPage]);
+
   return (
     <div className="admin-services-wrapper">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -246,7 +258,7 @@ export const AdminServices = () => {
                     </div>
                   </td>
                 </tr>
-              ) : services.map(service => (
+              ) : paginatedServices.map(service => (
                 <tr key={service.id}>
                   <td className="px-4 py-3 fw-bold text-dark">{service.name}</td>
                   <td className="px-4 py-3">
@@ -294,6 +306,11 @@ export const AdminServices = () => {
             </tbody>
           </table>
         </div>
+        <Pagination 
+          currentPage={currentPage} 
+          totalPages={totalPages} 
+          onPageChange={setCurrentPage} 
+        />
       </div>
 
       {/* Modal */}
