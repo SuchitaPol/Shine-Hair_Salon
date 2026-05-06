@@ -65,7 +65,7 @@ export const Services = () => {
             className="text-center"
           >
             <span className="services-section-tag-hero">OUR SERVICES</span>
-            <h1 className="display-3 fw-black text-white mb-4">SERVICE <span className="text-red">LIST</span></h1>
+            <h1 className="display-5 fw-black text-white mb-3">SERVICE <span className="text-red">LIST</span></h1>
             <p className="services-hero-text-about">
               Browse our hair and grooming services. We provide high-quality styling and care for all our clients.
             </p>
@@ -73,15 +73,15 @@ export const Services = () => {
         </div>
       </div>
 
-      <div className="container-fluid px-0 py-5 mt-4">
+      <div className="container-fluid px-0 py-4 mt-2">
         {isLoading ? (
           <div className="services-loading-state text-center py-5">
-            <Loader2 className="animate-spin text-red mb-3" size={48} />
-            <p className="uppercase fw-black medium letter-spacing-2">Loading Services...</p>
+            <Loader2 className="animate-spin text-red mb-3" size={40} />
+            <p className="uppercase fw-black small letter-spacing-2">Loading Services...</p>
           </div>
         ) : error ? (
           <div className="services-error-box p-5 text-center">
-            <X size={48} className="text-red mb-3" />
+            <X size={40} className="text-red mb-3" />
             <h3 className="fw-black uppercase display-6">Something went wrong</h3>
             <p className="lead text-muted">{error}</p>
             <button onClick={() => window.location.reload()} className="btn btn-premium btn-premium-primary mt-3">
@@ -95,14 +95,14 @@ export const Services = () => {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="row g-5 mx-0"
+              className="row g-4 mx-0"
             >
               {/* Men's Services Column */}
               <div className="col-lg-6">
                 <div className="services-cat-header-about">
                   <span className="about-section-tag">FOR MEN</span>
-                  <h2 className="display-4 fw-black text-dark mb-3">MEN'S SERVICES</h2>
-                  <p className="lead text-muted mb-4 font-weight-medium">
+                  <h2 className="h3 fw-black text-dark mb-2">MEN'S SERVICES</h2>
+                  <p className="text-muted mb-3 font-weight-medium small">
                     Technical barbering, beard grooming, and premium skincare.
                   </p>
                 </div>
@@ -114,13 +114,13 @@ export const Services = () => {
                       variants={itemVariants}
                       className="services-menu-item"
                     >
-                      <div className="d-flex justify-content-between align-items-center mb-1">
+                      <div className="d-flex justify-content-between align-items-baseline mb-1">
                         <h4 className="service-name-about">{service.name}</h4>
                         <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>
                       <div className="service-meta-about">
-                        <span><Clock size={14} className="me-2 text-red" /> {service.duration} MINS</span>
+                        <span><Clock size={12} className="me-2 text-red" /> {service.duration} MINS</span>
                         {service.branch === 'Both' && <span className="unisex-tag-about">UNISEX</span>}
                       </div>
                     </motion.div>
@@ -132,8 +132,8 @@ export const Services = () => {
               <div className="col-lg-6">
                 <div className="services-cat-header-about">
                   <span className="about-section-tag">FOR HER</span>
-                  <h2 className="display-4 fw-black text-dark mb-3">WOMEN'S SERVICES</h2>
-                  <p className="lead text-muted mb-4 font-weight-medium">
+                  <h2 className="h3 fw-black text-dark mb-2">WOMEN'S SERVICES</h2>
+                  <p className="text-muted mb-3 font-weight-medium small">
                     Master styling, technical coloring, and advanced hair therapy.
                   </p>
                 </div>
@@ -145,13 +145,13 @@ export const Services = () => {
                       variants={itemVariants}
                       className="services-menu-item"
                     >
-                      <div className="d-flex justify-content-between align-items-center mb-1">
+                      <div className="d-flex justify-content-between align-items-baseline mb-1">
                         <h4 className="service-name-about">{service.name}</h4>
                         <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>
                       <div className="service-meta-about">
-                        <span><Clock size={14} className="me-2 text-red" /> {service.duration} MINS</span>
+                        <span><Clock size={12} className="me-2 text-red" /> {service.duration} MINS</span>
                         {service.branch === 'Both' && <span className="unisex-tag-about">UNISEX</span>}
                       </div>
                     </motion.div>
@@ -161,33 +161,39 @@ export const Services = () => {
             </motion.div>
 
             {/* Quality Standard Section */}
-            <div className="mt-5 pt-5 text-center border-top border-dark border-opacity-10">
-              <div className="row g-4 justify-content-center">
-                <div className="col-md-4">
+            <div className="mt-4 pt-4 border-top border-dark border-opacity-10">
+              <div className="row g-3 justify-content-center">
+                <div className="col-6 col-md-3">
                   <div className="service-value-mini">
-                    <ShieldCheck size={24} className="text-red mb-2" />
+                    <ShieldCheck size={20} className="text-red mb-1" />
                     <h5 className="fw-black uppercase x-small">CLEAN & SAFE</h5>
                   </div>
                 </div>
-                <div className="col-md-4">
+                <div className="col-6 col-md-3">
                   <div className="service-value-mini">
-                    <Star size={24} className="text-red mb-2" />
+                    <Star size={20} className="text-red mb-1" />
                     <h5 className="fw-black uppercase x-small">EXPERT STYLISTS</h5>
                   </div>
                 </div>
-                <div className="col-md-4">
+                <div className="col-6 col-md-3">
                   <div className="service-value-mini">
-                    <Scissors size={24} className="text-red mb-2" />
+                    <Scissors size={20} className="text-red mb-1" />
                     <h5 className="fw-black uppercase x-small">BEST TOOLS</h5>
+                  </div>
+                </div>
+                <div className="col-6 col-md-3">
+                  <div className="service-value-mini">
+                    <Sparkles size={20} className="text-red mb-1" />
+                    <h5 className="fw-black uppercase x-small">PREMIUM CARE</h5>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* CTA */}
-            <div className="text-center mt-5 pt-4">
-              <a href="/booking" className="btn btn-premium btn-premium-primary px-5 py-3">
-                BOOK NOW
+            <div className="text-center mt-4 pt-2 mb-4">
+              <a href="/booking" className="btn btn-premium btn-premium-primary px-4 py-2">
+                BOOK YOUR APPOINTMENT
               </a>
             </div>
           </div>
