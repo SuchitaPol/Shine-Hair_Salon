@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import com.hailsalon.entity.AdType;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.time.LocalDateTime;
@@ -21,14 +20,12 @@ public class AdvertisementRequestDto {
     @NotNull(message = "Type is required")
     private AdType type = AdType.IMAGE;
 
-    @Pattern(regexp = "^(|(https?://)?(www\\.|m\\.)?(youtube\\.com|youtu\\.?be|instagram\\.com)/.*)$", message = "Must be a valid YouTube or Instagram URL")
+    @Pattern(regexp = "^(|(https?://)?(www\\.|m\\.)?(youtube\\.com|youtu\\.?be|instagram\\.com)/.*|/uploads/.*)$", message = "Must be a valid URL or local path")
     private String mediaUrl;
 
 
     private boolean active = true;
 
-    @Future(message = "Expiry date must be in the future")
-    @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm[:ss[.SSS[Z]]]")
     private LocalDateTime expiryDate;
 
     public String getTitle() {

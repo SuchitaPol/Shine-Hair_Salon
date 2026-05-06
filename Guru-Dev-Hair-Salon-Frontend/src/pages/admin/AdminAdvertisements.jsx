@@ -122,7 +122,8 @@ export const AdminAds = () => {
 
       await updateAd(ad.id, formDataToSend);
     } catch (error) {
-      alert("Failed to update status");
+      const errorMsg = error.response?.data?.message || error.message || "Failed to update status";
+      alert(`Failed to update status: ${errorMsg}`);
     }
   };
 
@@ -221,6 +222,11 @@ export const AdminAds = () => {
                   {ad.expiryDate && (
                     <span className="badge bg-light text-warning border d-flex align-items-center gap-1">
                       <Calendar size={12} /> {new Date(ad.expiryDate).toLocaleDateString()}
+                    </span>
+                  )}
+                  {ad.expiryDate && new Date(ad.expiryDate) < new Date() && (
+                    <span className="admin-ads-expired-tag ms-auto">
+                      Expired
                     </span>
                   )}
                 </div>
