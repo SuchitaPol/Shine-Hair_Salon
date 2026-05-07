@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSalonStore } from '../../store';
 import { Plus, Edit2, Trash2, X, Check, Loader2, Search, Filter } from 'lucide-react';
 import { getAllEmployees, createEmployee, updateEmployeeApi, deleteEmployeeApi } from '../../api/employeeApi';
 import { getAllServices } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminEmployees.css';
 import { toast } from 'sonner';
+import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminEmployees = () => {
   const { employees, setEmployees, services, setServices } = useSalonStore();
@@ -13,6 +14,10 @@ export const AdminEmployees = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [branchFilter, setBranchFilter] = useState('All');
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const [formData, setFormData] = useState({
     name: '', role: '', skills: '', serviceIds: []
@@ -105,12 +110,27 @@ export const AdminEmployees = () => {
     });
   };
 
-  const filteredEmployees = employees.filter(emp => {
-    const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         emp.role.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesBranch = branchFilter === 'All' || emp.branch === branchFilter || emp.branch === 'Both';
-    return matchesSearch && matchesBranch;
-  });
+  const filteredEmployees = useMemo(() => {
+    const result = employees.filter(emp => {
+      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                           emp.role.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesBranch = branchFilter === 'All' || emp.branch === branchFilter || emp.branch === 'Both';
+      return matchesSearch && matchesBranch;
+    });
+    return result;
+  }, [employees, searchTerm, branchFilter]);
+
+  // Reset to page 1 when search or filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, branchFilter]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
+  const paginatedEmployees = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredEmployees.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredEmployees, currentPage]);
 
   return (
     <div className="admin-employees-wrapper">
@@ -166,7 +186,7 @@ export const AdminEmployees = () => {
                     </div>
                   </td>
                 </tr>
-              ) : filteredEmployees.map(emp => (
+              ) : paginatedEmployees.map(emp => (
                 <tr key={emp.id}>
                   <td className="px-4 py-3">
                     <div className="d-flex align-items-center gap-3">
@@ -218,7 +238,7 @@ export const AdminEmployees = () => {
                   </td>
                 </tr>
               ))}
-              {!isLoading && filteredEmployees.length === 0 && (
+              {!isLoading && paginatedEmployees.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center text-muted fst-italic">
                     {searchTerm ? 'No results match your search.' : 'No professionals found. Add your first employee.'}
@@ -228,6 +248,11 @@ export const AdminEmployees = () => {
             </tbody>
           </table>
         </div>
+        <Pagination 
+          currentPage={currentPage} 
+          totalPages={totalPages} 
+          onPageChange={setCurrentPage} 
+        />
       </div>
 
       {/* Modal */}
