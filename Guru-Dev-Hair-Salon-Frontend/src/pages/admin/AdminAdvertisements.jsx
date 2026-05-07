@@ -81,7 +81,7 @@ export const AdminAds = () => {
         active: formData.active,
         type: formData.type,
         mediaUrl: formData.mediaUrl || null,
-        expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : null
+        expiryDate: formData.expiryDate ? formData.expiryDate : null
       });
       formDataToSend.append('advertisement', new Blob([adJson], { type: 'application/json' }));
       if (file && formData.type === 'IMAGE') {

@@ -152,7 +152,7 @@ export const MyBookings = () => {
     switch (status.toUpperCase()) {
       case 'PENDING': return { label: 'Pending', color: 'status-pending', icon: <Clock size={14} /> };
       case 'CONFIRMED': return { label: 'Confirmed', color: 'status-confirmed', icon: <Sparkles size={14} /> };
-      case 'DELAYED': return { label: 'Delayed', color: 'status-delayed', icon: <AlertCircle size={14} /> };
+      case 'DELAYED': return { label: 'Delayed', color: 'bg-danger text-white', icon: <AlertCircle size={14} /> };
       case 'IN_PROGRESS': return { label: 'In Progress', color: 'status-in-progress', icon: <Loader2 size={14} className="animate-spin" /> };
       case 'COMPLETED': return { label: 'Completed', color: 'status-completed', icon: <Check size={14} /> };
       case 'REJECTED': return { label: 'Rejected', color: 'status-rejected', icon: <X size={14} /> };

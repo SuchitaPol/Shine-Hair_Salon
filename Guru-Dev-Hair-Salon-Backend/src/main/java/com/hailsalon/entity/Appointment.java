@@ -60,6 +60,9 @@ public class Appointment {
     
     @Column(name = "amount_paid")
     private Double amountPaid;
+
+    @Column(name = "payment_image_url")
+    private String paymentImageUrl;
     
     @Column(name = "service_photo")
     private String servicePhoto;
@@ -192,6 +195,14 @@ public class Appointment {
         this.amountPaid = amountPaid;
     }
 
+    public String getPaymentImageUrl() {
+        return paymentImageUrl;
+    }
+
+    public void setPaymentImageUrl(String paymentImageUrl) {
+        this.paymentImageUrl = paymentImageUrl;
+    }
+    
     public String getServicePhoto() {
         return servicePhoto;
     }

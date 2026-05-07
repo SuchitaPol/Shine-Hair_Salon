@@ -21,6 +21,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 
 @Service
 public class AppointmentService {
@@ -39,13 +45,16 @@ public class AppointmentService {
     @Autowired
     private ScheduleService scheduleService;
 
-    private final String uploadDir = "uploads/appointments/";
+    private final String paymentUploadDir = "uploads/payments/";
+    private final String appointmentUploadDir = "uploads/appointments/";
 
     public AppointmentService() {
         try {
-            java.nio.file.Files.createDirectories(java.nio.file.Paths.get(uploadDir));
-        } catch (java.io.IOException e) {
-            // Log but don't crash if dir creation fails during bean init (might be handled by Spring differently)
+            Files.createDirectories(Paths.get(paymentUploadDir));
+            Files.createDirectories(Paths.get(appointmentUploadDir));
+        } catch (IOException e) {
+            // Log error if needed
+            e.printStackTrace();
         }
     }
 
@@ -229,6 +238,7 @@ public class AppointmentService {
 
         return appointments.stream().map(appt -> {
             AppointmentResponseDto dto = createBaseDto(appt);
+            dto.setPaymentImageUrl(appt.getPaymentImageUrl());
             List<Long> serviceIds = appointmentServicesMap.getOrDefault(appt.getId(), new ArrayList<>());
             for (Long sId : serviceIds) {
                 SalonService s = serviceMap.get(sId);
@@ -293,7 +303,7 @@ public class AppointmentService {
             String originalFileName = file.getOriginalFilename();
             String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "unnamed";
             String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
-            java.nio.file.Path path = java.nio.file.Paths.get(uploadDir + fileName);
+            Path path = Paths.get(appointmentUploadDir + fileName);
             java.nio.file.Files.copy(file.getInputStream(), path);
             return fileName;
         } catch (java.io.IOException e) {
@@ -443,6 +453,7 @@ public class AppointmentService {
     @Transactional(readOnly = true)
     private AppointmentResponseDto mapToResponseDto(Appointment appointment) {
         AppointmentResponseDto dto = createBaseDto(appointment);
+        dto.setPaymentImageUrl(appointment.getPaymentImageUrl());
         List<com.hailsalon.entity.AppointmentService> mappings = appointmentServiceRepository.findByAppointmentId(appointment.getId());
         for (com.hailsalon.entity.AppointmentService mapping : mappings) {
             salonServiceRepository.findById(mapping.getServiceId()).ifPresent(s -> {
@@ -452,5 +463,25 @@ public class AppointmentService {
             });
         }
         return dto;
+    }
+
+    @Transactional
+    public AppointmentResponseDto uploadPaymentProof(Long id, MultipartFile file) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Appointment not found"));
+
+        try {
+            String originalFileName = file.getOriginalFilename();
+            String sanitizedFileName = originalFileName != null ? originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_") : "payment";
+            String fileName = UUID.randomUUID().toString() + "_" + sanitizedFileName;
+            Path path = Paths.get(paymentUploadDir + fileName);
+            Files.copy(file.getInputStream(), path);
+            
+            appointment.setPaymentImageUrl("/uploads/payments/" + fileName);
+            Appointment saved = appointmentRepository.save(appointment);
+            return mapToResponseDto(saved);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to store payment proof", e);
+        }
     }
 }
