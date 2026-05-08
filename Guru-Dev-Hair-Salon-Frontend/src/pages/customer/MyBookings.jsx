@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import '@/styles/pages/customer/MyBookings.css';
 
 const containerVariants = {
@@ -42,6 +43,7 @@ const itemVariants = {
 };
 
 export const MyBookings = () => {
+  const { t } = useTranslation();
   const [phoneNumber, setPhoneNumber] = useState('');
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,7 +62,7 @@ export const MyBookings = () => {
   const handleSearch = async (e) => {
     if (e) e.preventDefault();
     if (!phoneNumber || phoneNumber.length < 10) {
-      setError("Please enter a valid 10-digit phone number.");
+      setError(t('myBookings.errorValidPhone'));
       return;
     }
     setError(null);
@@ -70,10 +72,10 @@ export const MyBookings = () => {
       const data = await getAppointmentsByPhone(phoneNumber);
       setBookings(data);
       if (data.length === 0) {
-        setError("No bookings found for this phone number.");
+        setError(t('myBookings.errorNoBookings'));
       }
     } catch (err) {
-      setError("Failed to fetch bookings. Please try again.");
+      setError(t('myBookings.errorFetchFailed'));
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -122,7 +124,7 @@ export const MyBookings = () => {
       setBookings(data);
       closeRescheduleModal();
     } catch (err) {
-      alert("Failed to reschedule. " + (err.response?.data?.message || err.message));
+      alert(t('myBookings.rescheduleError') + (err.response?.data?.message || err.message));
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -131,13 +133,13 @@ export const MyBookings = () => {
 
   const getStatusInfo = (status) => {
     switch (status.toUpperCase()) {
-      case 'PENDING': return { label: 'Pending', color: 'status-pending', icon: <Clock size={14} /> };
-      case 'CONFIRMED': return { label: 'Confirmed', color: 'status-confirmed', icon: <Sparkles size={14} /> };
-      case 'DELAYED': return { label: 'Delayed', color: 'status-delayed', icon: <AlertCircle size={14} /> };
-      case 'IN_PROGRESS': return { label: 'In Progress', color: 'status-in-progress', icon: <Loader2 size={14} className="animate-spin" /> };
-      case 'COMPLETED': return { label: 'Completed', color: 'status-completed', icon: <Check size={14} /> };
-      case 'REJECTED': return { label: 'Rejected', color: 'status-rejected', icon: <X size={14} /> };
-      case 'CANCELLED': return { label: 'Cancelled', color: 'status-cancelled', icon: <X size={14} /> };
+      case 'PENDING': return { label: t('myBookings.status.pending'), color: 'status-pending', icon: <Clock size={14} /> };
+      case 'CONFIRMED': return { label: t('myBookings.status.confirmed'), color: 'status-confirmed', icon: <Sparkles size={14} /> };
+      case 'DELAYED': return { label: t('myBookings.status.delayed'), color: 'status-delayed', icon: <AlertCircle size={14} /> };
+      case 'IN_PROGRESS': return { label: t('myBookings.status.inProgress'), color: 'status-in-progress', icon: <Loader2 size={14} className="animate-spin" /> };
+      case 'COMPLETED': return { label: t('myBookings.status.completed'), color: 'status-completed', icon: <Check size={14} /> };
+      case 'REJECTED': return { label: t('myBookings.status.rejected'), color: 'status-rejected', icon: <X size={14} /> };
+      case 'CANCELLED': return { label: t('myBookings.status.cancelled'), color: 'status-cancelled', icon: <X size={14} /> };
       default: return { label: status, color: 'status-default', icon: <Info size={14} /> };
     }
   };
@@ -157,9 +159,9 @@ export const MyBookings = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h1 className="h2 fw-bold mb-2 my-bookings-title">MANAGE YOUR BOOKINGS</h1>
+          <h1 className="h2 fw-bold mb-2 my-bookings-title">{t('myBookings.manageTitle')}</h1>
           <p className="my-bookings-lead small mb-4">
-            Find your upcoming and past appointments by entering your registered phone number.
+            {t('myBookings.manageLead')}
           </p>
 
           <form onSubmit={handleSearch} className="px-3 mb-4">
@@ -170,13 +172,13 @@ export const MyBookings = () => {
               <input
                 type="tel"
                 className="my-bookings-search-input"
-                placeholder="Enter 10-digit number..."
+                placeholder={t('myBookings.searchPlaceholder')}
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
               <button className="btn my-bookings-btn-search" type="submit" disabled={isLoading}>
                 {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-                <span className="ms-2 d-none d-sm-inline">SEARCH</span>
+                <span className="ms-2 d-none d-sm-inline">{t('myBookings.searchButton')}</span>
               </button>
             </div>
           </form>
@@ -197,8 +199,8 @@ export const MyBookings = () => {
           {bookings.length > 0 ? (
             <div key="bookings-container" className="mt-2">
               <div className="d-flex align-items-center justify-content-between mb-3 px-3">
-                <h3 className="h6 fw-black text-dark mb-0 uppercase letter-spacing-1">Found {bookings.length} Bookings</h3>
-                <span className="text-muted small">Most recent first</span>
+                <h3 className="h6 fw-black text-dark mb-0 uppercase letter-spacing-1">{t('myBookings.foundBookings', { count: bookings.length })}</h3>
+                <span className="text-muted small">{t('myBookings.mostRecent')}</span>
               </div>
               <motion.div
                 className={`row g-3 px-3 ${bookings.length > 1 ? 'row-cols-1 row-cols-lg-2' : 'row-cols-1'}`}
@@ -244,7 +246,7 @@ export const MyBookings = () => {
                                     <div className="alert alert-danger py-2 px-3 x-small d-flex align-items-center gap-2 mb-2 border-0">
                                       <AlertCircle size={12} />
                                       <span>
-                                        <strong>DELAY:</strong> Delayed by <strong>{booking.delayMinutes} mins</strong>.
+                                        <strong>{t('myBookings.status.delayLabel')}</strong> Delayed by <strong>{booking.delayMinutes} {t('common.mins')}</strong>.
                                       </span>
                                     </div>
                                   )}
@@ -264,12 +266,12 @@ export const MyBookings = () => {
                               <div className="d-flex flex-column gap-2">
                                 <div className="my-bookings-price-box">
                                   <div className="d-flex justify-content-between align-items-center mb-1">
-                                    <span className="label">Amount</span>
-                                    <span className="paid-badge">₹{booking.amountPaid} PAID</span>
+                                    <span className="label">{t('myBookings.amount')}</span>
+                                    <span className="paid-badge">₹{booking.amountPaid} {t('myBookings.paid')}</span>
                                   </div>
                                   <div className="d-flex align-items-end gap-1">
                                     <span className="amount">₹{booking.totalAmount}</span>
-                                    <span className="approx">approx.</span>
+                                    <span className="approx">{t('myBookings.approx')}</span>
                                   </div>
                                 </div>
 
@@ -281,7 +283,7 @@ export const MyBookings = () => {
                                     whileTap={{ scale: 0.99 }}
                                   >
                                     <CalendarIcon size={16} />
-                                    <span>RESCHEDULE</span>
+                                    <span>{t('myBookings.reschedule')}</span>
                                   </motion.button>
                                 )}
                               </div>
@@ -305,13 +307,13 @@ export const MyBookings = () => {
                 <div className="icon-wrapper">
                   <Search size={40} />
                 </div>
-                <h4 className="fw-bold text-dark mb-1 h5">NO BOOKINGS FOUND</h4>
-                <p className="text-muted small">We couldn't find any appointments linked to this phone number.</p>
+                <h4 className="fw-bold text-dark mb-1 h5">{t('myBookings.noBookings')}</h4>
+                <p className="text-muted small">{t('myBookings.noBookingsDesc')}</p>
                 <button
                   onClick={() => setPhoneNumber('')}
                   className="btn btn-link text-decoration-none mt-1 small"
                 >
-                  Try a different number
+                  {t('myBookings.tryDifferent')}
                 </button>
               </div>
             </motion.div>
@@ -343,12 +345,12 @@ export const MyBookings = () => {
               >
                 <div className="p-4">
                   <div className="d-flex justify-content-between align-items-center mb-4">
-                    <h3 className="h6 fw-black text-dark mb-0 uppercase">Reschedule Booking</h3>
+                    <h3 className="h6 fw-black text-dark mb-0 uppercase">{t('myBookings.rescheduleModalTitle')}</h3>
                     <button type="button" className="btn-close shadow-none" onClick={closeRescheduleModal} />
                   </div>
 
                   <div className="mb-4">
-                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">Select New Date</label>
+                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">{t('myBookings.selectNewDate')}</label>
                     <div className="my-bookings-date-scroller-modal">
                       {availableDates.map((date) => {
                         const d = parse(date, 'yyyy-MM-dd', new Date());
@@ -369,13 +371,13 @@ export const MyBookings = () => {
                   </div>
 
                   <div className="mb-4">
-                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">Select New Time</label>
+                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">{t('myBookings.selectNewTime')}</label>
                     {isLoadingSlots ? (
                       <div className="text-center py-4">
                         <Loader2 size={20} className="animate-spin text-primary" />
                       </div>
                     ) : availableSlots.length === 0 ? (
-                      <p className="text-center py-3 small text-muted italic">No slots available for this date.</p>
+                      <p className="text-center py-3 small text-muted italic">{t('myBookings.noSlots')}</p>
                     ) : (
                       <div className="my-bookings-modal-time-grid">
                         {availableSlots.map((slot, idx) => (
@@ -394,7 +396,7 @@ export const MyBookings = () => {
                   </div>
 
                   <div className="d-flex gap-2 pt-2">
-                    <button type="button" className="btn btn-light flex-grow-1 rounded-pill small fw-bold" onClick={closeRescheduleModal}>CANCEL</button>
+                    <button type="button" className="btn btn-light flex-grow-1 rounded-pill small fw-bold" onClick={closeRescheduleModal}>{t('common.cancel')}</button>
                     <button
                       type="button"
                       className="btn my-bookings-btn-confirm flex-grow-1"
@@ -402,7 +404,7 @@ export const MyBookings = () => {
                       onClick={handleRescheduleSubmit}
                     >
                       {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                      <span className="ms-1">CONFIRM</span>
+                      <span className="ms-1">{t('common.confirm')}</span>
                     </button>
                   </div>
                 </div>

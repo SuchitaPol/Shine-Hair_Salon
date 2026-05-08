@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router';
+import { useSearchParams, useNavigate, Link } from 'react-router';
 import { useSalonStore } from '../../store';
 import { format, addDays, startOfToday, parse } from 'date-fns';
 import {
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import { useTranslation } from 'react-i18next';
 
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllEmployees } from '../../api/employeeApi';
@@ -34,6 +35,7 @@ import '../../styles/pages/customer/Booking.css';
 
 
 export const Booking = () => {
+  const { t } = useTranslation();
   const { services, setServices, employees, setEmployees, appointments, setAppointments, bookAppointment } = useSalonStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -96,7 +98,7 @@ export const Booking = () => {
       setFormData({ ...formData, name: value });
       setErrors({ ...errors, name: '' });
     } else {
-      setErrors({ ...errors, name: 'Name should only contain letters' });
+      setErrors({ ...errors, name: t('booking.step4.errorName') });
     }
   };
 
@@ -105,9 +107,9 @@ export const Booking = () => {
     setFormData({ ...formData, phone: value });
 
     if (value.length > 0 && !/^[6-9]/.test(value)) {
-      setErrors({ ...errors, phone: 'Invalid phone number' });
+      setErrors({ ...errors, phone: t('booking.step4.errorPhoneInvalid') });
     } else if (value.length > 0 && value.length < 10) {
-      setErrors({ ...errors, phone: 'Phone number must be exactly 10 digits' });
+      setErrors({ ...errors, phone: t('booking.step4.errorPhoneLength') });
     } else {
       setErrors({ ...errors, phone: '' });
     }
@@ -297,13 +299,13 @@ export const Booking = () => {
           if (newFieldErrors.name || newFieldErrors.phone) {
             setErrors(newFieldErrors);
             goToStep(4); // Go back to the details step if there are validation errors
-            setBookingError("Please correct the errors in your information.");
+            setBookingError(t('booking.errorValidation'));
           } else {
-            setBookingError('An unexpected error occurred. Please try again.');
+            setBookingError(t('booking.errorGeneral'));
           }
         } else {
           // Handle general business logic errors (message from backend)
-          setBookingError(data?.message || 'Booking failed. Please try again or select a different date.');
+          setBookingError(data?.message || t('booking.errorBooking'));
         }
       } finally {
         setIsSubmitting(false);
@@ -321,7 +323,7 @@ export const Booking = () => {
       setSearchParams({ step: 'success' }, { replace: true });
     } catch (err) {
       console.error('Payment proof upload failed:', err);
-      setBookingError('Failed to upload payment proof. Please try again.');
+      setBookingError(t('booking.errorUpload'));
     } finally {
       setIsUploading(false);
     }
@@ -336,12 +338,12 @@ export const Booking = () => {
   };
 
   const steps = [
-    { num: 1, title: 'Branch', icon: MapPin },
-    { num: 2, title: 'Services', icon: Scissors },
-    { num: 3, title: 'Schedule', icon: CalendarIcon },
-    { num: 4, title: 'Details', icon: User },
-    { num: 5, title: 'Payment', icon: ShieldCheck },
-    { num: 6, title: 'Proof', icon: CheckCircle2 },
+    { num: 1, title: t('booking.steps.branch'), icon: MapPin },
+    { num: 2, title: t('booking.steps.services'), icon: Scissors },
+    { num: 3, title: t('booking.steps.schedule'), icon: CalendarIcon },
+    { num: 4, title: t('booking.steps.details'), icon: User },
+    { num: 5, title: t('booking.steps.payment'), icon: ShieldCheck },
+    { num: 6, title: t('booking.steps.proof'), icon: CheckCircle2 },
   ];
 
   // Animation variants
@@ -413,7 +415,7 @@ export const Booking = () => {
                     transition={{ delay: 0.3 }}
                     className="h2 fw-black mb-2 uppercase"
                   >
-                    PRECISION RESERVED
+                    {t('booking.success.title')}
                   </motion.h2>
                   <motion.p
                     initial={{ opacity: 0 }}
@@ -421,7 +423,7 @@ export const Booking = () => {
                     transition={{ delay: 0.4 }}
                     className="text-muted mb-0 uppercase small fw-bold letter-spacing-1"
                   >
-                    YOUR SESSION IS SECURED FOR <span className="text-dark">{formData.name}</span>
+                    {t('booking.success.lead', { name: formData.name })}
                   </motion.p>
                 </div>
 
@@ -431,17 +433,17 @@ export const Booking = () => {
                     <div className="col-md-7">
                       <div className="row">
                         <div className="col-6 success-detail-item">
-                          <div className="success-detail-label">STUDIO</div>
-                          <div className="success-detail-value">{selectedBranch === 'Men' ? "MEN'S STUDIO" : "WOMEN'S STUDIO"}</div>
+                          <div className="success-detail-label">{t('booking.success.detailStudio')}</div>
+                          <div className="success-detail-value">{selectedBranch === 'Men' ? t('home.menStudio') : t('home.womenStudio')}</div>
                         </div>
                         <div className="col-6 success-detail-item">
-                          <div className="success-detail-label">SCHEDULE</div>
+                          <div className="success-detail-label">{t('booking.success.detailSchedule')}</div>
                           <div className="success-detail-value">
                             {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM')} @ <span className="text-red">{selectedTimeSlot}</span>
                           </div>
                         </div>
                         <div className="col-12 success-detail-item">
-                          <div className="success-detail-label">SERVICES</div>
+                          <div className="success-detail-label">{t('booking.success.detailServices')}</div>
                           <div className="d-flex flex-wrap gap-2 mt-2">
                             {selectedServices.map(s => (
                               <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black x-small letter-spacing-1">{s.name}</span>
@@ -450,11 +452,11 @@ export const Booking = () => {
                         </div>
                         {selectedEmployeeId && (
                           <div className="col-12 success-detail-item">
-                            <div className="success-detail-label">SPECIALIST</div>
+                            <div className="success-detail-label">{t('booking.success.detailSpecialist')}</div>
                             <div className="success-detail-value">
                               {(() => {
                                 const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                return emp ? emp.name : "ANY AVAILABLE MASTER";
+                                return emp ? emp.name : t('common.anyAvailableMaster');
                               })()}
                             </div>
                           </div>
@@ -466,23 +468,23 @@ export const Booking = () => {
                     <div className="col-md-5">
                       <div className="success-payment-card">
                         <div className="d-flex justify-content-between align-items-center mb-3">
-                          <span className="success-detail-label mb-0">TOTAL VALUE</span>
+                          <span className="success-detail-label mb-0">{t('booking.success.totalValue')}</span>
                           <span className="fw-black">₹{totalPrice}</span>
                         </div>
                         <div className="d-flex justify-content-between align-items-center mb-3">
-                          <span className="success-detail-label mb-0">ADVANCE PAID</span>
+                          <span className="success-detail-label mb-0">{t('booking.success.advancePaid')}</span>
                           <span className="fw-black text-success">₹{advanceAmount}</span>
                         </div>
                         
                         <div className="success-balance-row">
-                          <span className="success-balance-label">DUE AT STUDIO</span>
+                          <span className="success-balance-label">{t('booking.success.dueAtStudio')}</span>
                           <span className="success-balance-amount">₹{totalPrice - advanceAmount}</span>
                         </div>
                       </div>
 
                       <div className="mt-4">
                         <button onClick={() => navigate('/')} className="btn btn-premium btn-premium-primary w-100 py-3">
-                          RETURN TO HOME
+                          {t('booking.success.returnHome')}
                         </button>
                       </div>
                     </div>
@@ -515,7 +517,7 @@ export const Booking = () => {
                     whileHover={{ scale: 1.02 }}
                     transition={{ type: "spring", stiffness: 300 }}
                   >
-                    <h1 className="h2 mb-2 booking-gradient-text uppercase fw-black">BOOK SESSIONS</h1>
+                    <h1 className="h2 mb-2 booking-gradient-text uppercase fw-black">{t('booking.header.title')}</h1>
                     {/* <p className="text-secondary small font-weight-bold">TECHNICAL PRECISION • ELITE STYLING</p> */}
                   </motion.div>
                 </motion.header>
@@ -600,7 +602,7 @@ export const Booking = () => {
                   >
                     <div className="col-12 mb-2">
                       <motion.h2 variants={itemVariants} className="fw-black h5 mb-3 uppercase">
-                        SELECT STUDIO
+                        {t('booking.step1.title')}
                       </motion.h2>
                     </div>
                     {['Men', 'Women'].map((branch) => (
@@ -620,18 +622,18 @@ export const Booking = () => {
                           >
                             <User size={32} />
                           </motion.div>
-                          <h3 className="fw-black h6 mb-1 uppercase">{branch === 'Men' ? "MEN'S STUDIO" : "WOMEN'S STUDIO"}</h3>
+                          <h3 className="fw-black h6 mb-1 uppercase">{branch === 'Men' ? t('home.menStudio') : t('home.womenStudio')}</h3>
                           <p className="text-muted small mb-2 font-weight-bold">
-                            {branch === 'Men' ? 'TECHNICAL BARBERING • CLINICAL SKINCARE' : 'MASTER STYLING • TECHNICAL COLOR'}
+                            {branch === 'Men' ? t('booking.step1.menDesc') : t('booking.step1.womenDesc')}
                           </p>
                           <p className="text-dark small mb-0 d-flex align-items-center justify-content-center gap-2 font-weight-black">
                             <Clock size={16} className="text-danger" />
-                            {branch === 'Men' ? '7-DAY ADVANCE (3 MONTHS GROOMING)' : '3-MONTH ADVANCE'}
+                            {branch === 'Men' ? t('booking.step1.menAdvance') : t('booking.step1.womenAdvance')}
                           </p>
                           <motion.div
                             className="mt-2 text-danger fw-black d-flex align-items-center justify-content-center gap-2 uppercase letter-spacing-1"
                           >
-                            SELECT STUDIO <ArrowRight size={18} />
+                            {t('booking.step1.selectStudio')} <ArrowRight size={18} />
                           </motion.div>
                         </button>
                       </motion.div>
@@ -657,7 +659,7 @@ export const Booking = () => {
                       >
                         <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-black h5 mb-0 uppercase">SELECT SERVICES</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step2.title')}</h2>
                     </div>
 
                     <div className="row g-3">
@@ -688,7 +690,7 @@ export const Booking = () => {
                                   <div>
                                     <h4 className="fw-black h6 mb-1 uppercase">{service.name}</h4>
                                     <div className="text-muted small d-flex align-items-center gap-2 font-weight-bold">
-                                      <Clock size={12} className="text-danger" /> {service.duration} MINS
+                                      <Clock size={12} className="text-danger" /> {service.duration} {t('common.mins')}
                                     </div>
                                   </div>
                                 </div>
@@ -710,7 +712,7 @@ export const Booking = () => {
                       >
                         <div className="mb-3 position-relative">
                           <label className="booking-form-label">
-                            REQUEST MASTER TECHNICIAN (OPTIONAL)
+                            {t('booking.step2.requestMaster')}
                           </label>
                           <div
                             className={`booking-input-group-premium ${isEmployeeDropdownOpen ? 'active' : ''}`}
@@ -722,9 +724,9 @@ export const Booking = () => {
                                 {selectedEmployeeId
                                   ? (() => {
                                     const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                    return emp ? `${emp.name} — ${emp.role}` : "CHOOSE YOUR PREFERRED STYLIST";
+                                    return emp ? `${emp.name} — ${emp.role}` : t('common.choosePreferred');
                                   })()
-                                  : "CHOOSE YOUR PREFERRED STYLIST"}
+                                  : t('common.choosePreferred')}
                               </div>
                               <div className="text-dark">
                                 <motion.div animate={{ rotate: isEmployeeDropdownOpen ? 180 : 0 }}>
@@ -754,15 +756,15 @@ export const Booking = () => {
                                     <Scissors size={16} />
                                   </div>
                                   <div className="booking-employee-option-info">
-                                    <span className="booking-employee-option-name uppercase fw-black">Any Available Master</span>
-                                    <span className="booking-employee-option-role uppercase small opacity-70">Technically assigned</span>
+                                    <span className="booking-employee-option-name uppercase fw-black">{t('common.anyAvailableMaster')}</span>
+                                    <span className="booking-employee-option-role uppercase small opacity-70">{t('common.technicallyAssigned')}</span>
                                   </div>
                                   {!selectedEmployeeId && <CheckCircle2 size={20} className="text-danger" strokeWidth={3} />}
                                 </button>
                                 {branchEmployees.length === 0 ? (
                                   <div className="booking-employee-empty p-4 text-center">
                                     <User size={32} className="opacity-20 mb-2" />
-                                    <span className="d-block uppercase fw-bold small">No specialists available</span>
+                                    <span className="d-block uppercase fw-bold small">{t('common.noSpecialists')}</span>
                                   </div>
                                 ) : (
                                   branchEmployees.map(emp => (
@@ -792,7 +794,7 @@ export const Booking = () => {
                         </div>
                         <div className="d-flex justify-content-between align-items-center pt-3 border-top border-dark border-opacity-10">
                           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                            <div className="text-dark small fw-black uppercase letter-spacing-1">TOTAL ESTIMATE</div>
+                            <div className="text-dark small fw-black uppercase letter-spacing-1">{t('booking.step2.totalEstimate')}</div>
                             <motion.div
                               className="h2 fw-black text-dark mb-0"
                               key={totalPrice}
@@ -806,7 +808,7 @@ export const Booking = () => {
                             onClick={() => goToStep(3)}
                             className="btn booking-btn-primary px-4 py-2 uppercase fw-black letter-spacing-1"
                           >
-                            CHOOSE SLOT <ChevronRight size={22} className="ms-2" />
+                            {t('booking.step2.chooseSlot')} <ChevronRight size={22} className="ms-2" />
                           </motion.button>
                         </div>
                       </motion.div>
@@ -833,14 +835,14 @@ export const Booking = () => {
                         >
                           <ChevronLeft size={32} />
                         </motion.button>
-                        <h2 className="fw-black h5 mb-0 uppercase">CHOOSE SLOT</h2>
+                        <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step3.title')}</h2>
                       </div>
                     </div>
 
                     <div className="row g-4">
                       {/* Date Selection */}
                       <div className="col-12 mb-1">
-                        <label className="booking-form-label mb-3">SELECT DATE</label>
+                        <label className="booking-form-label mb-3">{t('booking.step3.selectDate')}</label>
                         <div className="booking-date-scroller">
                           {availableDates.map((date) => {
                             const d = parse(date, 'yyyy-MM-dd', new Date());
@@ -864,17 +866,17 @@ export const Booking = () => {
 
                       {/* Time Slots */}
                       <div className="col-12">
-                        <label className="booking-form-label mb-3">SELECT SESSION TIME</label>
+                        <label className="booking-form-label mb-3">{t('booking.step3.selectSessionTime')}</label>
                         {isLoadingSlots ? (
                           <div className="text-center py-5">
                             <Loader2 size={40} className="animate-spin text-danger opacity-50" />
-                            <p className="mt-3 uppercase fw-bold small">Scanning Availability...</p>
+                            <p className="mt-3 uppercase fw-bold small">{t('booking.step3.scanning')}</p>
                           </div>
                         ) : (
                           <div className="booking-time-categories">
                             {[
                               {
-                                label: 'Morning Sessions', filter: (t) => {
+                                label: t('booking.step3.morning'), filter: (t) => {
                                   const h = parseInt(t.split(':')[0]);
                                   const isPM = t.includes('PM') && h !== 12;
                                   const isAM = t.includes('AM') || (h === 12 && !t.includes('PM'));
@@ -882,14 +884,14 @@ export const Booking = () => {
                                 }
                               },
                               {
-                                label: 'Afternoon Sessions', filter: (t) => {
+                                label: t('booking.step3.afternoon'), filter: (t) => {
                                   const h = parseInt(t.split(':')[0]);
                                   const isPM = t.includes('PM');
                                   return (isPM && h === 12) || (isPM && h < 4);
                                 }
                               },
                               {
-                                label: 'Evening Sessions', filter: (t) => {
+                                label: t('booking.step3.evening'), filter: (t) => {
                                   const h = parseInt(t.split(':')[0]);
                                   const isPM = t.includes('PM');
                                   return isPM && h >= 4 && h < 12;
@@ -917,7 +919,7 @@ export const Booking = () => {
                                           className={`booking-time-slot ${isActive ? 'active' : ''} ${isBooked ? 'disabled-slot opacity-20' : 'cursor-pointer'}`}
                                         >
                                           {slot.time}
-                                          {isBooked && <div style={{ fontSize: '0.6rem', lineHeight: '1', marginTop: '2px' }} className="uppercase fw-bold">Booked</div>}
+                                          {isBooked && <div style={{ fontSize: '0.6rem', lineHeight: '1', marginTop: '2px' }} className="uppercase fw-bold">{t('booking.step3.booked')}</div>}
                                         </div>
                                       );
                                     })}
@@ -952,14 +954,14 @@ export const Booking = () => {
                       >
                         <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-black h5 mb-0 uppercase">CLIENT INFORMATION</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step4.title')}</h2>
                     </div>
 
                     <div className="row g-4">
                       <div className="col-12">
                         <div className="booking-request-container">
                           <div className="mb-3">
-                            <label className="booking-form-label">FULL NAME</label>
+                            <label className="booking-form-label">{t('booking.step4.fullName')}</label>
                             <div className={`booking-input-group-premium ${errors.name ? 'border-danger' : ''}`}>
                               <div className="booking-input-icon"><User size={24} /></div>
                               <input
@@ -967,14 +969,14 @@ export const Booking = () => {
                                 value={formData.name}
                                 onChange={handleNameChange}
                                 className="form-control border-0 bg-transparent fw-black uppercase h-100 shadow-none"
-                                placeholder="ENTER FULL NAME"
+                                placeholder={t('booking.step4.enterFullName')}
                               />
                             </div>
                             {errors.name && <div className="text-danger small mt-2 fw-bold uppercase">{errors.name}</div>}
                           </div>
 
                           <div className="mb-3">
-                            <label className="booking-form-label">CONTACT NUMBER (10 DIGITS)</label>
+                            <label className="booking-form-label">{t('booking.step4.contactNumber')}</label>
                             <div className={`booking-input-group-premium ${errors.phone ? 'border-danger' : ''}`}>
                               <div className="booking-input-icon"><Phone size={24} /></div>
                               <input
@@ -995,7 +997,7 @@ export const Booking = () => {
                             onClick={() => goToStep(5)}
                             className="btn booking-btn-primary px-4 py-2 uppercase fw-black letter-spacing-1"
                           >
-                            FINAL PAYMENT <ChevronRight size={22} className="ms-2" />
+                            {t('booking.step4.finalPayment')} <ChevronRight size={22} className="ms-2" />
                           </button>
                         </div>
                       </div>
@@ -1023,38 +1025,38 @@ export const Booking = () => {
                       >
                         <ChevronLeft size={32} />
                       </motion.button>
-                      <h2 className="fw-black h5 mb-0 uppercase">SECURE PAYMENT</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step5.title')}</h2>
                     </div>
 
                     <div className="row g-4">
                       <div className="col-lg-6">
                         <div className="booking-summary-box-premium h-100">
-                          <h4 className="fw-black h6 mb-4 uppercase letter-spacing-2">BILLING OVERVIEW</h4>
+                          <h4 className="fw-black h6 mb-4 uppercase letter-spacing-2">{t('booking.step5.billingOverview')}</h4>
                           <div className="d-grid gap-1">
                             <div className="row g-2 mb-1">
                               <div className="col-6">
                                 <div className="p-2 bg-light rounded-1 h-100">
-                                  <div className="text-muted" style={{ fontSize: '0.55rem', fontWeight: '800' }}>STUDIO</div>
-                                  <div className="fw-black x-small uppercase text-truncate">{selectedBranch === 'Men' ? "MEN'S STUDIO" : "WOMEN'S STUDIO"}</div>
+                                  <div className="text-muted" style={{ fontSize: '0.55rem', fontWeight: '800' }}>{t('booking.step5.studio')}</div>
+                                  <div className="fw-black x-small uppercase text-truncate">{selectedBranch === 'Men' ? t('home.menStudio') : t('home.womenStudio')}</div>
                                 </div>
                               </div>
                               <div className="col-6">
                                 <div className="p-2 bg-light rounded-1 h-100">
-                                  <div className="text-muted" style={{ fontSize: '0.55rem', fontWeight: '800' }}>CLIENT</div>
+                                  <div className="text-muted" style={{ fontSize: '0.55rem', fontWeight: '800' }}>{t('booking.step5.client')}</div>
                                   <div className="fw-black x-small uppercase text-truncate">{formData.name}</div>
                                 </div>
                               </div>
                             </div>
 
                             <div className="d-flex justify-content-between align-items-center py-1 border-bottom border-dark border-opacity-5">
-                              <span className="text-muted" style={{ fontSize: '0.6rem', fontWeight: '700' }}>SCHEDULE</span>
+                              <span className="text-muted" style={{ fontSize: '0.6rem', fontWeight: '700' }}>{t('booking.step5.schedule')}</span>
                               <span className="fw-black x-small uppercase">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM')} @ {selectedTimeSlot}</span>
                             </div>
 
                             <div className="py-1 border-bottom border-dark border-opacity-5">
                               <div className="d-flex justify-content-between align-items-center mb-1">
-                                <span className="text-muted" style={{ fontSize: '0.6rem', fontWeight: '700' }}>SERVICES</span>
-                                <span className="fw-black x-small">{selectedServices.length} ITEMS</span>
+                                <span className="text-muted" style={{ fontSize: '0.6rem', fontWeight: '700' }}>{t('booking.step5.services')}</span>
+                                <span className="fw-black x-small">{t('booking.step5.items', { count: selectedServices.length })}</span>
                               </div>
                               <div className="d-flex flex-wrap gap-1">
                                 {selectedServices.map(s => (
@@ -1065,22 +1067,22 @@ export const Booking = () => {
 
                             <div className="mt-2">
                               <div className="d-flex justify-content-between align-items-center py-1">
-                                <span className="text-muted x-small fw-bold">TOTAL VALUE</span>
+                                <span className="text-muted x-small fw-bold">{t('booking.step5.totalValue')}</span>
                                 <span className="fw-black x-small">₹{totalPrice}</span>
                               </div>
                               <div className="d-flex justify-content-between align-items-center py-1">
-                                <span className="text-muted x-small fw-bold">ADVANCE PAID</span>
+                                <span className="text-muted x-small fw-bold">{t('booking.step5.advancePaid')}</span>
                                 <span className="fw-black x-small text-success">₹{advanceAmount}</span>
                               </div>
                               <div className="d-flex justify-content-between align-items-center py-2 mt-1 border-top border-dark border-opacity-10">
-                                <span className="text-dark fw-black x-small uppercase">BALANCE AT STUDIO</span>
+                                <span className="text-dark fw-black x-small uppercase">{t('booking.step5.balanceAtStudio')}</span>
                                 <span className="fw-black small text-danger">₹{totalPrice - advanceAmount}</span>
                               </div>
                             </div>
 
                             <div className="booking-advance-due-card mt-2 p-2 d-flex justify-content-between align-items-center">
                               <div>
-                                <div className="fw-black uppercase opacity-60" style={{ fontSize: '0.5rem' }}>DUE NOW</div>
+                                <div className="fw-black uppercase opacity-60" style={{ fontSize: '0.5rem' }}>{t('booking.step5.dueNow')}</div>
                                 <div className="fw-black h5 mb-0">₹{advanceAmount}</div>
                               </div>
                               <ShieldCheck size={24} className="text-danger opacity-30" />
@@ -1091,11 +1093,11 @@ export const Booking = () => {
 
                       <div className="col-lg-6">
                         <div className="booking-request-container text-center mb-3">
-                          <h4 className="fw-black h6 mb-3 uppercase">SCAN TO DEPOSIT</h4>
+                          <h4 className="fw-black h6 mb-3 uppercase">{t('booking.step5.scanDeposit')}</h4>
                           <div className="bg-white p-2 d-inline-block border border-dark border-opacity-10 rounded-2 mb-3">
                             <QrCode size={180} strokeWidth={1} />
                           </div>
-                          <p className="text-muted small fw-bold uppercase letter-spacing-1">SECURE UPI GATEWAY • INSTANT VERIFICATION</p>
+                          <p className="text-muted small fw-bold uppercase letter-spacing-1">{t('booking.step5.secureGateway')}</p>
                           <div className="d-flex justify-content-center gap-3 mt-4">
                             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo.png/640px-UPI-Logo.png" height="24" alt="UPI" className="opacity-50 grayscale" />
                             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/1024px-Google_Pay_Logo.svg.png" height="24" alt="GPay" className="opacity-50 grayscale" />
@@ -1109,10 +1111,10 @@ export const Booking = () => {
                         >
                           {isSubmitting ? (
                             <>
-                              <Loader2 className="me-2 animate-spin" size={24} /> PROCESSING...
+                              <Loader2 className="me-2 animate-spin" size={24} /> {t('booking.step5.processing')}
                             </>
                           ) : (
-                            'CONFIRM & PAY'
+                            t('booking.step5.confirmPay')
                           )}
                         </button>
                       </div>
@@ -1130,7 +1132,7 @@ export const Booking = () => {
                     className="text-center"
                   >
                     <div className="d-flex align-items-center gap-3 mb-4 text-start">
-                      <h2 className="fw-black h5 mb-0 uppercase">UPLOAD PAYMENT PROOF</h2>
+                      <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step6.title')}</h2>
                     </div>
 
                     <div className="booking-request-container py-5">
@@ -1138,9 +1140,9 @@ export const Booking = () => {
                         <div className="upload-payment-icon-wrapper mb-3">
                           <CheckCircle2 size={48} className="text-success" />
                         </div>
-                        <h3 className="h5 fw-black uppercase mb-2">BOOKING CREATED!</h3>
+                        <h3 className="h5 fw-black uppercase mb-2">{t('booking.step6.bookingCreated')}</h3>
                         <p className="text-muted small fw-bold uppercase letter-spacing-1">
-                          PLEASE UPLOAD A SCREENSHOT OF YOUR PAYMENT TO FINALIZE.
+                          {t('booking.step6.uploadLead')}
                         </p>
                       </div>
 
@@ -1159,13 +1161,13 @@ export const Booking = () => {
                                 <img src={paymentPreview} alt="Payment Proof" className="payment-preview-img" />
                                 <div className="payment-preview-overlay">
                                   <Sparkles size={24} />
-                                  <span>CHANGE IMAGE</span>
+                                  <span>{t('booking.step6.changeImage')}</span>
                                 </div>
                               </div>
                             ) : (
                               <div className="payment-upload-placeholder">
                                 <QrCode size={48} className="opacity-20 mb-2" />
-                                <span className="fw-black uppercase small">TAP TO UPLOAD SCREENSHOT</span>
+                                <span className="fw-black uppercase small">{t('booking.step6.tapToUpload')}</span>
                               </div>
                             )}
                           </label>
@@ -1178,10 +1180,10 @@ export const Booking = () => {
                         >
                           {isUploading ? (
                             <>
-                              <Loader2 className="me-2 animate-spin" size={20} /> UPLOADING...
+                              <Loader2 className="me-2 animate-spin" size={20} /> {t('booking.step6.uploading')}
                             </>
                           ) : (
-                            'FINALIZE BOOKING'
+                            t('booking.step6.finalize')
                           )}
                         </button>
                       </form>

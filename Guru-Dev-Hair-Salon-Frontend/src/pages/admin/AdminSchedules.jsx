@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock, Info, Plus, Calendar as CalendarIcon, Trash2, X, Loader2, Edit3, PlusCircle } from 'lucide-react';
 import { getAllRegularSchedules, getOverrides, createOverride, deleteOverride, updateRegularScheduleForBranch } from '../../api/scheduleApi';
 import { format, parse } from 'date-fns';
 import '../../styles/pages/admin/AdminSchedules.css';
 
 export const AdminSchedules = () => {
+  const { t } = useTranslation();
   const [regularSchedules, setRegularSchedules] = useState([]);
   const [overrides, setOverrides] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,14 +64,14 @@ export const AdminSchedules = () => {
       fetchData(); // refresh list
     } catch (error) {
       console.error("Failed to add override:", error);
-      alert("Failed to add override. Please check your inputs.");
+      alert(t('admin.schedules.toast.addOverrideFailed'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteOverride = async (id) => {
-    if (window.confirm("Are you sure you want to delete this schedule exception?")) {
+    if (window.confirm(t('admin.schedules.toast.deleteConfirm'))) {
       try {
         await deleteOverride(id);
         fetchData();
@@ -111,7 +113,7 @@ export const AdminSchedules = () => {
       fetchData();
     } catch (error) {
       console.error("Failed to update routine:", error);
-      alert("Failed to update routine. Please check your inputs.");
+      alert(t('admin.schedules.toast.updateRoutineFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -138,22 +140,22 @@ export const AdminSchedules = () => {
     <div className="admin-schedules-wrapper">
        <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Schedule Exceptions</h2>
-          <p className="small text-muted mb-0">Manage temporary closures or custom hours for specific dates.</p>
+          <h2 className="h4 fw-bold text-dark mb-1">{t('admin.schedules.title')}</h2>
+          <p className="small text-muted mb-0">{t('admin.schedules.subtitle')}</p>
         </div>
         <button 
           onClick={() => setShowOverrideModal(true)}
           className="btn admin-schedules-btn-add"
         >
-          <Plus size={18} /> Add Exception
+          <Plus size={18} /> {t('admin.schedules.addException')}
         </button>
       </div>
 
       <div className="admin-schedules-alert">
         <Info className="flex-shrink-0" size={20} />
         <div className="small lh-base">
-          <strong className="d-block mb-1">Dynamic Scheduling Active:</strong>
-          Use this page to add specific date exceptions (like closing early or taking a day off). The regular salon hours are managed by the system, and these overrides will take priority on the selected dates.
+          <strong className="d-block mb-1">{t('admin.schedules.dynamicActive')}</strong>
+          {t('admin.schedules.dynamicDesc')}
         </div>
       </div>
 
@@ -161,9 +163,9 @@ export const AdminSchedules = () => {
       <div className="admin-schedules-exceptions-card">
         <div className="admin-schedules-exceptions-header">
           <h3 className="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-            <CalendarIcon size={20} className="text-danger" /> Current Overrides
+            <CalendarIcon size={20} className="text-danger" /> {t('admin.schedules.currentOverrides')}
           </h3>
-          <p className="small text-muted mb-0 mt-1">List of all active and upcoming schedule modifications.</p>
+          <p className="small text-muted mb-0 mt-1">{t('admin.schedules.overridesSubtitle')}</p>
         </div>
         <div className="p-0">
           {overrides.length > 0 ? (
@@ -171,11 +173,11 @@ export const AdminSchedules = () => {
               <table className="table table-hover align-middle mb-0">
                 <thead className="admin-schedules-table-head">
                   <tr>
-                    <th className="px-4 py-3 border-0">Date</th>
-                    <th className="px-4 py-3 border-0">Branch</th>
-                    <th className="px-4 py-3 border-0">Status</th>
-                    <th className="px-4 py-3 border-0">Hours</th>
-                    <th className="px-4 py-3 border-0 text-end">Actions</th>
+                    <th className="px-4 py-3 border-0">{t('admin.schedules.date')}</th>
+                    <th className="px-4 py-3 border-0">{t('admin.schedules.branch')}</th>
+                    <th className="px-4 py-3 border-0">{t('admin.schedules.status')}</th>
+                    <th className="px-4 py-3 border-0">{t('admin.schedules.hours')}</th>
+                    <th className="px-4 py-3 border-0 text-end">{t('admin.schedules.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -184,14 +186,14 @@ export const AdminSchedules = () => {
                       <td className="px-4 py-3 fw-bold">{format(parse(override.overrideDate, 'yyyy-MM-dd', new Date()), 'MMM dd, yyyy')}</td>
                       <td className="px-4 py-3">
                         <span className={`badge admin-schedules-branch-badge ${override.branchName.toUpperCase()}`}>
-                          {override.branchName}
+                          {override.branchName === 'Men' ? t('admin.services.mensSalon') : override.branchName === 'Women' ? t('admin.services.womensSalon') : override.branchName}
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         {override.isClosed ? (
-                          <span className="badge bg-danger">Closed</span>
+                          <span className="badge bg-danger">{t('admin.schedules.closed')}</span>
                         ) : (
-                          <span className="badge bg-success">Custom</span>
+                          <span className="badge bg-success">{t('admin.schedules.custom')}</span>
                         )}
                       </td>
                       <td className="px-4 py-3 small text-muted">
@@ -210,8 +212,8 @@ export const AdminSchedules = () => {
           ) : (
             <div className="p-5 text-center">
               <CalendarIcon size={48} className="text-muted opacity-25 mb-3" />
-              <p className="text-muted fw-bold mb-0">No exceptions found</p>
-              <p className="small text-muted">The regular schedule will apply to all dates.</p>
+              <p className="text-muted fw-bold mb-0">{t('admin.schedules.noExceptions')}</p>
+              <p className="small text-muted">{t('admin.schedules.regularApply')}</p>
             </div>
           )}
         </div>
@@ -222,24 +224,24 @@ export const AdminSchedules = () => {
         <div className="admin-schedules-modal-overlay">
           <div className="admin-schedules-modal-card">
             <div className="admin-schedules-modal-header">
-              <h5 className="modal-title fw-bold">Add Schedule Exception</h5>
+              <h5 className="modal-title fw-bold">{t('admin.schedules.addModalTitle')}</h5>
               <button type="button" className="btn-close" onClick={() => setShowOverrideModal(false)}></button>
             </div>
             <form onSubmit={handleAddOverride}>
               <div className="admin-schedules-modal-body">
                 <div className="mb-3">
-                  <label className="admin-schedules-form-label">Branch</label>
+                  <label className="admin-schedules-form-label">{t('admin.schedules.branch')}</label>
                   <select 
                     className="form-select admin-schedules-input" 
                     value={overrideForm.branch}
                     onChange={(e) => setOverrideForm({...overrideForm, branch: e.target.value})}
                   >
-                    <option value="Men">Men's Salon</option>
-                    <option value="Women">Women's Salon</option>
+                    <option value="Men">{t('admin.services.mensSalon')}</option>
+                    <option value="Women">{t('admin.services.womensSalon')}</option>
                   </select>
                 </div>
                 <div className="mb-3">
-                  <label className="admin-schedules-form-label">Specific Date</label>
+                  <label className="admin-schedules-form-label">{t('admin.schedules.specificDate')}</label>
                   <input 
                     type="date" 
                     className="form-control admin-schedules-input" 
@@ -260,7 +262,7 @@ export const AdminSchedules = () => {
                       onChange={(e) => setOverrideForm({...overrideForm, isClosed: e.target.checked})}
                     />
                     <label className="form-check-label fw-bold mb-0" htmlFor="isClosedSwitch">
-                      Shop is completely closed
+                      {t('admin.schedules.shopClosed')}
                     </label>
                   </div>
                 </div>
@@ -268,9 +270,9 @@ export const AdminSchedules = () => {
                 {!overrideForm.isClosed && (
                   <div className="admin-schedules-custom-times">
                     <div className="row g-3">
-                      <div className="col-12"><p className="small fw-bold mb-0">Custom Shift Times</p></div>
+                      <div className="col-12"><p className="small fw-bold mb-0">{t('admin.schedules.customTimes')}</p></div>
                       <div className="col-6">
-                        <label className="admin-schedules-form-label-small">Start Time</label>
+                        <label className="admin-schedules-form-label-small">{t('admin.schedules.startTime')}</label>
                         <input 
                           type="time" 
                           className="form-control form-control-sm"
@@ -280,7 +282,7 @@ export const AdminSchedules = () => {
                         />
                       </div>
                       <div className="col-6">
-                        <label className="admin-schedules-form-label-small">End Time</label>
+                        <label className="admin-schedules-form-label-small">{t('admin.schedules.endTime')}</label>
                         <input 
                           type="time" 
                           className="form-control form-control-sm"
@@ -294,9 +296,9 @@ export const AdminSchedules = () => {
                 )}
               </div>
               <div className="admin-schedules-modal-footer">
-                <button type="button" className="btn admin-schedules-btn-cancel" onClick={() => setShowOverrideModal(false)}>Cancel</button>
+                <button type="button" className="btn admin-schedules-btn-cancel" onClick={() => setShowOverrideModal(false)}>{t('common.cancel')}</button>
                 <button type="submit" className="btn admin-schedules-btn-confirm" disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save Exception'}
+                  {isSubmitting ? t('admin.services.saving') : t('admin.schedules.saveException')}
                 </button>
               </div>
             </form>
@@ -309,13 +311,13 @@ export const AdminSchedules = () => {
         <div className="admin-schedules-modal-overlay">
           <div className="admin-schedules-modal-card">
             <div className="admin-schedules-modal-header">
-              <h5 className="modal-title fw-bold">Edit Routine - {editingBranch}'s Salon</h5>
+              <h5 className="modal-title fw-bold">{t('admin.schedules.editRoutineTitle', { branch: editingBranch })}</h5>
               <button type="button" className="btn-close" onClick={() => setShowRoutineModal(false)}></button>
             </div>
             <form onSubmit={handleUpdateRoutine}>
               <div className="admin-schedules-modal-body">
                 <p className="small text-muted mb-4">
-                  These shifts will apply to every day of the week by default.
+                  {t('admin.schedules.routineDesc')}
                 </p>
 
                 <div className="d-grid gap-3 mb-4">
@@ -331,7 +333,7 @@ export const AdminSchedules = () => {
                             newShifts[idx].shiftName = e.target.value;
                             setRoutineShifts(newShifts);
                           }}
-                          placeholder="Shift Name"
+                          placeholder={t('admin.schedules.shiftName')}
                         />
                         <button 
                           type="button" 
@@ -347,7 +349,7 @@ export const AdminSchedules = () => {
                       </div>
                       <div className="row g-2">
                         <div className="col-6">
-                          <label className="admin-schedules-form-label-small">Start Time</label>
+                          <label className="admin-schedules-form-label-small">{t('admin.schedules.startTime')}</label>
                           <input 
                             type="time" 
                             className="form-control form-control-sm"
@@ -361,7 +363,7 @@ export const AdminSchedules = () => {
                           />
                         </div>
                         <div className="col-6">
-                          <label className="admin-schedules-form-label-small">End Time</label>
+                          <label className="admin-schedules-form-label-small">{t('admin.schedules.endTime')}</label>
                           <input 
                             type="time" 
                             className="form-control form-control-sm"
@@ -384,13 +386,13 @@ export const AdminSchedules = () => {
                   onClick={() => setRoutineShifts([...routineShifts, { startTime: '09:00', endTime: '17:00' }])}
                   className="btn admin-schedules-btn-add-shift"
                 >
-                  <PlusCircle size={18} className="me-2" /> Add New Shift
+                  <PlusCircle size={18} className="me-2" /> {t('admin.schedules.addNewShift')}
                 </button>
               </div>
               <div className="admin-schedules-modal-footer">
-                <button type="button" className="btn admin-schedules-btn-cancel" onClick={() => setShowRoutineModal(false)}>Cancel</button>
+                <button type="button" className="btn admin-schedules-btn-cancel" onClick={() => setShowRoutineModal(false)}>{t('common.cancel')}</button>
                 <button type="submit" className="btn admin-schedules-btn-confirm" disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save Routine'}
+                  {isSubmitting ? t('admin.services.saving') : t('admin.schedules.saveRoutine')}
                 </button>
               </div>
             </form>

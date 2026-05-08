@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSalonStore } from '../../store';
 import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay, parseISO, addMinutes } from 'date-fns';
-import { enUS } from 'date-fns/locale';
+import { enUS, hi, mr } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
@@ -15,6 +16,8 @@ import { API_BASE_URL } from '../../api/axiosConfig';
 
 const locales = {
   'en-US': enUS,
+  'hi': hi,
+  'mr': mr
 }
 
 const localizer = dateFnsLocalizer({
@@ -26,6 +29,7 @@ const localizer = dateFnsLocalizer({
 })
 
 export const AdminAppointments = () => {
+  const { t, i18n } = useTranslation();
   const { appointments, setAppointments, services, setServices, updateAppointmentStatus } = useSalonStore();
   const [isLoading, setIsLoading] = useState(false);
   const [schedules, setSchedules] = useState([]);
@@ -56,7 +60,7 @@ export const AdminAppointments = () => {
       }
     } catch (err) {
       console.error("Camera access denied:", err);
-      toast.error("Could not access camera. Please check permissions.");
+      toast.error(t('admin.appointments.toast.cameraDenied') || "Could not access camera. Please check permissions.");
       setIsCameraActive(false);
     }
   };
@@ -186,9 +190,9 @@ export const AdminAppointments = () => {
         updateAppointmentStatus(selectedEvent.id, 'IN_PROGRESS');
         setAppointments(appointments.map(a => a.id === selectedEvent.id ? { ...a, status: 'IN_PROGRESS', actualStartTime: updated.actualStartTime } : a));
         setSelectedEvent({ ...selectedEvent, status: 'IN_PROGRESS', actualStartTime: updated.actualStartTime });
-        toast.success('Appointment Started!');
+        toast.success(t('admin.appointments.toast.started'));
       } catch (err) {
-        toast.error('Failed to start appointment');
+        toast.error(t('admin.appointments.toast.startFailed'));
       }
     }
   };
@@ -224,15 +228,15 @@ export const AdminAppointments = () => {
           servicePhoto: updated.servicePhoto 
         });
         
-        toast.success('Appointment Completed!');
+        toast.success(t('admin.appointments.toast.completed'));
         if (updated.delayMinutes > 0) {
-           toast.info(`Delay of ${updated.delayMinutes} mins recorded.`);
+           toast.info(t('admin.appointments.toast.delayRecorded', { count: updated.delayMinutes }));
         }
         setShowPhotoUpload(false);
         setServicePhoto(null);
         setPhotoPreview(null);
       } catch (err) {
-        toast.error('Failed to complete appointment');
+        toast.error(t('admin.appointments.toast.completeFailed'));
       } finally {
         setIsSubmitting(false);
       }
@@ -250,17 +254,17 @@ export const AdminAppointments = () => {
         setSelectedEvent({ ...selectedEvent, status });
 
         if (status.toUpperCase() === 'CONFIRMED') {
-          toast.success(`Appointment Confirmed! Confirmation notification triggered.`);
+          toast.success(t('admin.appointments.toast.confirmed'));
         } else if (status.toUpperCase() === 'REJECTED') {
-          toast.error(`Appointment Rejected.`);
+          toast.error(t('admin.appointments.toast.rejected'));
         } else {
-          toast.error(`Appointment Cancelled.`);
+          toast.error(t('admin.appointments.toast.cancelled'));
         }
 
         setTimeout(() => setSelectedEvent(null), 800);
       } catch (err) {
         console.error('Status update failed:', err);
-        toast.error('Failed to update status on server.');
+        toast.error(t('admin.appointments.toast.updateFailed'));
       }
     }
   };
@@ -317,37 +321,37 @@ export const AdminAppointments = () => {
   return (
     <div className="admin-appt-wrapper">
       <div className="mb-4">
-        <h2 className="h4 fw-bold text-dark mb-1">Appointments Calendar</h2>
-        <p className="small text-muted mb-0">Manage and respond to customer booking requests.</p>
+        <h2 className="h4 fw-bold text-dark mb-1">{t('admin.appointments.title')}</h2>
+        <p className="small text-muted mb-0">{t('admin.appointments.subtitle')}</p>
       </div>
 
       {/* Legend Card */}
       <div className="admin-appt-legend-card">
         <div className="d-flex flex-wrap align-items-center gap-4">
-          <span className="admin-appt-legend-title">Status Legend:</span>
+          <span className="admin-appt-legend-title">{t('admin.appointments.statusLegend')}</span>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle status-pending"></span>
-            <span className="small text-muted">Pending</span>
+            <span className="small text-muted">{t('myBookings.status.pending')}</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle status-confirmed"></span>
-            <span className="small text-muted">Confirmed</span>
+            <span className="small text-muted">{t('myBookings.status.confirmed')}</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle" style={{ backgroundColor: '#eff6ff', border: '2px solid #60a5fa' }}></span>
-            <span className="small text-muted">In Progress</span>
+            <span className="small text-muted">{t('myBookings.status.inProgress')}</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle" style={{ backgroundColor: '#fff1f2', border: '2px solid #fb7185' }}></span>
-            <span className="small text-muted">Delayed</span>
+            <span className="small text-muted">{t('myBookings.status.delayed')}</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle" style={{ backgroundColor: '#f3f4f6', border: '2px solid #9ca3af' }}></span>
-            <span className="small text-muted">Completed</span>
+            <span className="small text-muted">{t('myBookings.status.completed')}</span>
           </div>
           <div className="d-flex align-items-center gap-2">
             <span className="admin-appt-legend-circle status-rejected"></span>
-            <span className="small text-muted">Rejected/Cancelled</span>
+            <span className="small text-muted">{t('admin.appointments.rejectedCancelled') || 'Rejected/Cancelled'}</span>
           </div>
         </div>
       </div>
@@ -357,7 +361,7 @@ export const AdminAppointments = () => {
         {isLoading ? (
           <div className="admin-appt-loading">
             <Loader2 size={48} className="animate-spin admin-appt-accent" />
-            <p className="text-muted fw-medium">Loading appointments...</p>
+            <p className="text-muted fw-medium">{t('admin.appointments.loading')}</p>
           </div>
         ) : (
           <Calendar
@@ -379,6 +383,7 @@ export const AdminAppointments = () => {
             dayLayoutAlgorithm="no-overlap"
             min={calendarBounds.min}
             max={calendarBounds.max}
+            culture={i18n.language}
             popup
           />
         )}
@@ -389,7 +394,7 @@ export const AdminAppointments = () => {
         <div className="admin-appt-modal-overlay">
           <div className="admin-appt-modal-card">
             <div className="admin-appt-modal-header">
-              <h3 className="h5 fw-bold text-dark mb-0">Appointment Details</h3>
+              <h3 className="h5 fw-bold text-dark mb-0">{t('admin.appointments.detailsTitle')}</h3>
               <button
                 onClick={() => setSelectedEvent(null)}
                 className="btn-close"
@@ -401,9 +406,9 @@ export const AdminAppointments = () => {
                 {/* Left Side: Appointment Info */}
                 <div className="admin-appt-modal-details">
                   <div className="d-flex align-items-center justify-content-between mb-4">
-                    <h4 className="small fw-black uppercase letter-spacing-1 text-muted mb-0">Customer Information</h4>
+                    <h4 className="small fw-black uppercase letter-spacing-1 text-muted mb-0">{t('admin.appointments.customerInfo')}</h4>
                     <span className={`admin-appt-badge ${selectedEvent.status.toUpperCase()}`}>
-                      {selectedEvent.status}
+                      {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace('_', '')}`) || selectedEvent.status}
                     </span>
                   </div>
 
@@ -422,7 +427,7 @@ export const AdminAppointments = () => {
                       <div className="col-6">
                         <div className="d-flex align-items-center gap-2 mb-1">
                           <CalendarIcon size={14} className="text-muted" />
-                          <span className="x-small text-muted uppercase fw-bold">Date</span>
+                          <span className="x-small text-muted uppercase fw-bold">{t('admin.appointments.date')}</span>
                         </div>
                         <p className="fw-bold text-dark mb-0">
                           {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMM do, yyyy')}
@@ -431,7 +436,7 @@ export const AdminAppointments = () => {
                       <div className="col-6">
                         <div className="d-flex align-items-center gap-2 mb-1">
                           <Clock size={14} className="text-muted" />
-                          <span className="x-small text-muted uppercase fw-bold">Time Slot</span>
+                          <span className="x-small text-muted uppercase fw-bold">{t('admin.appointments.timeSlot')}</span>
                         </div>
                         <p className="fw-bold text-dark mb-0">{selectedEvent.timeSlot}</p>
                       </div>
@@ -443,7 +448,7 @@ export const AdminAppointments = () => {
                           <Scissors size={18} className="text-secondary" />
                         </div>
                         <div className="flex-grow-1">
-                          <span className="x-small text-muted uppercase fw-bold d-block mb-2">Services Requested</span>
+                          <span className="x-small text-muted uppercase fw-bold d-block mb-2">{t('admin.appointments.servicesRequested')}</span>
                           <div className="d-flex flex-wrap gap-2 mb-3">
                             {selectedEvent.services?.map((s, idx) => (
                               <span key={idx} className="admin-appt-service-tag shadow-sm py-1 px-3">
@@ -482,14 +487,14 @@ export const AdminAppointments = () => {
                           className="btn admin-appt-btn-reject flex-grow-1 d-flex align-items-center justify-content-center gap-2"
                         >
                           <XCircle size={18} />
-                          Reject
+                          {t('admin.appointments.reject')}
                         </button>
                         <button
                           onClick={() => handleStatusUpdate('Confirmed')}
                           className="btn admin-appt-btn-confirm flex-grow-1 d-flex align-items-center justify-content-center gap-2"
                         >
                           <Check size={18} />
-                          Confirm Booking
+                          {t('admin.appointments.confirm')}
                         </button>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
@@ -499,29 +504,29 @@ export const AdminAppointments = () => {
                           className="btn btn-primary w-100 fw-bold py-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
                         >
                           <Clock size={20} />
-                          START SERVICE NOW
+                          {t('admin.appointments.startService')}
                         </button>
                         <button
                           onClick={() => {
-                            if (window.confirm('Are you sure you want to cancel this appointment?')) {
+                            if (window.confirm(t('admin.appointments.toast.cancelConfirm') || 'Are you sure you want to cancel this appointment?')) {
                               handleStatusUpdate('Cancelled');
                             }
                           }}
                           className="btn btn-link text-danger w-100 text-decoration-none fw-bold small"
                         >
-                          Cancel Appointment
+                          {t('admin.appointments.cancelAppt')}
                         </button>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
                       <div className="bg-primary-light p-3 rounded border border-primary-subtle text-center">
                         <Loader2 size={24} className="animate-spin text-primary mb-2 mx-auto" />
-                        <p className="fw-bold text-primary mb-0">Service is currently In Progress</p>
-                        <p className="x-small text-primary-emphasis mb-0">Use the completion form below</p>
+                        <p className="fw-bold text-primary mb-0">{t('admin.appointments.inProgressMsg')}</p>
+                        <p className="x-small text-primary-emphasis mb-0">{t('admin.appointments.completionFormMsg')}</p>
                       </div>
                     ) : (
                       <div className="text-center bg-light rounded-pill py-3 border">
                         <p className="small text-muted uppercase fw-black mb-0 letter-spacing-2">
-                          {selectedEvent.status}
+                          {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace('_', '')}`) || selectedEvent.status}
                         </p>
                       </div>
                     )}
@@ -531,9 +536,9 @@ export const AdminAppointments = () => {
                 {/* Right Side: Payment Proof */}
                 <div className="admin-appt-modal-payment border-start">
                   <div className="d-flex align-items-center justify-content-between mb-4">
-                    <h6 className="fw-black uppercase small mb-0 letter-spacing-1">Payment Verification</h6>
+                    <h6 className="fw-black uppercase small mb-0 letter-spacing-1">{t('admin.appointments.paymentVerification')}</h6>
                     <div className={`badge ${selectedEvent.amountPaid > 0 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} border rounded-pill px-3`}>
-                      {selectedEvent.amountPaid > 0 ? 'Advance Paid' : 'Pending Payment'}
+                      {selectedEvent.amountPaid > 0 ? t('admin.appointments.advancePaid') : t('admin.appointments.pendingPayment')}
                     </div>
                   </div>
 
@@ -548,7 +553,7 @@ export const AdminAppointments = () => {
                           onClick={() => window.open(`${API_BASE_URL}${selectedEvent.paymentImageUrl}`, '_blank')}
                         />
                         <div className="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white p-2 text-center x-small backdrop-blur">
-                          Click to view full size
+                          {t('admin.appointments.clickToView')}
                         </div>
                       </div>
                     ) : (
@@ -557,23 +562,23 @@ export const AdminAppointments = () => {
                           <Upload size={32} className="text-muted opacity-50" />
                         </div>
                         <p className="small text-muted fw-bold uppercase letter-spacing-1 text-center mb-0">
-                          No payment proof<br/>uploaded
+                          {t('admin.appointments.noPaymentProof').split(' ').join('<br/>')}
                         </p>
                       </div>
                     )}
                     
                     <div className="bg-white p-4 rounded-4 shadow-sm border mt-auto">
                       <div className="d-flex justify-content-between align-items-center mb-3">
-                        <span className="small text-muted fw-bold uppercase">Total Bill:</span>
+                        <span className="small text-muted fw-bold uppercase">{t('admin.appointments.totalBill')}</span>
                         <span className="fs-5 fw-black text-dark">₹{selectedEvent.totalAmount}</span>
                       </div>
                       <div className="d-flex justify-content-between align-items-center pt-3 border-top">
-                        <span className="small text-muted fw-bold uppercase">Paid Advance:</span>
+                        <span className="small text-muted fw-bold uppercase">{t('admin.appointments.paidAdvance')}</span>
                         <span className="fs-5 fw-black text-success">₹{selectedEvent.amountPaid || 0}</span>
                       </div>
                       {selectedEvent.amountPaid < selectedEvent.totalAmount && (
                         <div className="d-flex justify-content-between align-items-center pt-2">
-                          <span className="x-small text-muted fw-bold uppercase">Balance Due:</span>
+                          <span className="x-small text-muted fw-bold uppercase">{t('admin.appointments.balanceDue')}</span>
                           <span className="x-small fw-black text-danger">₹{selectedEvent.totalAmount - (selectedEvent.amountPaid || 0)}</span>
                         </div>
                       )}
@@ -592,22 +597,22 @@ export const AdminAppointments = () => {
                         className="btn btn-success w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
                       >
                         <Check size={20} />
-                        COMPLETE & CLOSE APPOINTMENT
+                        {t('admin.appointments.completeClose')}
                       </button>
                     ) : (
                       <div className="photo-upload-form border-0 p-0">
                         <div className="d-flex align-items-center justify-content-between mb-3">
-                          <h6 className="fw-bold text-dark mb-0">Service Completion Details</h6>
+                          <h6 className="fw-bold text-dark mb-0">{t('admin.appointments.completionDetails')}</h6>
                           <button 
                             onClick={() => setShowPhotoUpload(false)}
                             className="btn btn-sm btn-link text-muted text-decoration-none"
                           >
-                            Cancel
+                            {t('common.cancel')}
                           </button>
                         </div>
                         
                         <div className="bg-light p-4 rounded-4 border mb-4">
-                          <p className="small fw-bold text-muted mb-3 uppercase letter-spacing-1 text-center">Capture or Upload After-Service Photo</p>
+                          <p className="small fw-bold text-muted mb-3 uppercase letter-spacing-1 text-center">{t('admin.appointments.captureOrUploadPhoto') || 'Capture or Upload After-Service Photo'}</p>
                           
                           {isCameraActive ? (
                             <div className="mb-0">
@@ -624,14 +629,14 @@ export const AdminAppointments = () => {
                                     className="btn btn-primary rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-lg"
                                   >
                                     <Camera size={18} />
-                                    Capture Photo
+                                    {t('admin.appointments.capturePhoto')}
                                   </button>
                                   <button 
                                     onClick={stopCamera}
                                     className="btn btn-dark rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-lg"
                                   >
                                     <X size={18} />
-                                    Cancel
+                                    {t('common.cancel')}
                                   </button>
                                 </div>
                               </div>
@@ -664,7 +669,7 @@ export const AdminAppointments = () => {
                                   <div className="bg-primary-light p-3 rounded-circle text-primary">
                                     <Camera size={32} />
                                   </div>
-                                  <span className="fw-bold text-primary">Use Live Camera</span>
+                                  <span className="fw-bold text-primary">{t('admin.appointments.useLiveCamera')}</span>
                                 </button>
                               </div>
                               <div className="col-md-6">
@@ -678,7 +683,7 @@ export const AdminAppointments = () => {
                                   <div className="bg-secondary-light p-3 rounded-circle text-secondary">
                                     <Upload size={32} />
                                   </div>
-                                  <span className="fw-bold text-secondary">Upload from Device</span>
+                                  <span className="fw-bold text-secondary">{t('admin.appointments.uploadFromDevice')}</span>
                                 </label>
                               </div>
                             </div>
@@ -694,12 +699,12 @@ export const AdminAppointments = () => {
                             {isSubmitting ? (
                               <>
                                 <Loader2 size={24} className="animate-spin" />
-                                PROCESSING...
+                                {t('booking.step5.processing')}
                               </>
                             ) : (
                               <>
                                 <Check size={24} />
-                                FINALIZE APPOINTMENT
+                                {t('admin.appointments.finalizeAppt')}
                               </>
                             )}
                           </button>
@@ -715,7 +720,7 @@ export const AdminAppointments = () => {
                            <div className="bg-success-light p-1 rounded">
                              <Check size={14} className="text-success" />
                            </div>
-                           <h6 className="fw-bold text-dark mb-0">Service Result Photo</h6>
+                           <h6 className="fw-bold text-dark mb-0">{t('admin.appointments.serviceResultPhoto')}</h6>
                         </div>
                         <div className="rounded-4 overflow-hidden border-4 border-light shadow-sm bg-light">
                           <img 
@@ -732,7 +737,7 @@ export const AdminAppointments = () => {
                     {selectedEvent.delayMinutes > 0 && (
                       <div className="mt-3 bg-danger-light p-2 rounded-pill text-center border border-danger-subtle">
                         <p className="small text-danger fw-black uppercase mb-0 letter-spacing-1">
-                          Record Delay: {selectedEvent.delayMinutes} Minutes
+                          {t('admin.appointments.recordDelay', { count: selectedEvent.delayMinutes })}
                         </p>
                       </div>
                     )}

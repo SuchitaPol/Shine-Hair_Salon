@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu, X, BarChart3, History } from 'lucide-react';
 import { useSalonStore } from '../../store';
 import '../../styles/layouts/AdminLayout.css';
 
 export const AdminLayout = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useSalonStore();
@@ -18,14 +20,14 @@ export const AdminLayout = () => {
   };
 
   const navItems = [
-    { name: 'Dashboard', path: '/admin', icon: <LayoutDashboard size={20} /> },
-    { name: 'Reports', path: '/admin/reports', icon: <BarChart3 size={20} /> },
-    { name: 'Appointments', path: '/admin/appointments', icon: <Calendar size={20} /> },
-    { name: 'Customer History', path: '/admin/customers', icon: <History size={20} /> },
-    { name: 'Services', path: '/admin/services', icon: <Scissors size={20} /> },
-    { name: 'Employees', path: '/admin/employees', icon: <Users size={20} /> },
-    { name: 'Schedules', path: '/admin/schedules', icon: <Settings size={20} /> },
-    { name: 'Advertisements', path: '/admin/ads', icon: <Megaphone size={20} /> },
+    { name: t('admin.layout.dashboard'), path: '/admin', icon: <LayoutDashboard size={20} /> },
+    { name: t('admin.layout.reports'), path: '/admin/reports', icon: <BarChart3 size={20} /> },
+    { name: t('admin.layout.appointments'), path: '/admin/appointments', icon: <Calendar size={20} /> },
+    { name: t('admin.layout.customerHistory'), path: '/admin/customers', icon: <History size={20} /> },
+    { name: t('admin.layout.services'), path: '/admin/services', icon: <Scissors size={20} /> },
+    { name: t('admin.layout.employees'), path: '/admin/employees', icon: <Users size={20} /> },
+    { name: t('admin.layout.schedules'), path: '/admin/schedules', icon: <Settings size={20} /> },
+    { name: t('admin.layout.advertisements'), path: '/admin/ads', icon: <Megaphone size={20} /> },
   ];
 
   return (
@@ -38,7 +40,7 @@ export const AdminLayout = () => {
       >
         <div className="admin-sidebar-header">
           <span className="h5 fw-bold text-white d-flex align-items-center gap-2 mb-0">
-            <span className="admin-accent-text">Admin</span> Panel
+            <span className="admin-accent-text">{t('admin.layout.admin')}</span> {t('admin.layout.panel')}
           </span>
           <button 
             className="admin-sidebar-close d-md-none"
@@ -52,7 +54,7 @@ export const AdminLayout = () => {
           <div className="d-grid gap-1">
             {navItems.map((item) => (
               <Link
-                key={item.name}
+                key={item.path}
                 to={item.path}
                 className={`admin-nav-item ${
                   location.pathname === item.path ? 'active' : ''
@@ -68,7 +70,7 @@ export const AdminLayout = () => {
         <div className="admin-sidebar-footer">
           <button onClick={handleLogout} className="admin-nav-item admin-logout-btn w-100 border-0 bg-transparent text-start">
             <LogOut size={20} />
-            Back to Website
+            {t('admin.layout.backToWebsite')}
           </button>
         </div>
       </aside>
@@ -84,14 +86,14 @@ export const AdminLayout = () => {
               <Menu size={24} />
             </button>
             <h1 className="h5 fw-semibold text-dark mb-0 text-capitalize">
-              {location.pathname === '/admin' ? 'Dashboard' : location.pathname.split('/').pop()}
+              {location.pathname === '/admin' ? t('admin.layout.dashboard') : t(`admin.layout.${location.pathname.split('/').pop().replace('ads', 'advertisements').replace('customers', 'customerHistory')}`) || location.pathname.split('/').pop()}
             </h1>
           </div>
           <div className="d-flex align-items-center gap-2">
             <div className="admin-profile-avatar">
               {user?.email?.charAt(0).toUpperCase() || 'A'}
             </div>
-            <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || 'Admin User'}</span>
+            <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || t('admin.layout.adminUser')}</span>
           </div>
         </header>
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { motion } from 'framer-motion';
 import { useSalonStore } from '../../store';
 import { AdMediaRenderer } from '../../components/common/AdMediaRenderer';
+import { useTranslation } from 'react-i18next';
 import {
   Scissors,
   MapPin,
@@ -18,6 +19,7 @@ import {
 import '../../styles/pages/customer/Home.css';
 
 export const Home = () => {
+  const { t } = useTranslation();
   const { ads, services, fetchAds, schedules, fetchSchedules } = useSalonStore();
   const activeAds = React.useMemo(() => {
     return ads
@@ -55,18 +57,18 @@ export const Home = () => {
   const [studios, setStudios] = React.useState([
     {
       id: 'Men',
-      name: "MEN'S STUDIO",
-      desc: "HAIRCUTS • SKINCARE",
+      name: t('home.menStudio'),
+      desc: t('home.menDesc'),
       time: "09:00 AM - 12:00 PM, 05:00 PM - 08:00 PM",
-      location: "DOWNTOWN ELITE DISTRICT",
+      location: t('home.menLoc'),
       img: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&q=80&w=800"
     },
     {
       id: 'Women',
-      name: "WOMEN'S STUDIO",
-      desc: "HAIR STYLING • COLORING",
+      name: t('home.womenStudio'),
+      desc: t('home.womenDesc'),
       time: "01:00 PM - 04:00 PM",
-      location: "ROYAL PLAZA LUXURY WING",
+      location: t('home.womenLoc'),
       img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=800"
     }
   ]);
@@ -104,10 +106,13 @@ export const Home = () => {
     if (schedules.length > 0) {
       setStudios(prev => prev.map(studio => ({
         ...studio,
+        name: studio.id === 'Men' ? t('home.menStudio') : t('home.womenStudio'),
+        desc: studio.id === 'Men' ? t('home.menDesc') : t('home.womenDesc'),
+        location: studio.id === 'Men' ? t('home.menLoc') : t('home.womenLoc'),
         time: getBranchScheduleTime(studio.id)
       })));
     }
-  }, [schedules, getBranchScheduleTime]);
+  }, [schedules, getBranchScheduleTime, t]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -137,20 +142,20 @@ export const Home = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
               >
-                <span className="home-hero-badge">Great Haircuts • Expert Styling</span>
+                <span className="home-hero-badge">{t('home.heroBadge')}</span>
                 <h1 className="home-hero-title">
-                  GET YOUR <br />
-                  <span className="home-text-gradient">BEST LOOK</span>
+                  {t('home.heroTitlePart1')} <br />
+                  <span className="home-text-gradient">{t('home.heroTitlePart2')}</span>
                 </h1>
                 <p className="home-hero-lead">
-                  Welcome to GURUDEV Salon. Our expert stylists provide high-quality hair and grooming services for both men and women.
+                  {t('home.heroLead')}
                 </p>
                 <div className="d-flex gap-3 mt-4">
                   <Link to="/booking" className="btn btn-premium btn-premium-primary text-decoration-none">
-                    Book Now
+                    {t('common.bookNow')}
                   </Link>
                   <Link to="/services" className="btn btn-premium btn-premium-secondary text-decoration-none">
-                    View Services
+                    {t('home.viewServices')}
                   </Link>
                 </div>
               </motion.div>
@@ -176,25 +181,25 @@ export const Home = () => {
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
                 <ShieldCheck size={28} className="text-red mb-2" />
-                <h5 className="h6 mb-0 font-weight-bold">CLEAN & SAFE</h5>
+                <h5 className="h6 mb-0 font-weight-bold">{t('home.trustClean')}</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
                 <Star size={28} className="text-red mb-2" />
-                <h5 className="h6 mb-0 font-weight-bold">EXPERT STYLISTS</h5>
+                <h5 className="h6 mb-0 font-weight-bold">{t('home.trustExperts')}</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
                 <Sparkles size={28} className="text-red mb-2" />
-                <h5 className="h6 mb-0 font-weight-bold">BEST PRODUCTS</h5>
+                <h5 className="h6 mb-0 font-weight-bold">{t('home.trustProducts')}</h5>
               </div>
             </div>
             <div className="col-md-3">
               <div className="d-flex flex-column align-items-center">
                 <Clock size={28} className="text-red mb-2" />
-                <h5 className="h6 mb-0 font-weight-bold">ON TIME</h5>
+                <h5 className="h6 mb-0 font-weight-bold">{t('home.trustOnTime')}</h5>
               </div>
             </div>
           </div>
@@ -206,8 +211,8 @@ export const Home = () => {
         <section className="home-ads-section py-5 bg-light overflow-hidden">
           <div className="container-fluid px-md-5">
             <div className="text-center mb-5">
-              <span className="home-section-tag">SPECIAL OFFERS</span>
-              <h2 className="h2 font-weight-black uppercase">CURRENT PROMOTIONS</h2>
+              <span className="home-section-tag">{t('home.adsTag')}</span>
+              <h2 className="h2 font-weight-black uppercase">{t('home.adsTitle')}</h2>
             </div>
             {activeAds.length > 2 ? (
               <div className="home-ads-carousel">
@@ -286,8 +291,8 @@ export const Home = () => {
       <section className="home-branches-section bg-white border-bottom shadow-sm">
         <div className="container-fluid px-md-5">
           <div className="text-center mb-4">
-            <span className="home-section-tag">WHERE WE ARE</span>
-            <h2 className="h2 font-weight-black uppercase letter-spacing-1">OUR SALON LOCATIONS</h2>
+            <span className="home-section-tag">{t('home.locationsTag')}</span>
+            <h2 className="h2 font-weight-black uppercase letter-spacing-1">{t('home.locationsTitle')}</h2>
           </div>
 
           <div className="row g-4 justify-content-center">
@@ -317,7 +322,7 @@ export const Home = () => {
                       onClick={() => handleSelectStudio(studio.id)}
                       className="btn btn-premium btn-premium-primary w-100 py-3 uppercase fw-black letter-spacing-1"
                     >
-                      BOOK {studio.id === 'Men' ? "MEN'S" : "WOMEN'S"} NOW
+                      {studio.id === 'Men' ? t('home.bookMen') : t('home.bookWomen')}
                     </button>
                   </div>
                 </motion.div>
@@ -333,8 +338,8 @@ export const Home = () => {
       <section className="home-featured-services">
         <div className="container-fluid px-md-5">
           <div className="text-center mb-4">
-            <span className="home-section-tag">SERVICES</span>
-            <h2 className="h1 font-weight-black">OUR SERVICES</h2>
+            <span className="home-section-tag">{t('home.servicesTag')}</span>
+            <h2 className="h1 font-weight-black">{t('home.servicesTitle')}</h2>
           </div>
 
           <motion.div
@@ -356,7 +361,7 @@ export const Home = () => {
                   <div className="home-service-meta">
                     <span className="home-service-price">₹{service.price}</span>
                     <Link to="/booking" className="home-service-footer text-decoration-none">
-                      BOOK NOW <ArrowRight size={18} />
+                      {t('common.bookNow')} <ArrowRight size={18} />
                     </Link>
                   </div>
                 </motion.div>
@@ -366,7 +371,7 @@ export const Home = () => {
 
           <div className="text-center mt-4">
             <Link to="/services" className="btn btn-premium btn-premium-secondary text-decoration-none">
-              SEE ALL SERVICES
+              {t('home.seeAllServices')}
             </Link>
           </div>
         </div>
@@ -377,8 +382,8 @@ export const Home = () => {
         <div className="container-fluid px-md-5">
           <div className="row align-items-end mb-4">
             <div className="col-lg-12">
-              <span className="home-section-tag">GALLERY</span>
-              <h2 className="h1 mb-0 font-weight-black">OUR WORK</h2>
+              <span className="home-section-tag">{t('home.galleryTag')}</span>
+              <h2 className="h1 mb-0 font-weight-black">{t('home.galleryTitle')}</h2>
             </div>
           </div>
 
@@ -386,29 +391,29 @@ export const Home = () => {
             <div className="home-gallery-item">
               <img src="/hair-style.png" alt="Hair Styling" />
               <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">HAIRCUTS</h4>
-                <span className="home-gallery-tag">BEST STYLE</span>
+                <h4 className="home-gallery-title">{t('home.galleryHaircuts')}</h4>
+                <span className="home-gallery-tag">{t('home.galleryBestStyle')}</span>
               </div>
             </div>
             <div className="home-gallery-item">
               <img src="/skincare.png" alt="Skincare" />
               <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">SKIN CARE</h4>
-                <span className="home-gallery-tag">TOP QUALITY</span>
+                <h4 className="home-gallery-title">{t('home.gallerySkincare')}</h4>
+                <span className="home-gallery-tag">{t('home.galleryTopQuality')}</span>
               </div>
             </div>
             <div className="home-gallery-item">
               <img src="/hero.png" alt="Interior" />
               <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">OUR SALON</h4>
-                <span className="home-gallery-tag">BEST SPACE</span>
+                <h4 className="home-gallery-title">{t('home.gallerySalon')}</h4>
+                <span className="home-gallery-tag">{t('home.galleryBestSpace')}</span>
               </div>
             </div>
             <div className="home-gallery-item">
               <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" />
               <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">MODERN LOOK</h4>
-                <span className="home-gallery-tag">BEARD STYLE</span>
+                <h4 className="home-gallery-title">{t('home.galleryModernLook')}</h4>
+                <span className="home-gallery-tag">{t('home.galleryBeardStyle')}</span>
               </div>
             </div>
           </div>
@@ -419,12 +424,12 @@ export const Home = () => {
       <section className="py-4 bg-neutral">
         <div className="container-fluid px-md-5">
           <div className="card-premium text-center py-4 border-0 bg-white shadow-lg">
-            <h2 className="h1 mb-3 font-weight-black">READY FOR A NEW LOOK?</h2>
+            <h2 className="h1 mb-3 font-weight-black">{t('home.ctaTitle')}</h2>
             <p className="text-muted mb-4 max-width-600 mx-auto font-weight-medium">
-              Book your appointment today and get the best hair care and styling.
+              {t('home.ctaLead')}
             </p>
             <Link to="/booking" className="btn btn-premium btn-premium-primary text-decoration-none px-5">
-              BOOK YOUR SESSION
+              {t('home.ctaButton')}
             </Link>
           </div>
         </div>

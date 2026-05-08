@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, Filter, Calendar, Search } from 'lucide-react';
 import { useSalonStore } from '../../store';
 import '../../styles/pages/admin/AdminReports.css';
@@ -8,6 +9,7 @@ import { API_BASE_URL } from '../../api/axiosConfig';
 import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminReports = () => {
+  const { t } = useTranslation();
   const { appointments, setAppointments } = useSalonStore();
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [dateFrom, setDateFrom] = useState('');
@@ -94,8 +96,8 @@ export const AdminReports = () => {
     <div className="admin-reports-wrapper">
       <div className="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Booking History</h2>
-          <p className="text-muted mb-0">View and filter all past and upcoming appointment records.</p>
+          <h2 className="h4 fw-bold text-dark mb-1">{t('admin.reports.title')}</h2>
+          <p className="text-muted mb-0">{t('admin.reports.subtitle')}</p>
         </div>
       </div>
 
@@ -110,13 +112,13 @@ export const AdminReports = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="ALL">All Statuses</option>
-                <option value="PENDING">Pending</option>
-                <option value="CONFIRMED">Confirmed</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="REJECTED">Rejected</option>
-                <option value="DELAYED">Delayed</option>
+                <option value="ALL">{t('admin.reports.allStatuses')}</option>
+                <option value="PENDING">{t('myBookings.status.pending')}</option>
+                <option value="CONFIRMED">{t('myBookings.status.confirmed')}</option>
+                <option value="IN_PROGRESS">{t('myBookings.status.inProgress')}</option>
+                <option value="COMPLETED">{t('myBookings.status.completed')}</option>
+                <option value="REJECTED">{t('myBookings.status.rejected')}</option>
+                <option value="DELAYED">{t('myBookings.status.delayed')}</option>
               </select>
             </div>
           </div>
@@ -129,15 +131,13 @@ export const AdminReports = () => {
                   className="form-control" 
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  placeholder="From Date"
                 />
-                <span className="text-muted small fw-bold">TO</span>
+                <span className="text-muted small fw-bold">{t('admin.reports.to')}</span>
                 <input 
                   type="date" 
                   className="form-control" 
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  placeholder="To Date"
                 />
               </div>
             </div>
@@ -148,7 +148,7 @@ export const AdminReports = () => {
               <input 
                 type="text" 
                 className="form-control" 
-                placeholder="Search name or phone..."
+                placeholder={t('admin.reports.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -159,22 +159,22 @@ export const AdminReports = () => {
 
       <div className="report-table-card">
         <div className="report-table-header d-flex justify-content-between align-items-center">
-          <h3 className="chart-title mb-0">Appointment Records</h3>
+          <h3 className="chart-title mb-0">{t('admin.reports.apptRecords')}</h3>
           <span className="badge bg-light text-dark border px-3 py-2">
-            {filteredAppointments.length} Results
+            {t('admin.reports.resultsCount', { count: filteredAppointments.length })}
           </span>
         </div>
         <div className="table-responsive">
           <table className="table report-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Date & Time</th>
-                <th>Status</th>
-                <th>Professional</th>
-                <th>Services</th>
-                <th className="text-end pe-5">Amount</th>
-                <th>Service Photo</th>
+                <th>{t('admin.reports.customer')}</th>
+                <th>{t('admin.reports.dateTime')}</th>
+                <th>{t('admin.schedules.status')}</th>
+                <th>{t('admin.employees.professional')}</th>
+                <th>{t('admin.layout.services')}</th>
+                <th className="text-end pe-5">{t('admin.reports.amount')}</th>
+                <th>{t('admin.reports.servicePhoto')}</th>
               </tr>
             </thead>
             <tbody>
@@ -194,7 +194,7 @@ export const AdminReports = () => {
                   </td>
                   <td>
                     <span className={`badge border px-3 py-2 ${getStatusBadgeClass(app.status)}`}>
-                      {app.status}
+                      {t(`myBookings.status.${app.status.toLowerCase().replace('_', '')}`) || app.status}
                     </span>
                   </td>
                   <td>
@@ -202,7 +202,7 @@ export const AdminReports = () => {
                       <div className="bg-light rounded-circle p-1" style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <span className="small fw-bold">{app.employee?.name?.charAt(0) || 'N'}</span>
                       </div>
-                      <span className="fw-medium">{app.employee?.name || 'Not Assigned'}</span>
+                      <span className="fw-medium">{app.employee?.name || t('admin.reports.notAssigned')}</span>
                     </div>
                   </td>
                   <td>
@@ -218,7 +218,7 @@ export const AdminReports = () => {
                     <div className="text-end pe-4">
                       <p className="fw-black text-dark mb-0">₹{app.totalAmount}</p>
                       {app.amountPaid > 0 && (
-                        <p className="small text-success mb-0 fw-bold">₹{app.amountPaid} Paid</p>
+                        <p className="small text-success mb-0 fw-bold">{t('admin.reports.paidAmount', { count: app.amountPaid })}</p>
                       )}
                     </div>
                   </td>
@@ -235,7 +235,7 @@ export const AdminReports = () => {
                         />
                       </div>
                     ) : (
-                      <span className="small text-muted italic">No photo</span>
+                      <span className="small text-muted italic">{t('admin.reports.noPhoto')}</span>
                     )}
                   </td>
                 </tr>
@@ -247,7 +247,7 @@ export const AdminReports = () => {
               <div className="mb-3 opacity-25">
                 <Search size={48} />
               </div>
-              <p className="text-muted fw-medium">No bookings match your filters.</p>
+              <p className="text-muted fw-medium">{t('admin.reports.noResults')}</p>
               <button 
                 className="btn btn-link btn-sm text-decoration-none"
                 onClick={() => {
@@ -257,7 +257,7 @@ export const AdminReports = () => {
                   setSearchTerm('');
                 }}
               >
-                Clear all filters
+                {t('admin.reports.clearFilters')}
               </button>
             </div>
           )}

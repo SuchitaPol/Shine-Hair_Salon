@@ -1,10 +1,12 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import '../../styles/pages/customer/Contact.css';
 import { useSalonStore } from '../../store';
 
 export const Contact = () => {
+  const { t } = useTranslation();
   const { schedules, fetchSchedules } = useSalonStore();
 
   React.useEffect(() => {
@@ -61,10 +63,10 @@ export const Contact = () => {
             transition={{ duration: 0.8 }}
             className="text-center"
           >
-            <span className="contact-section-tag-hero">CONTACT US</span>
-            <h1 className="display-5 fw-black text-white mb-3">REACH <span className="text-red">OUT</span></h1>
+            <span className="contact-section-tag-hero">{t('contact.contactTag')}</span>
+            <h1 className="display-5 fw-black text-white mb-3">{t('contact.heroTitle1')} <span className="text-red">{t('contact.heroTitle2')}</span></h1>
             <p className="contact-hero-text-about">
-              Have a question or want to book an appointment? We are here to help you get the best style.
+              {t('contact.heroText')}
             </p>
           </motion.div>
         </div>
@@ -75,10 +77,10 @@ export const Contact = () => {
           {/* Contact Info Column */}
           <div className="col-lg-4">
             <div className="contact-info-column">
-              <span className="about-section-tag">FIND US</span>
-              <h2 className="h2 fw-black text-dark mb-3">GET IN TOUCH</h2>
+              <span className="about-section-tag">{t('contact.findUs')}</span>
+              <h2 className="h2 fw-black text-dark mb-3">{t('contact.getTitle')}</h2>
               <p className="text-muted mb-4 font-weight-medium">
-                Visit us at our studio or reach out through any of our channels below.
+                {t('contact.getLead')}
               </p>
 
               <div className="d-grid gap-4">
@@ -87,7 +89,7 @@ export const Contact = () => {
                     <MapPin size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-info-label-small">ADDRESS</h4>
+                    <h4 className="contact-info-label-small">{t('contact.address')}</h4>
                     <p className="mb-0 text-dark fw-bold">78 High Street, Downtown District</p>
                   </div>
                 </div>
@@ -97,7 +99,7 @@ export const Contact = () => {
                     <Phone size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-info-label-small">PHONE</h4>
+                    <h4 className="contact-info-label-small">{t('contact.phone')}</h4>
                     <p className="mb-0 text-dark fw-bold">+91 98765 00001</p>
                   </div>
                 </div>
@@ -107,14 +109,14 @@ export const Contact = () => {
                     <Mail size={20} />
                   </div>
                   <div>
-                    <h4 className="contact-info-label-small">EMAIL</h4>
+                    <h4 className="contact-info-label-small">{t('contact.email')}</h4>
                     <p className="mb-0 text-dark fw-bold">hello@gurudevsalon.com</p>
                   </div>
                 </div>
               </div>
 
               <div className="mt-5 pt-4 border-top">
-                <h4 className="contact-info-label-small mb-3">FOLLOW US</h4>
+                <h4 className="contact-info-label-small mb-3">{t('contact.followUs')}</h4>
                 <div className="d-flex gap-2">
                   <a href="#" className="contact-social-btn"><Instagram size={18} /></a>
                   <a href="#" className="contact-social-btn"><Facebook size={18} /></a>
@@ -123,22 +125,22 @@ export const Contact = () => {
               </div>
 
               <div className="mt-5 pt-4 border-top">
-                <h4 className="contact-info-label-small mb-3">WORKING HOURS</h4>
+                <h4 className="contact-info-label-small mb-3">{t('contact.workingHours')}</h4>
                 <div className="working-hours-item mb-4">
-                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">Men's Studio</div>
+                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">{t('home.menStudio')}</div>
                   <div className="small fw-bold text-muted d-flex justify-content-between mb-1">
-                    <span>Morning Session</span>
+                    <span>{t('contact.morningSession')}</span>
                     <span className="text-dark">09:00 AM - 12:00 PM</span>
                   </div>
                   <div className="small fw-bold text-muted d-flex justify-content-between">
-                    <span>Evening Session</span>
+                    <span>{t('contact.eveningSession')}</span>
                     <span className="text-dark">05:00 PM - 08:00 PM</span>
                   </div>
                 </div>
                 <div className="working-hours-item">
-                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">Women's Studio</div>
+                  <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">{t('home.womenStudio')}</div>
                   <div className="small fw-bold text-muted d-flex justify-content-between">
-                    <span>Afternoon Session</span>
+                    <span>{t('contact.afternoonSession')}</span>
                     <span className="text-dark">01:00 PM - 04:00 PM</span>
                   </div>
                 </div>
@@ -149,28 +151,28 @@ export const Contact = () => {
           {/* Form Column */}
           <div className="col-lg-8">
             <div className="contact-form-card-premium">
-              <h3 className="h3 fw-black text-dark mb-2 text-center">SEND US A MESSAGE</h3>
-              <p className="text-muted mb-5 font-weight-medium text-center">Fill out the form below and we will get back to you soon.</p>
+              <h3 className="h3 fw-black text-dark mb-2 text-center">{t('contact.sendMessage')}</h3>
+              <p className="text-muted mb-5 font-weight-medium text-center">{t('contact.formLead')}</p>
               
-              <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert('Message sent! We will contact you shortly.'); }}>
+              <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert(t('contact.successAlert')); }}>
                 <div className="row g-4">
                   <div className="col-md-6">
-                    <label className="contact-form-label-simple">YOUR NAME</label>
-                    <input type="text" className="form-control contact-input-premium" placeholder="Enter your name" required />
+                    <label className="contact-form-label-simple">{t('contact.yourName')}</label>
+                    <input type="text" className="form-control contact-input-premium" placeholder={t('contact.namePlaceholder')} required />
                   </div>
                   <div className="col-md-6">
-                    <label className="contact-form-label-simple">EMAIL ADDRESS</label>
-                    <input type="email" className="form-control contact-input-premium" placeholder="name@example.com" required />
+                    <label className="contact-form-label-simple">{t('contact.emailAddress')}</label>
+                    <input type="email" className="form-control contact-input-premium" placeholder={t('contact.emailPlaceholder')} required />
                   </div>
                 </div>
                 
                 <div className="row g-4">
                   <div className="col-md-6">
-                    <label className="contact-form-label-simple">PHONE NUMBER</label>
-                    <input type="tel" className="form-control contact-input-premium" placeholder="Your phone number" required />
+                    <label className="contact-form-label-simple">{t('contact.phoneNumber')}</label>
+                    <input type="tel" className="form-control contact-input-premium" placeholder={t('contact.phonePlaceholder')} required />
                   </div>
                   <div className="col-md-6">
-                    <label className="contact-form-label-simple">SELECT SALON</label>
+                    <label className="contact-form-label-simple">{t('contact.selectSalon')}</label>
                     <select className="form-select contact-input-premium">
                       <option>DOWNTOWN SALON</option>
                       <option>ROYAL PLAZA SALON</option>
@@ -179,8 +181,8 @@ export const Contact = () => {
                 </div>
 
                 <div>
-                  <label className="contact-form-label-simple">YOUR MESSAGE</label>
-                  <textarea rows={5} className="form-control contact-input-premium" placeholder="How can we help you?" required></textarea>
+                  <label className="contact-form-label-simple">{t('contact.yourMessage')}</label>
+                  <textarea rows={5} className="form-control contact-input-premium" placeholder={t('contact.messagePlaceholder')} required></textarea>
                 </div>
 
                 <div className="pt-2">
@@ -188,7 +190,7 @@ export const Contact = () => {
                     type="submit" 
                     className="btn btn-premium btn-premium-primary px-5 py-3 w-100"
                   >
-                    SEND MESSAGE <Send size={18} className="ms-2" />
+                    {t('contact.sendButton')} <Send size={18} className="ms-2" />
                   </button>
                 </div>
               </form>

@@ -3,18 +3,21 @@ import { Outlet, Link, useLocation } from 'react-router';
 import { Scissors, Menu, X, Calendar as CalendarIcon, Instagram, Facebook, Twitter, MapPin, Phone, Mail } from 'lucide-react';
 import '../../styles/layouts/CustomerLayout.css';
 import { useSalonStore } from '../../store';
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from '../common/LanguageSelector';
 
 export const CustomerLayout = () => {
+  const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const location = useLocation();
   const { schedules, fetchSchedules } = useSalonStore();
 
   const links = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Services', path: '/services' },
-    { name: 'Contact', path: '/contact' },
-    { name: 'My Bookings', path: '/my-bookings' },
+    { name: t('common.home'), path: '/' },
+    { name: t('common.about'), path: '/about' },
+    { name: t('common.services'), path: '/services' },
+    { name: t('common.contact'), path: '/contact' },
+    { name: t('common.myBookings'), path: '/my-bookings' },
   ];
 
   React.useEffect(() => {
@@ -67,10 +70,10 @@ export const CustomerLayout = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="d-none d-md-flex align-items-center gap-5">
+            <nav className="d-none d-md-flex align-items-center gap-4">
               {links.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
                   className={`text-decoration-none customer-nav-link ${
                     location.pathname === link.path ? 'active' : ''
@@ -79,17 +82,19 @@ export const CustomerLayout = () => {
                   {link.name}
                 </Link>
               ))}
+              <LanguageSelector />
               <Link
                 to="/booking"
                 className="btn customer-btn-primary"
               >
                 <CalendarIcon size={18} />
-                Book Now
+                {t('common.bookNow')}
               </Link>
             </nav>
 
             {/* Mobile menu button */}
-            <div className="d-md-none d-flex align-items-center">
+            <div className="d-md-none d-flex align-items-center gap-3">
+              <LanguageSelector />
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="btn btn-link customer-mobile-toggle p-0 shadow-none text-dark"
@@ -106,7 +111,7 @@ export const CustomerLayout = () => {
             <div className="d-grid gap-2">
               {links.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
                   onClick={() => setIsMenuOpen(false)}
                   className={`customer-nav-link-mobile ${
@@ -121,7 +126,7 @@ export const CustomerLayout = () => {
                 onClick={() => setIsMenuOpen(false)}
                 className="btn customer-btn-primary mt-4 py-3 justify-content-center"
               >
-                Book Appointment
+                {t('common.bookNow')}
               </Link>
             </div>
           </div>
