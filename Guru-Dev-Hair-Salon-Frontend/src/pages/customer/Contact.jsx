@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import '../../styles/pages/customer/Contact.css';
 import { useSalonStore } from '../../store';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useSalonStore } from '../../store';
 import { AdMediaRenderer } from '../../components/common/AdMediaRenderer';
 import { useTranslation } from 'react-i18next';
@@ -311,7 +311,7 @@ export const Home = () => {
                     <div className="d-flex flex-column gap-1 align-items-center mb-3">
                       <div className="home-info-item text-dark small fw-black mb-0">
                         <Clock size={16} className="text-primary" />
-                        <span>MON - SUN | {studio.time}</span>
+                        <span>{t('common.days.mon')} - {t('common.days.sun')} | {studio.time}</span>
                       </div>
                       <div className="home-info-item text-muted small fw-bold mb-0">
                         <MapPin size={14} className="text-primary" />
@@ -354,10 +354,12 @@ export const Home = () => {
                 <motion.div className="home-service-card" variants={itemVariants}>
                   <span className="home-service-category">{service.branch === 'Both' ? 'Unisex' : service.branch}</span>
                   <div className="d-flex justify-content-between align-items-start mb-3">
-                    <h3 className="home-service-name mb-0">{service.name}</h3>
+                    <h3 className="home-service-name mb-0">{t(`services.items.${service.name}`, service.name)}</h3>
                     <div className="text-red"><Scissors size={20} /></div>
                   </div>
-                  <p className="home-service-short-desc mb-3">High-quality {service.name.toLowerCase()} for a great look.</p>
+                  <p className="home-service-short-desc mb-3">
+                    {t(`services.descriptions.${service.name}`, t('services.descriptions.default'))}
+                  </p>
                   <div className="home-service-meta">
                     <span className="home-service-price">₹{service.price}</span>
                     <Link to="/booking" className="home-service-footer text-decoration-none">

@@ -194,7 +194,7 @@ export const AdminReports = () => {
                   </td>
                   <td>
                     <span className={`badge border px-3 py-2 ${getStatusBadgeClass(app.status)}`}>
-                      {t(`myBookings.status.${app.status.toLowerCase().replace('_', '')}`) || app.status}
+                      {t(`myBookings.status.${app.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || app.status}
                     </span>
                   </td>
                   <td>
@@ -209,7 +209,7 @@ export const AdminReports = () => {
                     <div className="d-flex flex-wrap gap-1">
                       {app.services?.map((s, idx) => (
                         <span key={idx} className="small badge bg-white border text-secondary fw-normal">
-                          {s.name}
+                          {t(`services.items.${s.name}`, s.name)}
                         </span>
                       ))}
                     </div>

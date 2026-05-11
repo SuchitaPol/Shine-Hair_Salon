@@ -164,7 +164,7 @@ export const AdminDashboard = () => {
                     const parsedTime = app.timeSlot.split(' ');
                     const hourText = parsedTime[0] || '';
                     const periodText = parsedTime[1] || '';
-                    const serviceNames = app.services?.map(s => s.name).join(' + ') || 'Service';
+                    const serviceNames = app.services?.map(s => t(`services.items.${s.name}`, s.name)).join(' + ') || t('common.services');
 
                     return (
                       <div key={app.id} className="admin-schedule-item">

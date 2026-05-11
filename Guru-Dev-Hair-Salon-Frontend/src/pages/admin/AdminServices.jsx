@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSalonStore } from '../../store';
 import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, MapPin, AlertCircle } from 'lucide-react';
-import { getAllServices, createService, updateService as updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
+import { getAllServices, createService, updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminServices.css';
 import { toast } from 'sonner';
 import { Pagination } from '../../components/admin/Pagination';
@@ -262,7 +262,7 @@ export const AdminServices = () => {
                 </tr>
               ) : paginatedServices.map(service => (
                 <tr key={service.id}>
-                  <td className="px-4 py-3 fw-bold text-dark">{service.name}</td>
+                  <td className="px-4 py-3 fw-bold text-dark">{t(`services.items.${service.name}`, service.name)}</td>
                   <td className="px-4 py-3">
                     <span className={`badge admin-services-badge ${service.branch.toUpperCase()}`}>
                       {service.branch === 'Both' ? t('common.unisex') : service.branch}

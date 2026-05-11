@@ -139,7 +139,7 @@ export const AdminCustomerHistory = () => {
                       </p>
                     </div>
                     <span className={`admin-history-badge rounded-pill px-3 py-1 ${getStatusClass(booking.status)}`}>
-                      {t(`myBookings.status.${booking.status.toLowerCase().replace('_', '')}`) || booking.status}
+                      {t(`myBookings.status.${booking.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || booking.status}
                     </span>
                   </div>
 
@@ -156,7 +156,7 @@ export const AdminCustomerHistory = () => {
                         <div className="d-flex flex-wrap gap-2">
                           {booking.services?.map((s, idx) => (
                             <span key={idx} className="badge bg-white border text-secondary fw-normal px-2 py-1">
-                              {s.name}
+                              {t(`services.items.${s.name}`, s.name)}
                             </span>
                           ))}
                         </div>

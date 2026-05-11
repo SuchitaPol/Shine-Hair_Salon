@@ -23,3 +23,10 @@ export const updateAdvertisement = async (id, adData) => {
 export const deleteAdvertisementApi = async (id) => {
   await apiClient.delete(`/advertisements/${id}`);
 };
+
+export const updateAdvertisementStatus = async (id, isActive) => {
+  const response = await apiClient.patch(`/advertisements/${id}/status`, null, {
+    params: { isActive }
+  });
+  return response.data;
+};

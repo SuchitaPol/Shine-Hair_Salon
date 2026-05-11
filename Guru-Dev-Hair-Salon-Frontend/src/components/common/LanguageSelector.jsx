@@ -16,12 +16,12 @@ const LanguageSelector = () => {
   };
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-gray-100/50 hover:bg-gray-100 transition-colors">
-      <Languages size={18} className="text-gray-600" />
+    <div className="language-selector-container">
+      <Languages size={18} className="lang-icon" />
       <select
         onChange={changeLanguage}
         value={i18n.language}
-        className="bg-transparent border-none text-sm font-medium focus:ring-0 cursor-pointer text-gray-700"
+        className="lang-select"
       >
         {languages.map((lang) => (
           <option key={lang.code} value={lang.code}>

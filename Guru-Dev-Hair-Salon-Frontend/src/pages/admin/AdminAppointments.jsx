@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSalonStore } from '../../store';
 import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay, parseISO, addMinutes } from 'date-fns';
-import { enUS, hi, mr } from 'date-fns/locale';
+import { enUS, hi } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
@@ -17,7 +17,7 @@ import { API_BASE_URL } from '../../api/axiosConfig';
 const locales = {
   'en-US': enUS,
   'hi': hi,
-  'mr': mr
+  'mr': hi // Use Hindi for Marathi as fallback since mr is missing in current date-fns version
 }
 
 const localizer = dateFnsLocalizer({
@@ -138,9 +138,10 @@ export const AdminAppointments = () => {
       }, 0) || 45;
 
       const endTime = addMinutes(startTime, totalDurationMinutes);
-      const serviceNames = appServices.map(s => s.name).join(' + ');
+      const serviceNames = appServices.map(s => t(`services.items.${s.name}`, s.name)).join(' + ');
 
       return {
+
         id: app.id,
         title: `${app.customerName} - ${serviceNames || 'No Services'}`,
         start: startTime,
@@ -408,7 +409,7 @@ export const AdminAppointments = () => {
                   <div className="d-flex align-items-center justify-content-between mb-4">
                     <h4 className="small fw-black uppercase letter-spacing-1 text-muted mb-0">{t('admin.appointments.customerInfo')}</h4>
                     <span className={`admin-appt-badge ${selectedEvent.status.toUpperCase()}`}>
-                      {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace('_', '')}`) || selectedEvent.status}
+                      {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || selectedEvent.status}
                     </span>
                   </div>
 
@@ -526,7 +527,7 @@ export const AdminAppointments = () => {
                     ) : (
                       <div className="text-center bg-light rounded-pill py-3 border">
                         <p className="small text-muted uppercase fw-black mb-0 letter-spacing-2">
-                          {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace('_', '')}`) || selectedEvent.status}
+                          {t(`myBookings.status.${selectedEvent.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || selectedEvent.status}
                         </p>
                       </div>
                     )}

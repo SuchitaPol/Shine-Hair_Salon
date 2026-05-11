@@ -15,7 +15,7 @@ import {
   Sparkles,
   AlertCircle
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import '@/styles/pages/customer/MyBookings.css';
 
@@ -254,7 +254,7 @@ export const MyBookings = () => {
                                   <div className="d-flex flex-wrap gap-1 mt-1">
                                     {booking.services?.map(service => (
                                       <span key={service.id} className="my-bookings-service-tag">
-                                        <Scissors size={10} /> {service.name}
+                                        <Scissors size={10} /> {t(`services.items.${service.name}`, service.name)}
                                       </span>
                                     ))}
                                   </div>
@@ -362,7 +362,7 @@ export const MyBookings = () => {
                             onClick={() => { setSelectedDate(date); setSelectedTimeSlot(null); }}
                             className={`my-bookings-modal-date-item ${isSelected ? 'active' : ''}`}
                           >
-                            <span className="day-name">{format(d, 'EEE')}</span>
+                            <span className="day-name">{t(`common.days.${format(d, 'eeee').toLowerCase()}`).substring(0, 3)}</span>
                             <span className="day-number">{format(d, 'dd')}</span>
                           </button>
                         );

@@ -4,6 +4,7 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router';
 import { LayoutDashboard, Calendar, Scissors, Users, Settings, Megaphone, LogOut, Menu, X, BarChart3, History } from 'lucide-react';
 import { useSalonStore } from '../../store';
 import '../../styles/layouts/AdminLayout.css';
+import LanguageSelector from '../common/LanguageSelector';
 
 export const AdminLayout = () => {
   const { t } = useTranslation();
@@ -89,11 +90,16 @@ export const AdminLayout = () => {
               {location.pathname === '/admin' ? t('admin.layout.dashboard') : t(`admin.layout.${location.pathname.split('/').pop().replace('ads', 'advertisements').replace('customers', 'customerHistory')}`) || location.pathname.split('/').pop()}
             </h1>
           </div>
-          <div className="d-flex align-items-center gap-2">
-            <div className="admin-profile-avatar">
-              {user?.email?.charAt(0).toUpperCase() || 'A'}
+          <div className="d-flex align-items-center gap-3">
+            <div className="admin-lang-wrapper d-none d-sm-block">
+              <LanguageSelector />
             </div>
-            <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || t('admin.layout.adminUser')}</span>
+            <div className="d-flex align-items-center gap-2">
+              <div className="admin-profile-avatar">
+                {user?.email?.charAt(0).toUpperCase() || 'A'}
+              </div>
+              <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || t('admin.layout.adminUser')}</span>
+            </div>
           </div>
         </header>
 

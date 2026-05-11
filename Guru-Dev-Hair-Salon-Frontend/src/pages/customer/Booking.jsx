@@ -19,7 +19,7 @@ import {
   MapPin,
   ShieldCheck
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { useTranslation } from 'react-i18next';
 
@@ -446,7 +446,7 @@ export const Booking = () => {
                           <div className="success-detail-label">{t('booking.success.detailServices')}</div>
                           <div className="d-flex flex-wrap gap-2 mt-2">
                             {selectedServices.map(s => (
-                              <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black x-small letter-spacing-1">{s.name}</span>
+                              <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black x-small letter-spacing-1">{t(`services.items.${s.name}`, s.name)}</span>
                             ))}
                           </div>
                         </div>
@@ -688,7 +688,7 @@ export const Booking = () => {
                                     )}
                                   </motion.div>
                                   <div>
-                                    <h4 className="fw-black h6 mb-1 uppercase">{service.name}</h4>
+                                    <h4 className="fw-black h6 mb-1 uppercase">{t(`services.items.${service.name}`, service.name)}</h4>
                                     <div className="text-muted small d-flex align-items-center gap-2 font-weight-bold">
                                       <Clock size={12} className="text-danger" /> {service.duration} {t('common.mins')}
                                     </div>
@@ -1060,7 +1060,7 @@ export const Booking = () => {
                               </div>
                               <div className="d-flex flex-wrap gap-1">
                                 {selectedServices.map(s => (
-                                  <span key={s.id} className="badge bg-dark text-white px-2 py-1 uppercase fw-black" style={{ fontSize: '0.55rem' }}>{s.name}</span>
+                                  <span key={s.id} className="badge bg-dark text-white px-2 py-1 uppercase fw-black" style={{ fontSize: '0.55rem' }}>{t(`services.items.${s.name}`, s.name)}</span>
                                 ))}
                               </div>
                             </div>

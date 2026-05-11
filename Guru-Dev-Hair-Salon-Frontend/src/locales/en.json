@@ -24,6 +24,22 @@
       "of": "of",
       "previous": "Previous",
       "next": "Next"
+    },
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
     }
   },
   "home": {
@@ -105,7 +121,37 @@
     "womenDesc": "Master styling, technical coloring, and advanced hair therapy.",
     "bestTools": "BEST TOOLS",
     "premiumCare": "PREMIUM CARE",
-    "bookButton": "BOOK YOUR APPOINTMENT"
+    "bookButton": "BOOK YOUR APPOINTMENT",
+    "items": {
+      "Haircut": "Haircut",
+      "Shaving": "Shaving",
+      "Hair Color": "Hair Color",
+      "Beard Trim": "Beard Trim",
+      "Facial": "Facial",
+      "Massage": "Massage",
+      "Pedicure": "Pedicure",
+      "Manicure": "Manicure",
+      "Hair Styling": "Hair Styling",
+      "Hair Spa": "Hair Spa",
+      "Threading": "Threading",
+      "Waxing": "Waxing",
+      "Bleach": "Bleach",
+      "Cleanup": "Cleanup",
+      "Head Massage": "Head Massage",
+      "Men's Haircut": "Men's Haircut",
+      "Women's Haircut": "Women's Haircut",
+      "Hair Coloring": "Hair Coloring",
+      "Groom Services": "Groom Services",
+      "Beard Trim": "Beard Trim"
+    },
+    "descriptions": {
+      "Men's Haircut": "Precision cutting and styling tailored for the modern man.",
+      "Women's Haircut": "Creative cuts and styling to enhance your natural beauty.",
+      "Hair Coloring": "Professional color treatments for a vibrant and lasting look.",
+      "Groom Services": "Complete wedding day grooming for the perfect appearance.",
+      "Beard Trim": "Expert beard shaping and grooming for a sharp, clean look.",
+      "default": "Premium styling and care for a perfect professional look."
+    }
   },
   "contact": {
     "contactTag": "CONTACT US",
@@ -332,6 +378,7 @@
       "finalizeAppt": "FINALIZE APPOINTMENT",
       "serviceResultPhoto": "Service Result Photo",
       "recordDelay": "Record Delay: {{count}} Minutes",
+      "rejectedCancelled": "Rejected/Cancelled",
       "toast": {
         "confirmed": "Appointment Confirmed! Confirmation notification triggered.",
         "rejected": "Appointment Rejected.",
@@ -493,7 +540,9 @@
         "invalidYoutubeUrl": "Please enter a valid YouTube URL.",
         "invalidInstagramUrl": "Please enter a valid Instagram URL.",
         "uploadRequired": "Please upload an image for IMAGE type advertisement.",
-        "addFailed": "Failed to add advertisement"
+        "addFailed": "Failed to add advertisement",
+        "addSuccess": "Advertisement published successfully!",
+        "statusUpdated": "Status updated successfully!"
       }
     },
     "reports": {
@@ -517,6 +566,7 @@
     "customerHistory": {
       "title": "Customer History Lookup",
       "subtitle": "Search and view complete booking history by phone number.",
+      "searchPlaceholder": "Search by 10-digit phone number...",
       "searchHistory": "Search History",
       "fetching": "Fetching customer records...",
       "totalBookings": "Total Bookings",
@@ -533,5 +583,19 @@
         "fetchFailed": "Failed to fetch customer history"
       }
     }
+  },
+  "footer": {
+    "aboutText": "GURUDEV is a premium unisex salon dedicated to the art of grooming. We blend modern techniques with timeless elegance to provide a sanctuary of style for everyone.",
+    "explore": "Explore",
+    "ourStory": "Our Story",
+    "openingHours": "Opening Hours",
+    "menStudio": "Men's Studio",
+    "womenStudio": "Women's Studio",
+    "getInTouch": "Get in Touch",
+    "address": "123 Style Boulevard, Suite 456\nLuxury District, City 560001",
+    "allRightsReserved": "All rights reserved.",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "adminPortal": "Admin Portal"
   }
 }
