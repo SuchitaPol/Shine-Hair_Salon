@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Search, User, Phone, Calendar, Clock, Scissors, CreditCard, ChevronRight, Loader2, Image as ImageIcon, History as HistoryIcon } from 'lucide-react';
 import { getAppointmentsByPhone } from '../../api/appointmentApi';
 import { format, parse } from 'date-fns';
 import { toast } from 'sonner';
+import { useLocation } from 'react-router';
 import { API_BASE_URL } from '../../api/axiosConfig';
 import '../../styles/pages/admin/AdminCustomerHistory.css';
 
 export const AdminCustomerHistory = () => {
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const location = useLocation();
+  const [phoneNumber, setPhoneNumber] = useState(location.state?.phone || '');
   const [history, setHistory] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!phoneNumber || phoneNumber.length !== 10) {
+  const performSearch = useCallback(async (phone) => {
+    if (!phone || phone.length !== 10) {
       toast.error('Please enter a valid 10-digit phone number');
       return;
     }
@@ -22,7 +23,7 @@ export const AdminCustomerHistory = () => {
     setIsLoading(true);
     setHasSearched(true);
     try {
-      const data = await getAppointmentsByPhone(phoneNumber);
+      const data = await getAppointmentsByPhone(phone);
       setHistory(data);
       if (data.length === 0) {
         toast.info('No history found for this number');
@@ -33,6 +34,18 @@ export const AdminCustomerHistory = () => {
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (location.state?.phone) {
+      setPhoneNumber(location.state.phone);
+      performSearch(location.state.phone);
+    }
+  }, [location.state, performSearch]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    performSearch(phoneNumber);
   };
 
   const handlePhoneChange = (e) => {

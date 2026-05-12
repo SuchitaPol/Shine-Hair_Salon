@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Swal from 'sweetalert2';
 import '@/styles/pages/customer/MyBookings.css';
 
 const containerVariants = {
@@ -122,7 +123,12 @@ export const MyBookings = () => {
       setBookings(data);
       closeRescheduleModal();
     } catch (err) {
-      alert("Failed to reschedule. " + (err.response?.data?.message || err.message));
+      Swal.fire({
+        title: 'Reschedule Failed',
+        text: err.response?.data?.message || err.message,
+        icon: 'error',
+        confirmButtonColor: '#000'
+      });
       console.error(err);
     } finally {
       setIsSubmitting(false);

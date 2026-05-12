@@ -45,6 +45,15 @@
   box-shadow: var(--shadow-md);
 }
 
+.admin-appt-calendar-shell {
+  height: calc(100vh - 300px);
+  min-height: 600px;
+}
+
+.admin-appt-calendar {
+  height: 100% !important;
+}
+
 .admin-appt-loading {
   display: flex;
   flex-direction: column;
@@ -130,17 +139,53 @@
 }
 
 @media (max-width: 768px) {
+  .admin-appt-legend-card,
+  .admin-appt-calendar-card {
+    padding: 16px;
+  }
+
+  .admin-appt-calendar-shell {
+    height: 70vh;
+    min-height: 420px;
+  }
+
   .admin-appt-modal-grid {
     grid-template-columns: 1fr;
   }
   .admin-appt-modal-details {
+    padding: 18px;
     border-right: none;
     border-bottom: 1px solid var(--bg-alt);
   }
+
+  .admin-appt-modal-payment {
+    padding: 18px;
+  }
+
   .admin-appt-modal-card {
     max-width: 100%;
     margin: 10px;
     max-height: 95vh;
+  }
+
+  .admin-appt-modal-header {
+    padding: 16px 18px;
+  }
+
+  .admin-appt-info-box {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 576px) {
+  .admin-appt-calendar-shell {
+    height: 62vh;
+    min-height: 360px;
+  }
+
+  .admin-appt-actions .d-flex.gap-3,
+  .photo-upload-form .d-flex.gap-3 {
+    flex-direction: column;
   }
 }
 

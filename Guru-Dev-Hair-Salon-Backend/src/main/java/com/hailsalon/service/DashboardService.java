@@ -41,10 +41,9 @@ public class DashboardService {
                 .filter(app -> app.getStatus() == AppointmentStatus.CONFIRMED || app.getStatus() == AppointmentStatus.PENDING)
                 .count();
 
-        // 4. Estimated Revenue (Sum of totalAmount where Status = CONFIRMED or PENDING)
-        double estimatedRevenue = allAppointments.stream()
-                .filter(app -> app.getStatus() == AppointmentStatus.CONFIRMED || app.getStatus() == AppointmentStatus.PENDING)
-                .mapToDouble(app -> app.getTotalAmount() != null ? app.getTotalAmount() : 0.0)
+        // 4. Total Collection (Sum of amountPaid)
+        double totalCollection = allAppointments.stream()
+                .mapToDouble(app -> app.getAmountPaid() != null ? app.getAmountPaid() : 0.0)
                 .sum();
 
         // 5. Active Ads Count
@@ -66,7 +65,7 @@ public class DashboardService {
         DashboardDto dashboardDto = new DashboardDto();
         dashboardDto.setTodayAppointments(todayAppointmentsCount);
         dashboardDto.setTotalBookings(totalBookingsCount);
-        dashboardDto.setEstimatedRevenue(estimatedRevenue);
+        dashboardDto.setTotalCollection(totalCollection);
         dashboardDto.setActiveAdsCount(activeAdsCount);
         dashboardDto.setBookingTrend(bookingTrend);
         dashboardDto.setTodaysSchedule(todaysSchedule);

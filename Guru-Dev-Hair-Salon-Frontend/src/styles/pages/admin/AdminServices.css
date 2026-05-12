@@ -226,22 +226,24 @@
 
 /* ─── Buttons ──────────────────────────────────────────────────── */
 .admin-services-btn-cancel {
-  background-color: #f1f5f9;
-  color: #475569;
+  background-color: #fff1f0;
+  color: #a83228;
   font-weight: 700;
   padding: 8px;
   border-radius: 8px;
-  border: none;
+  border: 1px solid rgba(168, 50, 40, 0.18);
   font-size: 0.8rem;
   transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(168, 50, 40, 0.08);
 }
 
 .admin-services-btn-cancel:hover {
-  background-color: #e2e8f0;
+  background-color: #ffe4e1;
+  color: #84271f;
 }
 
 .admin-services-btn-submit {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary) 0%, #c3473b 100%);
   color: white;
   font-weight: 700;
   padding: 8px;
@@ -249,12 +251,12 @@
   border: none;
   font-size: 0.8rem;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 10px rgba(168, 50, 40, 0.15);
+  box-shadow: 0 8px 18px rgba(168, 50, 40, 0.2);
 }
 
 .admin-services-btn-submit:hover:not(:disabled) {
   background-color: var(--primary-hover);
-  box-shadow: 0 6px 16px rgba(168, 50, 40, 0.3);
+  box-shadow: 0 10px 22px rgba(168, 50, 40, 0.28);
   color: white;
 }
 

@@ -8,7 +8,7 @@ export const AdminDashboard = () => {
   const [dashboardData, setDashboardData] = useState({
     todayAppointments: 0,
     totalBookings: 0,
-    estimatedRevenue: 0,
+    totalCollection: 0,
     activeAdsCount: 0,
     bookingTrend: [],
     todaysSchedule: []
@@ -43,7 +43,7 @@ export const AdminDashboard = () => {
     );
   }
 
-  const { todayAppointments, totalBookings, estimatedRevenue, activeAdsCount, bookingTrend, todaysSchedule } = dashboardData;
+  const { todayAppointments, totalBookings, totalCollection, activeAdsCount, bookingTrend, todaysSchedule } = dashboardData;
 
   const delayedAppointments = todaysSchedule.filter(app => app.status === 'DELAYED');
 
@@ -102,8 +102,8 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Est. Revenue</p>
-                <h3 className="h2 fw-bold text-dark mb-0">₹{estimatedRevenue}</h3>
+                <p className="admin-kpi-label">Total Collection</p>
+                <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection}</h3>
               </div>
               <div className="admin-kpi-icon icon-3">
                 <IndianRupee size={24} />

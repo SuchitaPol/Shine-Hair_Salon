@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSalonStore } from '../../store';
 import { Plus, Trash2, X, Eye, EyeOff, Upload, FileText, Image as ImageIcon, Video, Instagram, Calendar } from 'lucide-react';
 import { API_BASE_URL } from '../../api/axiosConfig';
+import Swal from 'sweetalert2';
 import '../../styles/pages/admin/AdminAds.css';
 
 export const AdminAds = () => {
@@ -98,11 +99,30 @@ export const AdminAds = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this advertisement?')) {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
       try {
         await deleteAd(id);
+        Swal.fire(
+          'Deleted!',
+          'Your advertisement has been deleted.',
+          'success'
+        );
       } catch (error) {
-        alert("Failed to delete advertisement");
+        Swal.fire(
+          'Error!',
+          'Failed to delete advertisement',
+          'error'
+        );
       }
     }
   };
@@ -123,7 +143,11 @@ export const AdminAds = () => {
       await updateAd(ad.id, formDataToSend);
     } catch (error) {
       const errorMsg = error.response?.data?.message || error.message || "Failed to update status";
-      alert(`Failed to update status: ${errorMsg}`);
+      Swal.fire({
+        title: 'Error!',
+        text: `Failed to update status: ${errorMsg}`,
+        icon: 'error'
+      });
     }
   };
 

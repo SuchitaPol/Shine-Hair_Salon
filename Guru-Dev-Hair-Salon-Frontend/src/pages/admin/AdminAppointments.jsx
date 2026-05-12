@@ -6,6 +6,7 @@ import { enUS } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import '../../styles/pages/admin/AdminAppointments.css';
 import { toast } from 'sonner';
+import Swal from 'sweetalert2';
 import { Clock, User, Scissors, Check, X, XCircle, Loader2, Camera, Upload, RefreshCw, Calendar as CalendarIcon } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
@@ -360,27 +361,29 @@ export const AdminAppointments = () => {
             <p className="text-muted fw-medium">Loading appointments...</p>
           </div>
         ) : (
-          <Calendar
-            localizer={localizer}
-            events={events}
-            startAccessor="start"
-            endAccessor="end"
-            style={{ height: 'calc(100vh - 300px)', minHeight: 600 }}
-            view={currentView}
-            onView={(view) => setCurrentView(view)}
-            date={currentDate}
-            onNavigate={(date) => setCurrentDate(date)}
-            views={[Views.DAY, Views.WEEK, Views.MONTH]}
-            defaultView={Views.WEEK}
-            onSelectEvent={handleSelectEvent}
-            eventPropGetter={eventPropGetter}
-            step={30}
-            timeslots={1}
-            dayLayoutAlgorithm="no-overlap"
-            min={calendarBounds.min}
-            max={calendarBounds.max}
-            popup
-          />
+          <div className="admin-appt-calendar-shell">
+            <Calendar
+              localizer={localizer}
+              events={events}
+              startAccessor="start"
+              endAccessor="end"
+              className="admin-appt-calendar"
+              view={currentView}
+              onView={(view) => setCurrentView(view)}
+              date={currentDate}
+              onNavigate={(date) => setCurrentDate(date)}
+              views={[Views.DAY, Views.WEEK, Views.MONTH]}
+              defaultView={Views.WEEK}
+              onSelectEvent={handleSelectEvent}
+              eventPropGetter={eventPropGetter}
+              step={30}
+              timeslots={1}
+              dayLayoutAlgorithm="no-overlap"
+              min={calendarBounds.min}
+              max={calendarBounds.max}
+              popup
+            />
+          </div>
         )}
       </div>
 
@@ -502,8 +505,17 @@ export const AdminAppointments = () => {
                           START SERVICE NOW
                         </button>
                         <button
-                          onClick={() => {
-                            if (window.confirm('Are you sure you want to cancel this appointment?')) {
+                          onClick={async () => {
+                            const result = await Swal.fire({
+                              title: 'Are you sure?',
+                              text: "Are you sure you want to cancel this appointment?",
+                              icon: 'warning',
+                              showCancelButton: true,
+                              confirmButtonColor: '#d33',
+                              cancelButtonColor: '#3085d6',
+                              confirmButtonText: 'Yes, cancel it!'
+                            });
+                            if (result.isConfirmed) {
                               handleStatusUpdate('Cancelled');
                             }
                           }}

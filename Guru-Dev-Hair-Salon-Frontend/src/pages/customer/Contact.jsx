@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Swal from 'sweetalert2';
 import '../../styles/pages/customer/Contact.css';
 import { useSalonStore } from '../../store';
 
@@ -152,7 +153,15 @@ export const Contact = () => {
               <h3 className="h3 fw-black text-dark mb-2 text-center">SEND US A MESSAGE</h3>
               <p className="text-muted mb-5 font-weight-medium text-center">Fill out the form below and we will get back to you soon.</p>
               
-              <form className="d-grid gap-4" onSubmit={(e) => { e.preventDefault(); alert('Message sent! We will contact you shortly.'); }}>
+              <form className="d-grid gap-4" onSubmit={(e) => { 
+                e.preventDefault(); 
+                Swal.fire({
+                  title: 'Message Sent!',
+                  text: 'We will contact you shortly.',
+                  icon: 'success',
+                  confirmButtonColor: '#000'
+                }); 
+              }}>
                 <div className="row g-4">
                   <div className="col-md-6">
                     <label className="contact-form-label-simple">YOUR NAME</label>
