@@ -5,7 +5,7 @@ import java.util.List;
 public class DashboardDto {
     private long todayAppointments;
     private long totalBookings;
-    private double estimatedRevenue;
+    private double totalCollection;
     private long activeAdsCount;
     private List<DailyBookingTrendDto> bookingTrend;
     private List<AppointmentResponseDto> todaysSchedule;
@@ -29,12 +29,12 @@ public class DashboardDto {
         this.totalBookings = totalBookings;
     }
 
-    public double getEstimatedRevenue() {
-        return estimatedRevenue;
+    public double getTotalCollection() {
+        return totalCollection;
     }
 
-    public void setEstimatedRevenue(double estimatedRevenue) {
-        this.estimatedRevenue = estimatedRevenue;
+    public void setTotalCollection(double totalCollection) {
+        this.totalCollection = totalCollection;
     }
 
     public long getActiveAdsCount() {

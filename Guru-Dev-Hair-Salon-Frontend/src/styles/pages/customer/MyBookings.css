@@ -421,3 +421,54 @@
 .my-bookings-page-wrapper .btn-close {
   cursor: pointer;
 }
+
+@media (max-width: 767.98px) {
+  .my-bookings-page-wrapper {
+    padding: 24px 0;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-search-group {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-search-icon {
+    margin-right: 0;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-search-input {
+    font-size: 1rem;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-btn-search,
+  .my-bookings-page-wrapper .my-bookings-btn-reschedule {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-empty-card {
+    padding: 32px 20px;
+    border-radius: 20px;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-modal-content {
+    border-radius: 20px;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-modal-time-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .my-bookings-page-wrapper .my-bookings-date-box {
+    width: 56px;
+    height: 56px;
+  }
+
+  .my-bookings-page-wrapper .my-bookings-modal-time-grid {
+    grid-template-columns: 1fr;
+  }
+}

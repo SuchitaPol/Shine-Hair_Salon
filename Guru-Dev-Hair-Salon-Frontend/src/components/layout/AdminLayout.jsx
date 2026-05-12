@@ -48,7 +48,7 @@ export const AdminLayout = () => {
           </button>
         </div>
         
-        <nav className="flex-grow-1 pt-0 pb-4 px-2">
+        <nav className="flex-grow-1 px-2">
           <div className="d-grid gap-1">
             {navItems.map((item) => (
               <Link
@@ -58,8 +58,7 @@ export const AdminLayout = () => {
                   location.pathname === item.path ? 'active' : ''
                 }`}
               >
-                {item.icon}
-                {item.name}
+                {item.icon}<span>{item.name}</span>
               </Link>
             ))}
           </div>
@@ -67,8 +66,7 @@ export const AdminLayout = () => {
 
         <div className="admin-sidebar-footer">
           <button onClick={handleLogout} className="admin-nav-item admin-logout-btn w-100 border-0 bg-transparent text-start">
-            <LogOut size={20} />
-            Back to Website
+            <LogOut size={20} /><span>Back to Website</span>
           </button>
         </div>
       </aside>
@@ -88,9 +86,7 @@ export const AdminLayout = () => {
             </h1>
           </div>
           <div className="d-flex align-items-center gap-2">
-            <div className="admin-profile-avatar">
-              {user?.email?.charAt(0).toUpperCase() || 'A'}
-            </div>
+
             <span className="small fw-medium text-secondary d-none d-sm-block">{user?.email || 'Admin User'}</span>
           </div>
         </header>

@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, M
 import { getAllServices, createService, updateService as updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminServices.css';
 import { toast } from 'sonner';
+import Swal from 'sweetalert2';
 import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminServices = () => {
@@ -202,7 +203,17 @@ export const AdminServices = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this service?')) {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
       try {
         await deleteServiceApi(id);
         toast.success('Service deleted successfully');

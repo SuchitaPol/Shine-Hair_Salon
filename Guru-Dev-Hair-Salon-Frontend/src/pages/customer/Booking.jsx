@@ -775,9 +775,6 @@ export const Booking = () => {
                                         setIsEmployeeDropdownOpen(false);
                                       }}
                                     >
-                                      <div className="booking-employee-option-avatar bg-dark text-white uppercase fw-black">
-                                        {emp.name.charAt(0)}
-                                      </div>
                                       <div className="booking-employee-option-info">
                                         <span className="booking-employee-option-name uppercase fw-black">{emp.name}</span>
                                         <span className="booking-employee-option-role uppercase small opacity-70">{emp.role}</span>

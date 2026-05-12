@@ -1,11 +1,26 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { Download, Filter, Calendar, Search } from 'lucide-react';
-import { useSalonStore } from '../../store';
-import '../../styles/pages/admin/AdminReports.css';
-import { getAllAppointments } from '../../api/appointmentApi';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Calendar,
+  ChevronRight,
+  Clock3,
+  FileText,
+  Filter,
+  Search,
+  Table,
+  Users,
+  X,
+} from 'lucide-react';
 import { format, isWithinInterval, parseISO, startOfDay, endOfDay } from 'date-fns';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router';
+import { getAllAppointments } from '../../api/appointmentApi';
 import { API_BASE_URL } from '../../api/axiosConfig';
 import { Pagination } from '../../components/admin/Pagination';
+import { useSalonStore } from '../../store';
+import '../../styles/pages/admin/AdminReports.css';
 
 export const AdminReports = () => {
   const { appointments, setAppointments } = useSalonStore();
@@ -13,10 +28,10 @@ export const AdminReports = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const [reportView, setReportView] = useState('APPOINTMENTS'); // 'APPOINTMENTS' or 'CUSTOMERS'
+  const navigate = useNavigate();
+  const itemsPerPage = 10;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -24,92 +39,359 @@ export const AdminReports = () => {
         const appts = await getAllAppointments();
         setAppointments(appts);
       } catch (error) {
-        console.error("Error fetching reports data:", error);
+        console.error('Error fetching reports data:', error);
       }
     };
+
     fetchData();
   }, [setAppointments]);
 
   const filteredAppointments = useMemo(() => {
     let result = [...appointments];
 
-    // Status Filter
     if (statusFilter !== 'ALL') {
-      result = result.filter(a => a.status?.toUpperCase() === statusFilter);
+      result = result.filter((appointment) => appointment.status?.toUpperCase() === statusFilter);
     }
 
-    // Date Range Filter
     if (dateFrom || dateTo) {
-      result = result.filter(a => {
-        const apptDate = parseISO(a.appointmentDate);
-        const start = dateFrom ? startOfDay(parseISO(dateFrom)) : new Date(0);
-        const end = dateTo ? endOfDay(parseISO(dateTo)) : new Date(8640000000000000);
-        return isWithinInterval(apptDate, { start, end });
+      result = result.filter((appointment) => {
+        try {
+          const appointmentDate = parseISO(appointment.appointmentDate);
+          const start = dateFrom ? startOfDay(parseISO(dateFrom)) : new Date(0);
+          const end = dateTo ? endOfDay(parseISO(dateTo)) : endOfDay(new Date(8640000000000000));
+          return isWithinInterval(appointmentDate, { start, end });
+        } catch {
+          return true;
+        }
       });
     }
 
-    // Search Filter (Customer Name or Phone)
     if (searchTerm) {
       const lowerSearch = searchTerm.toLowerCase();
-      result = result.filter(a => 
-        a.customerName?.toLowerCase().includes(lowerSearch) || 
-        a.phoneNumber?.includes(searchTerm)
+      result = result.filter(
+        (appointment) =>
+          appointment.customerName?.toLowerCase().includes(lowerSearch) ||
+          appointment.phoneNumber?.includes(searchTerm)
       );
     }
 
-    // Sorting: Latest First (by Date and Time)
-    return result.sort((a, b) => {
-      const dateA = new Date(`${a.appointmentDate} ${a.timeSlot}`);
-      const dateB = new Date(`${b.appointmentDate} ${b.timeSlot}`);
-      return dateB - dateA;
+    return result.sort((first, second) => {
+      const firstDate = new Date(`${first.appointmentDate} ${first.timeSlot}`);
+      const secondDate = new Date(`${second.appointmentDate} ${second.timeSlot}`);
+      return secondDate - firstDate;
     });
   }, [appointments, statusFilter, dateFrom, dateTo, searchTerm]);
 
-  // Reset page to 1 when filters change
+  const customerStats = useMemo(() => {
+    const customerMap = {};
+    filteredAppointments.forEach((app) => {
+      const phone = app.phoneNumber;
+      if (!customerMap[phone]) {
+        customerMap[phone] = {
+          name: app.customerName,
+          phone: phone,
+          totalVisits: 0,
+          totalSpent: 0,
+          lastVisit: app.appointmentDate,
+          appointments: []
+        };
+      }
+      customerMap[phone].totalVisits += 1;
+      customerMap[phone].totalSpent += (Number(app.amountPaid) || 0);
+      customerMap[phone].appointments.push(app);
+      if (new Date(app.appointmentDate) > new Date(customerMap[phone].lastVisit)) {
+        customerMap[phone].lastVisit = app.appointmentDate;
+      }
+    });
+    return Object.values(customerMap).sort((a, b) => b.totalSpent - a.totalSpent);
+  }, [filteredAppointments]);
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, dateFrom, dateTo, searchTerm]);
+  }, [statusFilter, dateFrom, dateTo, searchTerm, reportView]);
 
-  // Pagination Logic
-  const totalPages = Math.ceil(filteredAppointments.length / itemsPerPage);
-  const paginatedAppointments = useMemo(() => {
+  const totalPages = Math.ceil((reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length) / itemsPerPage);
+
+  const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredAppointments.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredAppointments, currentPage]);
+    const data = reportView === 'APPOINTMENTS' ? filteredAppointments : customerStats;
+    return data.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredAppointments, customerStats, currentPage, reportView]);
+
+  const formatCurrency = (amount) => `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
+  const hasFilters = statusFilter !== 'ALL' || dateFrom || dateTo || searchTerm;
+  const activeFilterChips = [
+    statusFilter !== 'ALL' ? `Status: ${statusFilter.replace('_', ' ')}` : null,
+    dateFrom ? `From: ${format(parseISO(dateFrom), 'MMM dd, yyyy')}` : null,
+    dateTo ? `To: ${format(parseISO(dateTo), 'MMM dd, yyyy')}` : null,
+    searchTerm ? `Search: ${searchTerm}` : null,
+  ].filter(Boolean);
+
+
+
+  const clearFilters = () => {
+    setStatusFilter('ALL');
+    setDateFrom('');
+    setDateTo('');
+    setSearchTerm('');
+  };
+
+  const exportCustomerPDF = (customer) => {
+    try {
+      const doc = new jsPDF();
+
+      doc.setFontSize(20);
+      doc.setTextColor(41, 128, 185);
+      doc.text(`Customer Report: ${customer.name}`, 14, 22);
+
+      doc.setFontSize(11);
+      doc.setTextColor(100);
+      doc.text(`Phone: ${customer.phone}`, 14, 30);
+      doc.text(`Total Visits: ${customer.totalVisits}`, 14, 37);
+      doc.text(`Total Spent: INR ${customer.totalSpent.toLocaleString('en-IN')}`, 14, 44);
+      doc.text(`Last Visit: ${format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}`, 14, 51);
+
+      const tableColumn = ['Date', 'Status', 'Services', 'Employee', 'Amount'];
+      const tableRows = customer.appointments.map((app) => [
+        format(parseISO(app.appointmentDate), 'MMM dd, yyyy'),
+        app.status || 'N/A',
+        app.services?.map((s) => s.name).join(', ') || 'None',
+        app.employee?.name || 'N/A',
+        `INR ${app.amountPaid || 0}`,
+      ]);
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 58,
+        theme: 'grid',
+        headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [240, 248, 255] },
+      });
+
+      doc.save(`Customer_Report_${customer.name}_${customer.phone}.pdf`);
+      toast.success(`Report for ${customer.name} generated successfully`);
+    } catch (error) {
+      console.error('Customer PDF Export Error:', error);
+      toast.error('Failed to generate customer report');
+    }
+  };
+
+  const exportSingleAppointmentPDF = (appointment) => {
+    try {
+      const doc = new jsPDF();
+
+      doc.setFontSize(22);
+      doc.setTextColor(168, 50, 40);
+      doc.text("Guru Dev Hair Salon", 105, 20, { align: "center" });
+
+      doc.setFontSize(16);
+      doc.setTextColor(0);
+      doc.text("Appointment Invoice", 105, 30, { align: "center" });
+
+      doc.setDrawColor(168, 50, 40);
+      doc.line(20, 35, 190, 35);
+
+      doc.setFontSize(11);
+      doc.text(`Customer Name: ${appointment.customerName}`, 20, 45);
+      doc.text(`Phone Number: ${appointment.phoneNumber}`, 20, 52);
+      doc.text(`Date: ${format(parseISO(appointment.appointmentDate), 'MMM dd, yyyy')}`, 20, 59);
+      doc.text(`Time Slot: ${appointment.timeSlot}`, 20, 66);
+      doc.text(`Status: ${appointment.status}`, 20, 73);
+      doc.text(`Assigned To: ${appointment.employee?.name || 'Not Assigned'}`, 20, 80);
+
+      const tableColumn = ["Service Name", "Price"];
+      const tableRows = appointment.services?.map(service => [
+        service.name,
+        `INR ${service.price || 0}`
+      ]) || [];
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 90,
+        theme: 'striped',
+        headStyles: { fillColor: [168, 50, 40] },
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 10;
+      doc.setFontSize(12);
+      doc.text(`Total Amount: INR ${appointment.totalAmount || 0}`, 140, finalY);
+      doc.text(`Paid Amount: INR ${appointment.amountPaid || 0}`, 140, finalY + 7);
+      
+      const due = (appointment.totalAmount || 0) - (appointment.amountPaid || 0);
+      if (due > 0) {
+        doc.setTextColor(220, 53, 69);
+        doc.text(`Due Amount: INR ${due}`, 140, finalY + 14);
+      }
+
+      doc.save(`Appointment_${appointment.customerName}_${appointment.appointmentDate}.pdf`);
+      toast.success('Appointment PDF generated successfully');
+    } catch (error) {
+      console.error('Single Appointment PDF Export Error:', error);
+      toast.error('Failed to generate appointment PDF');
+    }
+  };
+
+  const exportToExcel = () => {
+    try {
+      let data;
+      if (reportView === 'APPOINTMENTS') {
+        data = filteredAppointments.map((appointment) => ({
+          Date: appointment.appointmentDate,
+          Time: appointment.timeSlot,
+          Customer: appointment.customerName,
+          Phone: appointment.phoneNumber,
+          Status: appointment.status,
+          Services: appointment.services?.map((service) => service.name).join(', '),
+          Employee: appointment.employee?.name || 'Unassigned',
+          'Total Amount': appointment.totalAmount,
+          'Paid Amount': appointment.amountPaid || 0,
+          'Due Amount': (appointment.totalAmount || 0) - (appointment.amountPaid || 0),
+        }));
+      } else {
+        data = customerStats.map((c) => ({
+          Customer: c.name,
+          Phone: c.phone,
+          'Total Visits': c.totalVisits,
+          'Total Spent': c.totalSpent,
+          'Last Visit': c.lastVisit,
+        }));
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, reportView === 'APPOINTMENTS' ? 'Appointments' : 'Customers');
+      XLSX.writeFile(workbook, `Salon_${reportView === 'APPOINTMENTS' ? 'Appointment' : 'Customer'}_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+      toast.success('Excel report generated successfully');
+    } catch (error) {
+      console.error('Excel Export Error:', error);
+      toast.error('Failed to generate Excel report');
+    }
+  };
+
+  const exportToPDF = () => {
+    try {
+      const doc = new jsPDF();
+
+      doc.setFontSize(20);
+      doc.setTextColor(41, 128, 185);
+      doc.text(`Guru Dev Hair Salon - ${reportView === 'APPOINTMENTS' ? 'Booking' : 'Customer'} Report`, 14, 22);
+
+      doc.setFontSize(11);
+      doc.setTextColor(100);
+      doc.text(`Generated on: ${format(new Date(), 'PPPP')}`, 14, 30);
+      doc.text(`Total Records: ${reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length}`, 14, 37);
+
+      let tableColumn, tableRows;
+      if (reportView === 'APPOINTMENTS') {
+        tableColumn = ['Date', 'Customer', 'Phone', 'Status', 'Services', 'Amount'];
+        tableRows = filteredAppointments.map((appointment) => [
+          appointment.appointmentDate ? format(parseISO(appointment.appointmentDate), 'MMM dd, yyyy') : 'N/A',
+          appointment.customerName || 'N/A',
+          appointment.phoneNumber || 'N/A',
+          appointment.status || 'N/A',
+          appointment.services?.map((service) => service.name).join(', ') || 'None',
+          `INR ${appointment.amountPaid || 0}`,
+        ]);
+      } else {
+        tableColumn = ['Customer', 'Phone', 'Visits', 'Total Spent', 'Last Visit'];
+        tableRows = customerStats.map((c) => [
+          c.name,
+          c.phone,
+          c.totalVisits,
+          `INR ${c.totalSpent}`,
+          format(parseISO(c.lastVisit), 'MMM dd, yyyy'),
+        ]);
+      }
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 50,
+        theme: 'grid',
+        headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: [240, 248, 255] },
+      });
+
+      doc.save(`Salon_${reportView === 'APPOINTMENTS' ? 'Booking' : 'Customer'}_Report_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+      toast.success('PDF report generated successfully');
+    } catch (error) {
+      console.error('PDF Export Error:', error);
+      toast.error('Failed to generate PDF report');
+    }
+  };
 
   const getStatusBadgeClass = (status) => {
     switch (status?.toUpperCase()) {
-      case 'COMPLETED': return 'bg-success-subtle text-success border-success-subtle';
-      case 'PENDING': return 'bg-warning-subtle text-warning border-warning-subtle';
-      case 'CONFIRMED': return 'bg-primary-subtle text-primary border-primary-subtle';
-      case 'CANCELLED': 
-      case 'REJECTED': return 'bg-danger-subtle text-danger border-danger-subtle';
-      case 'IN_PROGRESS': return 'bg-info-subtle text-info border-info-subtle';
-      case 'DELAYED': return 'bg-danger text-white';
-      default: return 'bg-light text-dark';
+      case 'COMPLETED':
+        return 'bg-success-subtle text-success border-success-subtle';
+      case 'PENDING':
+        return 'bg-warning-subtle text-warning border-warning-subtle';
+      case 'CONFIRMED':
+        return 'bg-primary-subtle text-primary border-primary-subtle';
+      case 'CANCELLED':
+      case 'REJECTED':
+        return 'bg-danger-subtle text-danger border-danger-subtle';
+      case 'IN_PROGRESS':
+        return 'bg-info-subtle text-info border-info-subtle';
+      case 'DELAYED':
+        return 'bg-danger text-white';
+      default:
+        return 'bg-light text-dark';
     }
   };
 
   return (
     <div className="admin-reports-wrapper">
-      <div className="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Booking History</h2>
-          <p className="text-muted mb-0">View and filter all past and upcoming appointment records.</p>
-        </div>
-      </div>
+      <section className="reports-toolbar mb-4">
+        <div className="reports-toolbar-actions w-100 justify-content-between">
 
-      {/* Filters Section */}
+
+          <div className="reports-export-actions m-0">
+              <button
+                onClick={exportToExcel}
+                className="btn btn-outline-success d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
+              >
+                <Table size={18} />
+                <span className="fw-bold">Export Excel</span>
+              </button>
+              <button
+                onClick={exportToPDF}
+                className="btn btn-dark d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
+              >
+                <FileText size={18} />
+                <span className="fw-bold">Export PDF</span>
+              </button>
+          </div>
+        </div>
+      </section>
+
+
+
       <div className="report-filters mb-4">
+        <div className="reports-filters-header">
+          <div>
+            <h3 className="chart-title mb-1">Filter and Search</h3>
+          </div>
+          <div className="reports-filter-actions">
+            <span className="reports-record-chip">
+              <Filter size={14} />
+              {activeFilterChips.length} Active
+            </span>
+            {hasFilters && (
+              <button className="btn btn-sm btn-link text-decoration-none reports-clear-btn" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="row g-3 w-100 align-items-center m-0">
           <div className="col-md-3">
             <div className="filter-group">
               <Filter size={18} className="text-muted" />
-              <select 
-                className="form-select" 
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
+              <select className="form-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending</option>
                 <option value="CONFIRMED">Confirmed</option>
@@ -120,153 +402,187 @@ export const AdminReports = () => {
               </select>
             </div>
           </div>
+
           <div className="col-md-5">
             <div className="filter-group">
               <Calendar size={18} className="text-muted" />
               <div className="d-flex align-items-center gap-2 flex-grow-1">
-                <input 
-                  type="date" 
-                  className="form-control" 
+                <input
+                  type="date"
+                  className="form-control"
                   value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
+                  onChange={(event) => setDateFrom(event.target.value)}
                   placeholder="From Date"
                 />
                 <span className="text-muted small fw-bold">TO</span>
-                <input 
-                  type="date" 
-                  className="form-control" 
+                <input
+                  type="date"
+                  className="form-control"
                   value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
+                  onChange={(event) => setDateTo(event.target.value)}
                   placeholder="To Date"
                 />
               </div>
             </div>
           </div>
+
           <div className="col-md-4">
             <div className="filter-group">
               <Search size={18} className="text-muted" />
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="Search name or phone..."
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search by customer name or phone..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(event) => setSearchTerm(event.target.value)}
               />
             </div>
           </div>
         </div>
+
+        {hasFilters && (
+          <div className="reports-active-filters">
+            {activeFilterChips.map((chip) => (
+              <span key={chip} className="reports-active-filter-pill">
+                {chip}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="report-table-card">
-        <div className="report-table-header d-flex justify-content-between align-items-center">
-          <h3 className="chart-title mb-0">Appointment Records</h3>
-          <span className="badge bg-light text-dark border px-3 py-2">
-            {filteredAppointments.length} Results
+        <div className="report-table-header d-flex justify-content-between align-items-center gap-3 flex-wrap">
+
+          <span className="reports-record-chip">
+            <Clock3 size={14} />
+            {filteredAppointments.length} Records
           </span>
         </div>
+
+
+
         <div className="table-responsive">
           <table className="table report-table">
             <thead>
               <tr>
+                <th className="text-center">Sr. No.</th>
                 <th>Customer</th>
                 <th>Date & Time</th>
                 <th>Status</th>
-                <th>Professional</th>
-                <th>Services</th>
-                <th className="text-end pe-5">Amount</th>
+                <th>Employee</th>
                 <th>Service Photo</th>
+                <th>Services Selected</th>
+                <th className="text-end">Paid Amount</th>
+                <th className="text-center">Action</th>
               </tr>
             </thead>
             <tbody>
-              {paginatedAppointments.map((app) => (
-                <tr key={app.id}>
-                  <td>
-                    <div>
-                      <p className="fw-bold mb-0 text-dark">{app.customerName}</p>
-                      <p className="text-muted mb-0 small">{app.phoneNumber}</p>
-                    </div>
-                  </td>
-                  <td>
-                    <div>
-                      <p className="mb-0 fw-medium">{format(parseISO(app.appointmentDate), 'MMM dd, yyyy')}</p>
-                      <p className="text-muted mb-0 small">{app.timeSlot}</p>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`badge border px-3 py-2 ${getStatusBadgeClass(app.status)}`}>
-                      {app.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="d-flex align-items-center gap-2">
-                      <div className="bg-light rounded-circle p-1" style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <span className="small fw-bold">{app.employee?.name?.charAt(0) || 'N'}</span>
+              {paginatedData.map((appointment, index) => (
+                  <tr key={appointment.id}>
+                    <td className="text-center fw-bold text-muted">
+                      {(currentPage - 1) * itemsPerPage + index + 1}
+                    </td>
+                    <td>
+                      <div className="reports-person-cell">
+
+                        <div
+                          className="reports-person-copy cursor-pointer hover-text-primary"
+                          onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
+                        >
+                          <p className="fw-bold mb-0 text-dark">{appointment.customerName}</p>
+                          <p className="text-muted mb-0 small d-flex align-items-center gap-1">
+                            <Users size={12} /> {appointment.phoneNumber}
+                          </p>
+                        </div>
                       </div>
-                      <span className="fw-medium">{app.employee?.name || 'Not Assigned'}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="d-flex flex-wrap gap-1">
-                      {app.services?.map((s, idx) => (
-                        <span key={idx} className="small badge bg-white border text-secondary fw-normal">
-                          {s.name}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="text-end pe-4">
-                      <p className="fw-black text-dark mb-0">₹{app.totalAmount}</p>
-                      {app.amountPaid > 0 && (
-                        <p className="small text-success mb-0 fw-bold">₹{app.amountPaid} Paid</p>
+                    </td>
+                    <td>
+                      <div className="reports-date-block">
+                        <p className="mb-0 fw-medium">{format(parseISO(appointment.appointmentDate), 'MMM dd, yyyy')}</p>
+                        <p className="text-muted mb-0 small d-flex align-items-center gap-1">
+                          <Clock3 size={12} /> {appointment.timeSlot}
+                        </p>
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`badge border px-3 py-2 ${getStatusBadgeClass(appointment.status)}`}>
+                        {appointment.status}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="reports-employee-pill">{appointment.employee?.name || 'Not Assigned'}</span>
+                    </td>
+                    <td>
+                      {appointment.servicePhoto ? (
+                        <a
+                          href={`${API_BASE_URL}${appointment.servicePhoto}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary small fw-bold text-decoration-none"
+                        >
+                          View Photo
+                        </a>
+                      ) : (
+                        <span className="text-muted small">N/A</span>
                       )}
-                    </div>
-                  </td>
-                  <td>
-                    {app.servicePhoto ? (
-                      <div 
-                        className="service-photo-thumbnail cursor-pointer"
-                        onClick={() => window.open(`${API_BASE_URL}${app.servicePhoto}`, '_blank')}
-                      >
-                        <img 
-                          src={`${API_BASE_URL}${app.servicePhoto}`} 
-                          alt="Service" 
-                          style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #eee' }}
-                        />
+                    </td>
+                    <td>
+                      <div className="report-service-tags">
+                        {appointment.services?.map((service, index) => (
+                          <span key={`${service.name}-${index}`} className="small badge bg-white border text-secondary fw-normal">
+                            {service.name}
+                          </span>
+                        ))}
                       </div>
-                    ) : (
-                      <span className="small text-muted italic">No photo</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td>
+                      <div className="text-end pe-4">
+                        <p className="fw-black text-dark mb-0">{formatCurrency(appointment.amountPaid || 0)}</p>
+                        {appointment.totalAmount > (appointment.amountPaid || 0) && (
+                          <p className="x-small text-danger mb-0 fw-bold">
+                            {formatCurrency(appointment.totalAmount - (appointment.amountPaid || 0))} Due
+                          </p>
+                        )}
+                      </div>
+                    </td>
+                    <td className="text-center">
+                      <div className="d-flex align-items-center justify-content-center gap-2">
+                        <button
+                          className="btn btn-sm btn-primary rounded-pill px-3"
+                          onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
+                        >
+                          History <ChevronRight size={14} />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
+                          onClick={() => exportSingleAppointmentPDF(appointment)}
+                          title="Download PDF"
+                        >
+                          <FileText size={14} /> PDF
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
-          {filteredAppointments.length === 0 && (
-            <div className="text-center py-5">
+
+          {paginatedData.length === 0 && (
+            <div className="reports-empty-state">
               <div className="mb-3 opacity-25">
                 <Search size={48} />
               </div>
-              <p className="text-muted fw-medium">No bookings match your filters.</p>
-              <button 
-                className="btn btn-link btn-sm text-decoration-none"
-                onClick={() => {
-                  setStatusFilter('ALL');
-                  setDateFrom('');
-                  setDateTo('');
-                  setSearchTerm('');
-                }}
-              >
+              <h4 className="reports-empty-title">No records found</h4>
+              <p className="text-muted fw-medium mb-3">Adjust the current filters or clear them to load more report data.</p>
+              <button className="btn btn-link btn-sm text-decoration-none" onClick={clearFilters}>
                 Clear all filters
               </button>
             </div>
           )}
         </div>
-        <Pagination 
-          currentPage={currentPage} 
-          totalPages={totalPages} 
-          onPageChange={setCurrentPage} 
-        />
+
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
       </div>
     </div>
   );

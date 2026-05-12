@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Clock, Info, Plus, Calendar as CalendarIcon, Trash2, X, Loader2, Edit3, PlusCircle } from 'lucide-react';
 import { getAllRegularSchedules, getOverrides, createOverride, deleteOverride, updateRegularScheduleForBranch } from '../../api/scheduleApi';
 import { format, parse } from 'date-fns';
+import Swal from 'sweetalert2';
 import '../../styles/pages/admin/AdminSchedules.css';
 
 export const AdminSchedules = () => {
@@ -60,21 +61,52 @@ export const AdminSchedules = () => {
       await createOverride(payload);
       setShowOverrideModal(false);
       fetchData(); // refresh list
+      Swal.fire({
+        title: 'Success!',
+        text: 'Schedule exception added successfully',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false
+      });
     } catch (error) {
       console.error("Failed to add override:", error);
-      alert("Failed to add override. Please check your inputs.");
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to add override. Please check your inputs.',
+        icon: 'error'
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteOverride = async (id) => {
-    if (window.confirm("Are you sure you want to delete this schedule exception?")) {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "Are you sure you want to delete this schedule exception?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
       try {
         await deleteOverride(id);
         fetchData();
+        Swal.fire(
+          'Deleted!',
+          'Schedule exception has been deleted.',
+          'success'
+        );
       } catch (error) {
         console.error("Failed to delete override:", error);
+        Swal.fire(
+          'Error!',
+          'Failed to delete override.',
+          'error'
+        );
       }
     }
   };
@@ -109,9 +141,20 @@ export const AdminSchedules = () => {
       await updateRegularScheduleForBranch(editingBranch, payload);
       setShowRoutineModal(false);
       fetchData();
+      Swal.fire({
+        title: 'Success!',
+        text: 'Routine updated successfully',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false
+      });
     } catch (error) {
       console.error("Failed to update routine:", error);
-      alert("Failed to update routine. Please check your inputs.");
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to update routine. Please check your inputs.',
+        icon: 'error'
+      });
     } finally {
       setIsSubmitting(false);
     }

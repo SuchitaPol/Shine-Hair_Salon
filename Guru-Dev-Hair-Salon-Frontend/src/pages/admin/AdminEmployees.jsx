@@ -5,6 +5,7 @@ import { getAllEmployees, createEmployee, updateEmployeeApi, deleteEmployeeApi }
 import { getAllServices } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminEmployees.css';
 import { toast } from 'sonner';
+import Swal from 'sweetalert2';
 import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminEmployees = () => {
@@ -86,7 +87,17 @@ export const AdminEmployees = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this employee?')) {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
       try {
         await deleteEmployeeApi(id);
         toast.success('Employee deleted successfully');
@@ -169,6 +180,7 @@ export const AdminEmployees = () => {
           <table className="table table-hover align-middle mb-0">
             <thead>
               <tr className="admin-employees-table-header">
+                <th className="px-4 py-3 border-0 text-center">Sr. No.</th>
                 <th className="px-4 py-3 border-0">Professional</th>
                 <th className="px-4 py-3 border-0">Role</th>
                 <th className="px-4 py-3 border-0">Skills</th>
@@ -179,20 +191,20 @@ export const AdminEmployees = () => {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-5 text-center">
+                  <td colSpan={6} className="px-4 py-5 text-center">
                     <div className="d-flex align-items-center justify-content-center gap-2 text-muted">
                       <Loader2 className="animate-spin" size={20} />
                       Loading professionals...
                     </div>
                   </td>
                 </tr>
-              ) : paginatedEmployees.map(emp => (
+              ) : paginatedEmployees.map((emp, index) => (
                 <tr key={emp.id}>
+                  <td className="px-4 py-3 text-center fw-bold text-muted">
+                    {(currentPage - 1) * itemsPerPage + index + 1}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="d-flex align-items-center gap-3">
-                      <div className="admin-employees-avatar">
-                        {emp.name.charAt(0)}
-                      </div>
                       <div>
                         <div className="fw-bold text-dark">{emp.name}</div>
                       </div>

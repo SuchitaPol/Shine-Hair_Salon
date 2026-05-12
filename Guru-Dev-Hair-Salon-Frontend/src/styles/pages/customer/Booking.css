@@ -490,6 +490,81 @@
     left: 20px;
     right: 20px;
   }
+
+  .booking-page-wrapper .booking-progress-step {
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .booking-page-wrapper .booking-step-label {
+    font-size: 0.58rem;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .booking-page-wrapper .booking-advance-due-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 1.25rem;
+  }
+
+  .booking-page-wrapper .booking-success-info-grid {
+    padding: 2rem 1.5rem;
+  }
+
+  .booking-page-wrapper .booking-success-header {
+    padding: 2.5rem 1.5rem 2rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .booking-page-wrapper .booking-badge {
+    margin-bottom: 1.25rem;
+    padding: 8px 14px;
+  }
+
+  .booking-page-wrapper .booking-main-card {
+    padding: 1.5rem 1rem;
+  }
+
+  .booking-page-wrapper .booking-progress-track {
+    gap: 6px;
+    padding: 0;
+  }
+
+  .booking-page-wrapper .booking-progress-line-inner {
+    left: 28px;
+    right: 28px;
+  }
+
+  .booking-page-wrapper .booking-step-circle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .booking-page-wrapper .booking-date-item {
+    min-width: 76px;
+    flex-basis: calc((100% - (4 * 10px)) / 5);
+  }
+
+  .booking-page-wrapper .booking-time-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-page-wrapper .booking-summary-box-premium {
+    padding: 1.25rem;
+  }
+
+  .booking-page-wrapper .booking-advance-due-amount,
+  .booking-page-wrapper .success-balance-amount {
+    font-size: 1.3rem;
+  }
+
+  .booking-page-wrapper .payment-upload-placeholder {
+    padding: 2rem 1rem;
+  }
 }
 
 /* Employee Dropdown Styles */
