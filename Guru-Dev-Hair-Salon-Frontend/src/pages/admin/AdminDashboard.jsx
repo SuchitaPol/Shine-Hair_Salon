@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { fetchDashboardData } from '../../api/dashboardApi';
-import { Calendar, Users, IndianRupee, AlertCircle } from 'lucide-react';
+import { getAllAppointments } from '../../api/appointmentApi';
+import { Calendar, Users, IndianRupee, AlertCircle, TrendingUp, Trophy, Star } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import '../../styles/pages/admin/AdminDashboard.css';
 
@@ -13,25 +14,52 @@ export const AdminDashboard = () => {
     bookingTrend: [],
     todaysSchedule: []
   });
+  const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const loadData = async () => {
+    try {
+      const [dashData, allAppts] = await Promise.all([
+        fetchDashboardData(),
+        getAllAppointments()
+      ]);
+      setDashboardData(dashData);
+      setAppointments(allAppts);
+    } catch (error) {
+      console.error("Failed to load dashboard data", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const data = await fetchDashboardData();
-        setDashboardData(data);
-      } catch (error) {
-        console.error("Failed to load dashboard data", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadData();
 
     // Polling for real-time updates every 30 seconds
     const interval = setInterval(loadData, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const topCustomers = useMemo(() => {
+    const customerMap = {};
+    appointments.forEach((app) => {
+      const phone = app.phoneNumber;
+      if (!customerMap[phone]) {
+        customerMap[phone] = {
+          name: app.customerName,
+          phone: phone,
+          totalVisits: 0,
+          totalSpent: 0
+        };
+      }
+      customerMap[phone].totalVisits += 1;
+      customerMap[phone].totalSpent += (Number(app.amountPaid) || 0);
+    });
+    
+    return Object.values(customerMap)
+      .sort((a, b) => b.totalVisits - a.totalVisits || b.totalSpent - a.totalSpent)
+      .slice(0, 5);
+  }, [appointments]);
 
   if (loading) {
     return (
@@ -49,27 +77,8 @@ export const AdminDashboard = () => {
 
   return (
     <div className="admin-dashboard-wrapper">
-      {/* Delay Alerts */}
-      {delayedAppointments.length > 0 && (
-        <div className="alert alert-danger mb-4 shadow-sm d-flex align-items-center gap-3">
-          <AlertCircle className="text-danger" size={28} />
-          <div>
-            <h4 className="h6 fw-bold mb-1">Queue Delay Detected</h4>
-            <p className="small mb-0">
-              {delayedAppointments.length} appointment(s) are currently delayed. Please check the calendar for details.
-            </p>
-          </div>
-          <button 
-            className="btn btn-sm btn-outline-danger ms-auto"
-            onClick={() => window.location.href = '/admin/appointments'}
-          >
-            Manage Delays
-          </button>
-        </div>
-      )}
-
       {/* KPI Cards Row */}
-      <div className="row g-4 mb-2">
+      <div className="row g-4 mb-4">
         <div className="col-sm-6 col-lg-3">
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
@@ -103,7 +112,7 @@ export const AdminDashboard = () => {
             <div className="d-flex align-items-center justify-content-between">
               <div>
                 <p className="admin-kpi-label">Total Collection</p>
-                <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection}</h3>
+                <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection.toLocaleString('en-IN')}</h3>
               </div>
               <div className="admin-kpi-icon icon-3">
                 <IndianRupee size={24} />
@@ -120,18 +129,20 @@ export const AdminDashboard = () => {
                 <h3 className="h2 fw-bold text-dark mb-0">{activeAdsCount}</h3>
               </div>
               <div className="admin-kpi-icon icon-4">
-                <MegaphoneIcon size={24} />
+                <TrendingUp size={24} />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="row g-4">
+      <div className="row g-4 mb-4">
         {/* Trend Chart */}
         <div className="col-lg-8">
-          <div className="admin-chart-card">
-            <h3 className="h5 fw-bold text-dark mb-4">Booking Trend (Last 7 Days)</h3>
+          <div className="admin-chart-card h-100">
+            <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+              <TrendingUp size={20} className="text-primary" /> Booking Trend (Last 7 Days)
+            </h3>
             <div className="admin-chart-container">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={bookingTrend}>
@@ -148,8 +159,10 @@ export const AdminDashboard = () => {
 
         {/* Schedule */}
         <div className="col-lg-4">
-          <div className="admin-schedule-card">
-            <h3 className="h5 fw-bold text-dark mb-4">Today's Schedule</h3>
+          <div className="admin-schedule-card h-100">
+            <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+              <Calendar size={20} className="text-primary" /> Today's Schedule
+            </h3>
             <div className="admin-schedule-list">
               {todaysSchedule.length === 0 ? (
                 <div className="admin-empty-schedule">
@@ -177,7 +190,7 @@ export const AdminDashboard = () => {
                               <span className="badge bg-danger text-white x-small">DELAYED</span>
                             )}
                           </div>
-                          <p className="admin-schedule-meta">{serviceNames} • {app.branch}'s</p>
+                          <p className="admin-schedule-meta">{serviceNames} • {app.branch}</p>
                         </div>
                       </div>
                     )
@@ -188,10 +201,61 @@ export const AdminDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Top Customers Section */}
+      <div className="row g-4">
+        <div className="col-12">
+          <div className="admin-chart-card">
+            <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+              <Trophy size={20} className="text-warning" /> Top 5 Frequent Customers
+            </h3>
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0">
+                <thead className="bg-light">
+                  <tr>
+                    <th className="border-0 rounded-start">Rank</th>
+                    <th className="border-0">Customer</th>
+                    <th className="border-0 text-center">Total Visits</th>
+                    <th className="border-0 text-end pe-4">Total Revenue</th>
+                    <th className="border-0 text-center rounded-end">Level</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topCustomers.map((customer, index) => (
+                    <tr key={customer.phone}>
+                      <td>
+                        <div className={`rank-badge rank-${index + 1}`}>
+                          {index + 1}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="fw-bold text-dark">{customer.name}</div>
+                        <div className="text-muted small">{customer.phone}</div>
+                      </td>
+                      <td className="text-center fw-bold">
+                        {customer.totalVisits}
+                      </td>
+                      <td className="text-end pe-4 fw-black">
+                        ₹{customer.totalSpent.toLocaleString('en-IN')}
+                      </td>
+                      <td className="text-center">
+                        <span className={`badge ${customer.totalVisits > 5 ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-info-subtle text-info border-info-subtle'} border px-3 py-2`}>
+                          {customer.totalVisits > 5 ? <><Star size={12} className="me-1" /> VIP</> : 'Regular'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {topCustomers.length === 0 && (
+                    <tr>
+                      <td colSpan="5" className="text-center py-5 text-muted">No customer data available yet.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
-
-const MegaphoneIcon = ({ size = 24 }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
-);

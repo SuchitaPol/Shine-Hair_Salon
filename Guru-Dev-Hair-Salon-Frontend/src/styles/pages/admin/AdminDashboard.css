@@ -41,12 +41,63 @@
   justify-content: center;
 }
 
-.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: #fee2e2; color: #ef4444; }
-.admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: #e0f2fe; color: #0ea5e9; }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-1 { background-color: var(--primary-light); color: var(--primary); }
+.admin-dashboard-wrapper .admin-kpi-icon.icon-2 { background-color: var(--bg-main); color: var(--text-secondary); }
 .admin-dashboard-wrapper .admin-kpi-icon.icon-3 { background-color: #dcfce7; color: #22c55e; }
 .admin-dashboard-wrapper .admin-kpi-icon.icon-4 { background-color: #f1f5f9; color: #64748b; }
 
-/* Charts and Schedule */
+/* Rank Badges */
+.rank-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+
+.rank-1 { background-color: #fef3c7; color: #d97706; border: 2px solid #fbbf24; }
+.rank-2 { background-color: #f3f4f6; color: #4b5563; border: 2px solid #d1d5db; }
+.rank-3 { background-color: #fff7ed; color: #9a3412; border: 2px solid #fdba74; }
+.rank-4, .rank-5 { background-color: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+
+.fw-black { font-weight: 900; }
+.x-small { font-size: 0.7rem; }
+
+/* Table Improvements */
+.admin-dashboard-wrapper .table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.admin-dashboard-wrapper .table tbody tr {
+  background-color: var(--bg-white);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.admin-dashboard-wrapper .table tbody tr:hover {
+  background-color: #fcfcfd;
+  transform: scale(1.005);
+}
+
+.admin-dashboard-wrapper .table td {
+  border: none;
+  padding: 1rem;
+}
+
+.admin-dashboard-wrapper .table thead th {
+  background: transparent;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+}
 .admin-dashboard-wrapper .admin-chart-card,
 .admin-dashboard-wrapper .admin-schedule-card {
   background-color: var(--bg-white);

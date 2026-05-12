@@ -23,6 +23,8 @@ import { useSalonStore } from '../../store';
 import '../../styles/pages/admin/AdminReports.css';
 
 export const AdminReports = () => {
+  const exportBlue = [41, 128, 185];
+  const exportBlueLight = [240, 248, 255];
   const { appointments, setAppointments } = useSalonStore();
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [dateFrom, setDateFrom] = useState('');
@@ -30,6 +32,7 @@ export const AdminReports = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [reportView, setReportView] = useState('APPOINTMENTS'); // 'APPOINTMENTS' or 'CUSTOMERS'
+  const [selectedServicePhoto, setSelectedServicePhoto] = useState(null);
   const navigate = useNavigate();
   const itemsPerPage = 10;
 
@@ -118,7 +121,10 @@ export const AdminReports = () => {
     return data.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredAppointments, customerStats, currentPage, reportView]);
 
-  const formatCurrency = (amount) => `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
+  function formatCurrency(amount) {
+    return `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
+  }
+
   const hasFilters = statusFilter !== 'ALL' || dateFrom || dateTo || searchTerm;
   const activeFilterChips = [
     statusFilter !== 'ALL' ? `Status: ${statusFilter.replace('_', ' ')}` : null,
@@ -126,6 +132,23 @@ export const AdminReports = () => {
     dateTo ? `To: ${format(parseISO(dateTo), 'MMM dd, yyyy')}` : null,
     searchTerm ? `Search: ${searchTerm}` : null,
   ].filter(Boolean);
+
+  const tableMeta = useMemo(() => {
+    const totalRecords = reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length;
+    const currentRange =
+      dateFrom || dateTo
+        ? `${dateFrom ? format(parseISO(dateFrom), 'MMM dd, yyyy') : 'Start'} - ${
+            dateTo ? format(parseISO(dateTo), 'MMM dd, yyyy') : 'Today'
+          }`
+        : 'All time';
+
+    return [
+      { label: 'View', value: reportView === 'APPOINTMENTS' ? 'Booking ledger' : 'Customer insights' },
+      { label: 'Date range', value: currentRange },
+      { label: 'Page', value: totalRecords === 0 ? '0 of 0' : `${currentPage} of ${Math.max(totalPages, 1)}` },
+      { label: 'Export ready', value: `${totalRecords} record${totalRecords === 1 ? '' : 's'}` },
+    ];
+  }, [reportView, filteredAppointments.length, customerStats.length, dateFrom, dateTo, currentPage, totalPages]);
 
 
 
@@ -141,7 +164,7 @@ export const AdminReports = () => {
       const doc = new jsPDF();
 
       doc.setFontSize(20);
-      doc.setTextColor(41, 128, 185);
+      doc.setTextColor(...exportBlue);
       doc.text(`Customer Report: ${customer.name}`, 14, 22);
 
       doc.setFontSize(11);
@@ -165,8 +188,8 @@ export const AdminReports = () => {
         body: tableRows,
         startY: 58,
         theme: 'grid',
-        headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255] },
-        alternateRowStyles: { fillColor: [240, 248, 255] },
+        headStyles: { fillColor: exportBlue, textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: exportBlueLight },
       });
 
       doc.save(`Customer_Report_${customer.name}_${customer.phone}.pdf`);
@@ -182,14 +205,14 @@ export const AdminReports = () => {
       const doc = new jsPDF();
 
       doc.setFontSize(22);
-      doc.setTextColor(168, 50, 40);
+      doc.setTextColor(...exportBlue);
       doc.text("Guru Dev Hair Salon", 105, 20, { align: "center" });
 
       doc.setFontSize(16);
       doc.setTextColor(0);
       doc.text("Appointment Invoice", 105, 30, { align: "center" });
 
-      doc.setDrawColor(168, 50, 40);
+      doc.setDrawColor(...exportBlue);
       doc.line(20, 35, 190, 35);
 
       doc.setFontSize(11);
@@ -211,7 +234,8 @@ export const AdminReports = () => {
         body: tableRows,
         startY: 90,
         theme: 'striped',
-        headStyles: { fillColor: [168, 50, 40] },
+        headStyles: { fillColor: exportBlue, textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: exportBlueLight },
       });
 
       const finalY = doc.lastAutoTable.finalY + 10;
@@ -275,7 +299,7 @@ export const AdminReports = () => {
       const doc = new jsPDF();
 
       doc.setFontSize(20);
-      doc.setTextColor(41, 128, 185);
+      doc.setTextColor(...exportBlue);
       doc.text(`Guru Dev Hair Salon - ${reportView === 'APPOINTMENTS' ? 'Booking' : 'Customer'} Report`, 14, 22);
 
       doc.setFontSize(11);
@@ -310,8 +334,8 @@ export const AdminReports = () => {
         body: tableRows,
         startY: 50,
         theme: 'grid',
-        headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255] },
-        alternateRowStyles: { fillColor: [240, 248, 255] },
+        headStyles: { fillColor: exportBlue, textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: exportBlueLight },
       });
 
       doc.save(`Salon_${reportView === 'APPOINTMENTS' ? 'Booking' : 'Customer'}_Report_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
@@ -344,9 +368,28 @@ export const AdminReports = () => {
 
   return (
     <div className="admin-reports-wrapper">
-      <section className="reports-toolbar mb-4">
+      <section className="reports-toolbar mb-3">
         <div className="reports-toolbar-actions w-100 justify-content-between">
-
+          <div className="report-view-toggle d-flex p-1 rounded-3 gap-1 shadow-sm">
+            <button
+              className={`btn btn-sm px-4 py-2 rounded-2 fw-bold transition-all ${
+                reportView === 'APPOINTMENTS' ? 'btn-active' : 'btn-inactive'
+              }`}
+              onClick={() => setReportView('APPOINTMENTS')}
+            >
+              <Calendar size={16} className="me-2" />
+              Booking History
+            </button>
+            <button
+              className={`btn btn-sm px-4 py-2 rounded-2 fw-bold transition-all ${
+                reportView === 'CUSTOMERS' ? 'btn-active' : 'btn-inactive'
+              }`}
+              onClick={() => setReportView('CUSTOMERS')}
+            >
+              <Users size={16} className="me-2" />
+              Frequent Customers
+            </button>
+          </div>
 
           <div className="reports-export-actions m-0">
               <button
@@ -367,9 +410,7 @@ export const AdminReports = () => {
         </div>
       </section>
 
-
-
-      <div className="report-filters mb-4">
+      <div className="report-filters mb-3">
         <div className="reports-filters-header">
           <div>
             <h3 className="chart-title mb-1">Filter and Search</h3>
@@ -387,8 +428,9 @@ export const AdminReports = () => {
           </div>
         </div>
 
-        <div className="row g-3 w-100 align-items-center m-0">
+        <div className="row g-3 w-100 align-items-end m-0">
           <div className="col-md-3">
+            <label className="form-label small fw-bold text-muted mb-1 ms-1">Select Status</label>
             <div className="filter-group">
               <Filter size={18} className="text-muted" />
               <select className="form-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
@@ -404,6 +446,7 @@ export const AdminReports = () => {
           </div>
 
           <div className="col-md-5">
+            <label className="form-label small fw-bold text-muted mb-1 ms-1">Select Date Range</label>
             <div className="filter-group">
               <Calendar size={18} className="text-muted" />
               <div className="d-flex align-items-center gap-2 flex-grow-1">
@@ -427,12 +470,13 @@ export const AdminReports = () => {
           </div>
 
           <div className="col-md-4">
+            <label className="form-label small fw-bold text-muted mb-1 ms-1">Search Customer</label>
             <div className="filter-group">
               <Search size={18} className="text-muted" />
               <input
                 type="text"
                 className="form-control"
-                placeholder="Search by customer name or phone..."
+                placeholder="Search by name or phone..."
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
               />
@@ -453,39 +497,59 @@ export const AdminReports = () => {
 
       <div className="report-table-card">
         <div className="report-table-header d-flex justify-content-between align-items-center gap-3 flex-wrap">
-
+          <div>
+            <h3 className="chart-title mb-0">{reportView === 'APPOINTMENTS' ? 'Booking History' : 'Frequent Customers'}</h3>
+          </div>
           <span className="reports-record-chip">
             <Clock3 size={14} />
-            {filteredAppointments.length} Records
+            {reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length} Records
           </span>
         </div>
-
-
+        <div className="reports-table-meta">
+          {tableMeta.map((item) => (
+            <div key={item.label} className="reports-table-meta-item">
+              <span>{item.label}</span>
+              <strong>{item.value}</strong>
+            </div>
+          ))}
+        </div>
 
         <div className="table-responsive">
           <table className="table report-table">
             <thead>
-              <tr>
-                <th className="text-center">Sr. No.</th>
-                <th>Customer</th>
-                <th>Date & Time</th>
-                <th>Status</th>
-                <th>Employee</th>
-                <th>Service Photo</th>
-                <th>Services Selected</th>
-                <th className="text-end">Paid Amount</th>
-                <th className="text-center">Action</th>
-              </tr>
+              {reportView === 'APPOINTMENTS' ? (
+                <tr>
+                  <th className="text-center">Sr. No.</th>
+                  <th>Customer</th>
+                  <th>Date & Time</th>
+                  <th>Status</th>
+                  <th>Employee</th>
+                  <th>Service Photo</th>
+                  <th>Services Selected</th>
+                  <th className="text-end">Paid Amount</th>
+                  <th className="text-center">Action</th>
+                </tr>
+              ) : (
+                <tr>
+                  <th className="text-center">Sr. No.</th>
+                  <th>Customer</th>
+                  <th>Phone Number</th>
+                  <th className="text-center">Total Visits</th>
+                  <th className="text-end">Total Spent</th>
+                  <th>Last Visit</th>
+                  <th className="text-center">Action</th>
+                </tr>
+              )}
             </thead>
             <tbody>
-              {paginatedData.map((appointment, index) => (
+              {reportView === 'APPOINTMENTS' ? (
+                paginatedData.map((appointment, index) => (
                   <tr key={appointment.id}>
                     <td className="text-center fw-bold text-muted">
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
                     <td>
                       <div className="reports-person-cell">
-
                         <div
                           className="reports-person-copy cursor-pointer hover-text-primary"
                           onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
@@ -515,16 +579,20 @@ export const AdminReports = () => {
                     </td>
                     <td>
                       {appointment.servicePhoto ? (
-                        <a
-                          href={`${API_BASE_URL}${appointment.servicePhoto}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary small fw-bold text-decoration-none"
+                        <button
+                          type="button"
+                          className="service-photo-button"
+                          onClick={() => setSelectedServicePhoto(`${API_BASE_URL}${appointment.servicePhoto}`)}
+                          title="Preview service photo"
                         >
-                          View Photo
-                        </a>
+                          <img
+                            src={`${API_BASE_URL}${appointment.servicePhoto}`}
+                            alt={`${appointment.customerName} service`}
+                            className="service-photo-img"
+                          />
+                        </button>
                       ) : (
-                        <span className="text-muted small">N/A</span>
+                        <div className="service-photo-fallback">No Photo</div>
                       )}
                     </td>
                     <td>
@@ -564,7 +632,52 @@ export const AdminReports = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
+                ))
+              ) : (
+                paginatedData.map((customer, index) => (
+                  <tr key={customer.phone}>
+                    <td className="text-center fw-bold text-muted">
+                      {(currentPage - 1) * itemsPerPage + index + 1}
+                    </td>
+                    <td>
+                      <p className="fw-bold mb-0 text-dark">{customer.name}</p>
+                    </td>
+                    <td>
+                      <p className="text-muted mb-0 small d-flex align-items-center gap-1">
+                        <Users size={12} /> {customer.phone}
+                      </p>
+                    </td>
+                    <td className="text-center">
+                      <span className="reports-stat-pill">
+                        {customer.totalVisits} Visits
+                      </span>
+                    </td>
+                    <td className="text-end">
+                      <p className="fw-black text-dark mb-0">{formatCurrency(customer.totalSpent)}</p>
+                    </td>
+                    <td>
+                      <p className="mb-0 fw-medium">{format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}</p>
+                    </td>
+                    <td className="text-center">
+                      <div className="d-flex align-items-center justify-content-center gap-2">
+                        <button
+                          className="btn btn-sm btn-primary rounded-pill px-3"
+                          onClick={() => navigate('/admin/customers', { state: { phone: customer.phone } })}
+                        >
+                          History <ChevronRight size={14} />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
+                          onClick={() => exportCustomerPDF(customer)}
+                          title="Download PDF"
+                        >
+                          <FileText size={14} /> Report
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
 
@@ -584,6 +697,27 @@ export const AdminReports = () => {
 
         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
       </div>
+
+      {selectedServicePhoto && (
+        <div
+          className="service-photo-viewer"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedServicePhoto(null)}
+        >
+          <div className="service-photo-viewer-dialog" onClick={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              className="service-photo-viewer-close"
+              onClick={() => setSelectedServicePhoto(null)}
+              aria-label="Close preview"
+            >
+              <X size={18} />
+            </button>
+            <img src={selectedServicePhoto} alt="Service preview" className="service-photo-viewer-image" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

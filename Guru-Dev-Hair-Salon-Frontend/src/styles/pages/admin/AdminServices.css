@@ -31,13 +31,13 @@
 .admin-services-card {
   background-color: var(--bg-white);
   border-radius: 8px;
-  border: 1px solid #eef2f6;
+  border: 1px solid var(--bg-alt);
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .admin-services-table-header {
-  background-color: #f1f5f9;
+  background-color: var(--bg-main);
 }
 
 .admin-services-badge {
@@ -50,8 +50,8 @@
   letter-spacing: 0.3px;
 }
 
-.admin-services-badge.MEN { background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-.admin-services-badge.WOMEN { background-color: #fff1f2; color: #e11d48; border: 1px solid #ffe4e6; }
+.admin-services-badge.MEN { background-color: var(--bg-main); color: var(--text-secondary); border: 1px solid var(--bg-alt); }
+.admin-services-badge.WOMEN { background-color: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-light); }
 .admin-services-badge.BOTH { background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
 
 .admin-services-price {
@@ -61,16 +61,16 @@
 }
 
 .admin-services-btn-action {
-  color: #64748b;
+  color: var(--text-muted);
   background-color: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bg-alt);
   padding: 5px;
   border-radius: 6px;
   margin-left: 4px;
 }
 
 .admin-services-btn-action:hover {
-  background-color: #f8fafc;
+  background-color: var(--bg-main);
   color: var(--primary);
   border-color: var(--primary);
 }
@@ -115,11 +115,11 @@
 
 .admin-services-modal-header {
   padding: 18px 24px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--bg-alt);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  background: #f8fafc;
+  background: var(--bg-main);
 }
 
 .admin-services-modal-body {
@@ -130,7 +130,7 @@
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--text-secondary);
   margin-bottom: 6px;
   display: flex;
   align-items: center;
@@ -146,7 +146,7 @@
 .admin-svc-input-wrap {
   display: flex;
   align-items: center;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--bg-alt);
   border-radius: 8px;
   background-color: white;
   padding: 0 12px;
@@ -156,7 +156,7 @@
 
 .admin-svc-input-wrap:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(168, 50, 40, 0.08);
+  box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .admin-svc-input-wrap.error {
@@ -202,24 +202,24 @@
 .admin-svc-branch-btn {
   flex: 1;
   padding: 8px 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bg-alt);
   border-radius: 8px;
-  background-color: #f8fafc;
+  background-color: var(--bg-main);
   font-weight: 600;
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
 }
 
 .admin-svc-branch-btn:hover {
-  background-color: #f1f5f9;
+  background-color: var(--bg-alt);
 }
 
 .admin-svc-branch-btn.active {
   border-color: var(--primary);
-  background-color: #fff1f0;
+  background-color: var(--primary-light);
   color: var(--primary);
   font-weight: 700;
 }

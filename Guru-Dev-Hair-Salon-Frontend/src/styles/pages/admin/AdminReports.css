@@ -2,7 +2,7 @@
 
 .admin-reports-wrapper {
   animation: fadeIn 0.5s ease-out;
-  padding: 0.5rem 0;
+  padding: 0;
   width: 100%;
 }
 
@@ -10,8 +10,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.5rem;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
   border: 1px solid #e6edf5;
   border-radius: 22px;
   background:
@@ -29,18 +29,18 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #a83228;
+  color: var(--primary);
 }
 
 .reports-toolbar-title {
   font-size: clamp(1.5rem, 2vw, 2rem);
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.05;
 }
 
 .reports-toolbar-subtitle {
-  color: #64748b;
+  color: var(--text-secondary);
   max-width: 56ch;
 }
 
@@ -53,8 +53,52 @@
 }
 
 .report-view-toggle {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-alt);
+  border: 1px solid var(--bg-alt);
+}
+
+.report-view-toggle .btn-active {
+  background-color: var(--primary) !important;
+  color: white !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.report-view-toggle .btn-inactive {
+  color: var(--text-secondary);
+}
+
+.report-view-toggle .btn-inactive:hover {
+  background-color: rgba(168, 50, 40, 0.05);
+  color: var(--primary);
+}
+
+.reports-export-btn {
+  border: 2px solid var(--primary) !important;
+  color: var(--primary) !important;
+  font-weight: 700;
+  border-radius: 12px;
+  background-color: transparent;
+}
+
+.reports-export-btn:hover {
+  background-color: var(--primary) !important;
+  color: white !important;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.reports-export-btn-solid {
+  background-color: var(--primary) !important;
+  color: white !important;
+  border: 2px solid var(--primary) !important;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+.reports-export-btn-solid:hover {
+  background-color: var(--primary-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 @keyframes fadeIn {
@@ -73,7 +117,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
   flex-wrap: wrap;
 }
 
@@ -118,8 +162,8 @@
 }
 
 .report-card-icon.revenue {
-  background-color: #fee2e2;
-  color: #a83228;
+  background-color: var(--primary-light);
+  color: var(--primary);
 }
 
 .report-card-icon.appointments {
@@ -143,7 +187,7 @@
 
 .report-card-data .label {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-bottom: 0.35rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -153,14 +197,14 @@
 .report-card-data .value {
   font-size: clamp(1.4rem, 2.2vw, 2rem);
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.05;
   margin-bottom: 0.25rem;
 }
 
 .report-card-data .meta {
   margin: 0;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.86rem;
 }
 
@@ -173,7 +217,7 @@
 }
 
 .report-table-header {
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid #edf2f7;
   background: #f8fafc;
 }
@@ -182,7 +226,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  padding: 1rem 1.5rem 0;
+  padding: 0.75rem 1.25rem 0;
 }
 
 .reports-table-meta-item {
@@ -253,10 +297,10 @@
 
 .report-filters {
   background: #fff;
-  padding: 1.5rem;
+  padding: 1.1rem 1.25rem;
   border-radius: 18px;
   border: 1px solid #e6edf5;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   box-shadow: 0 14px 34px -30px rgba(15, 23, 42, 0.75);
 }
 
@@ -265,7 +309,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .reports-filter-actions {
@@ -276,23 +320,23 @@
 }
 
 .reports-clear-btn {
-  color: #a83228;
+  color: var(--primary);
   font-weight: 700;
   padding-right: 0;
 }
 
 .reports-clear-btn:hover {
-  color: #84271f;
+  color: var(--primary-hover);
 }
 
 .filter-group {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background-color: #f8fafc;
+  background-color: var(--bg-main);
   padding: 0.8rem 1rem;
   border-radius: 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bg-alt);
   transition: all 0.2s ease;
   min-height: 56px;
 }
@@ -300,7 +344,7 @@
 .filter-group:focus-within {
   border-color: var(--primary);
   background-color: #fff;
-  box-shadow: 0 0 0 4px rgba(168, 50, 40, 0.08);
+  box-shadow: 0 0 0 4px var(--primary-light);
 }
 
 .filter-group select,
@@ -313,7 +357,7 @@
   width: 100%;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .reports-active-filters {
@@ -328,9 +372,9 @@
   align-items: center;
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
-  background: #fff7f6;
-  border: 1px solid rgba(168, 50, 40, 0.12);
-  color: #7f312a;
+  background: var(--primary-light);
+  border: 1px solid var(--primary-light);
+  color: var(--primary);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -342,15 +386,27 @@
   border-spacing: 0;
 }
 
-.report-table th {
-  background-color: #f8fafc;
+.reports-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  border: 1px solid rgba(168, 50, 40, 0.2);
+  font-size: 0.85rem;
+}
+
+.report-table thead th {
+  background-color: var(--bg-main);
   font-weight: 800;
   text-transform: uppercase;
   font-size: 0.76rem;
   letter-spacing: 0.08em;
-  color: #64748b;
+  color: var(--text-secondary);
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 2px solid var(--primary); /* Added a thin brand line under headers */
   white-space: nowrap;
   text-align: left;
 }
@@ -358,8 +414,8 @@
 .report-table td {
   padding: 1rem 1.25rem;
   vertical-align: middle;
-  color: #334155;
-  border-bottom: 1px solid #eef2f7;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--bg-alt);
   font-size: 0.96rem;
 }
 
@@ -389,11 +445,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #fff7ed 0%, #fee2e2 100%);
-  color: #84271f;
+  background: var(--primary-light);
+  color: var(--primary);
   font-size: 0.82rem;
   font-weight: 800;
-  border: 1px solid rgba(168, 50, 40, 0.08);
+  border: 1px solid var(--primary-light);
 }
 
 .reports-date-block {
@@ -407,9 +463,9 @@
   align-items: center;
   padding: 0.45rem 0.85rem;
   border-radius: 999px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #334155;
+  background: var(--bg-main);
+  border: 1px solid var(--bg-alt);
+  color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 700;
 }
@@ -419,7 +475,7 @@
   height: 68px;
   object-fit: cover;
   border-radius: 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--bg-alt);
   transition: transform 0.2s ease;
 }
 
@@ -443,9 +499,9 @@
   min-width: 88px;
   padding: 0.75rem;
   border-radius: 14px;
-  border: 1px dashed #cbd5e1;
-  background: #f8fafc;
-  color: #94a3b8;
+  border: 1px dashed var(--accent-grey);
+  background: var(--bg-main);
+  color: var(--accent-grey);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -461,7 +517,7 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(46, 46, 46, 0.78);
   backdrop-filter: blur(6px);
 }
 
@@ -471,8 +527,8 @@
   max-height: 90vh;
   padding: 0.75rem;
   border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 24px 48px -24px rgba(15, 23, 42, 0.8);
+  background: var(--bg-white);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
 }
 
 .service-photo-viewer-close {
@@ -486,8 +542,8 @@
   height: 2.25rem;
   border: 0;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.7);
-  color: #ffffff;
+  background: rgba(46, 46, 46, 0.7);
+  color: var(--bg-white);
   cursor: pointer;
 }
 
@@ -512,9 +568,9 @@
   gap: 0.45rem;
   padding: 0.65rem 0.9rem;
   border-radius: 999px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #0f172a;
+  background: var(--bg-main);
+  border: 1px solid var(--bg-alt);
+  color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 700;
 }
