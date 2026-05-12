@@ -27,17 +27,34 @@
 }
 
 .admin-layout-wrapper .admin-sidebar-header {
-  height: var(--header-height);
+  height: 80px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 24px;
+  justify-content: flex-start;
+  padding: 0 16px;
   border-bottom: 1px solid rgba(255,255,255,0.05);
   flex-shrink: 0;
 }
 
-.admin-layout-wrapper .admin-sidebar-header span {
-  font-size: 1.5rem !important;
+.admin-layout-wrapper .admin-logo-container {
+  width: auto;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-layout-wrapper .admin-logo-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.admin-layout-wrapper .admin-brand-name {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.5px;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
 .admin-layout-wrapper .admin-sidebar-close {

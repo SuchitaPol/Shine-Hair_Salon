@@ -55,7 +55,8 @@ export const AdminLogin = () => {
     <div className="admin-login-container">
       <div className="admin-login-card">
         <div className="admin-login-header">
-          <div className="admin-login-logo">
+          <div className="admin-login-logo d-flex flex-column align-items-center gap-2">
+            <img src="/logoFree.png" alt="GURUDEV Logo" className="login-brand-img mb-1" />
             <span className="logo-text">GURU<span className="text-red">DEV</span></span>
           </div>
           <h2 className="admin-login-title">ADMIN PANEL</h2>

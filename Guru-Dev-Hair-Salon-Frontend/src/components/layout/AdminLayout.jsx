@@ -37,9 +37,14 @@ export const AdminLayout = () => {
         }`}
       >
         <div className="admin-sidebar-header">
-          <span className="h5 fw-bold text-white d-flex align-items-center gap-2 mb-0">
-            <span className="admin-accent-text">Admin</span> Panel
-          </span>
+          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
+            <div className="admin-logo-container">
+              <img src="/logoFree.png" alt="GURUDEV Logo" className="admin-logo-img" />
+            </div>
+            <span className="h5 fw-bold admin-brand-name mb-0 text-white">
+              Admin <span className="admin-accent-text">Portal</span>
+            </span>
+          </Link>
           <button 
             className="admin-sidebar-close d-md-none"
             onClick={() => setSidebarOpen(false)}
