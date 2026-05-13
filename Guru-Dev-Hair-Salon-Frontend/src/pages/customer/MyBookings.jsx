@@ -13,7 +13,8 @@ import {
   Check,
   Phone,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  User
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';

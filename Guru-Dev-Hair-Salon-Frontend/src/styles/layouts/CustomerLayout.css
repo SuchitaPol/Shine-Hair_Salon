@@ -51,7 +51,9 @@
   font-family: 'Outfit', sans-serif;
   font-weight: 900;
   text-transform: uppercase;
-  font-size: 2.2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .customer-layout-wrapper .customer-brand-luxe,
@@ -63,15 +65,26 @@
   color: var(--bg-white);
 }
 
+.customer-layout-wrapper .customer-header nav {
+  margin-left: 2rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
 .customer-layout-wrapper .customer-nav-link {
   color: var(--text-primary);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   transition: all 0.2s ease;
   position: relative;
   padding: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .customer-layout-wrapper .customer-nav-link:hover,
@@ -127,6 +140,7 @@
   cursor: pointer;
   outline: none;
   padding-right: 4px;
+  line-height: 1;
 }
 
 .customer-layout-wrapper .customer-btn-primary {
