@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { useSalonStore } from '../../store';
-import { Plus, Edit2, Trash2, X, Check, Loader2, Search, Filter } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Check, Loader2, Search, Filter, User, Scissors, FileText } from 'lucide-react';
 import { getAllEmployees, createEmployee, updateEmployeeApi, deleteEmployeeApi } from '../../api/employeeApi';
 import { getAllServices } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminEmployees.css';
@@ -196,23 +197,23 @@ export const AdminEmployees = () => {
                         {emp.name.charAt(0)}
                       </div>
                       <div>
-                        <div className="fw-bold text-dark">{emp.name}</div>
+                        <div className="fw-bold text-dark"><AutoTranslate text={emp.name} i18nKey={`admin.employees.stylistNames.${emp.name.trim()}`} /></div>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="small fw-medium text-dark">{emp.role}</div>
+                    <div className="small fw-medium text-dark"><AutoTranslate text={emp.role} /></div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="admin-employees-skills-text">
-                      {emp.skills || t('admin.employees.generalSkills')}
+                      <AutoTranslate text={emp.skills || t('admin.employees.generalSkills')} />
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="d-flex flex-wrap gap-1">
                       {emp.services.slice(0, 2).map(s => (
                         <span key={s.id} className="admin-employees-service-tag">
-                          {s.name}
+                          <AutoTranslate text={s.name} i18nKey={`services.items.${s.name}`} />
                         </span>
                       ))}
                       {emp.services.length > 2 && (
@@ -269,39 +270,51 @@ export const AdminEmployees = () => {
               />
             </div>
             <form onSubmit={handleSubmit} className="admin-employees-modal-body">
-              <div className="row g-3 mb-3">
-                <div className="col-md-6">
-                  <label className="admin-employees-form-label">{t('admin.employees.fullName')}</label>
-                  <input 
-                    type="text" required 
-                    value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                    className="form-control admin-employees-input"
-                    placeholder={t('admin.employees.namePlaceholder')}
-                  />
+              <div className="admin-employees-form-section">
+                <span className="admin-employees-section-title">
+                  <User size={14} /> {t('admin.employees.professionalDetails')}
+                </span>
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label className="admin-employees-form-label">{t('admin.employees.fullName')}</label>
+                    <input 
+                      type="text" required 
+                      value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
+                      className="form-control admin-employees-input"
+                      placeholder={t('admin.employees.namePlaceholder')}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="admin-employees-form-label">{t('admin.employees.role')}</label>
+                    <input 
+                      type="text" required 
+                      value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
+                      className="form-control admin-employees-input"
+                      placeholder={t('admin.employees.rolePlaceholder')}
+                    />
+                  </div>
                 </div>
-                <div className="col-md-6">
-                  <label className="admin-employees-form-label">{t('admin.employees.role')}</label>
-                  <input 
-                    type="text" required 
-                    value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}
+              </div>
+
+              <div className="admin-employees-form-section">
+                <span className="admin-employees-section-title">
+                  <FileText size={14} /> {t('admin.employees.experienceSkills')}
+                </span>
+                <div className="mb-0">
+                  <label className="admin-employees-form-label">{t('admin.employees.skills')}</label>
+                  <textarea 
+                    rows="2"
+                    value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})}
                     className="form-control admin-employees-input"
-                    placeholder={t('admin.employees.rolePlaceholder')}
+                    placeholder={t('admin.employees.skillsPlaceholder')}
                   />
                 </div>
               </div>
 
-              <div className="mb-3">
-                <label className="admin-employees-form-label">{t('admin.employees.skills')}</label>
-                <textarea 
-                  rows="2"
-                  value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})}
-                  className="form-control admin-employees-input"
-                  placeholder={t('admin.employees.skillsPlaceholder')}
-                />
-              </div>
-
-              <div className="mb-4">
-                <label className="admin-employees-form-label d-block mb-2">{t('admin.employees.assignServices')}</label>
+              <div className="admin-employees-form-section">
+                <span className="admin-employees-section-title">
+                  <Scissors size={14} /> {t('admin.employees.assignedServices')}
+                </span>
                 <div className="admin-employees-services-grid">
                   <div className="row g-2">
                     {services.map(service => (
@@ -310,7 +323,9 @@ export const AdminEmployees = () => {
                           className={`admin-employees-service-item ${formData.serviceIds.includes(service.id) ? 'active' : ''}`}
                           onClick={() => toggleService(service.id)}
                         >
-                          <span className="name">{service.name}</span>
+                          <span className="name">
+                            <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                          </span>
                           {formData.serviceIds.includes(service.id) && (
                             <Check size={14} className="icon" />
                           )}

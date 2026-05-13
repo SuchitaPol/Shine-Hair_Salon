@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import '@/styles/pages/customer/MyBookings.css';
 
 const containerVariants = {
@@ -225,7 +226,7 @@ export const MyBookings = () => {
                             <div className="col-md-7 my-bookings-card-left">
                               <div className="d-flex align-items-start gap-3">
                                 <div className="my-bookings-date-box">
-                                  <span className="month">{format(date, 'MMM')}</span>
+                                  <span className="month">{t(`common.monthsShort.${format(date, 'MMM').toLowerCase()}`)}</span>
                                   <span className="day">{format(date, 'dd')}</span>
                                 </div>
                                 <div className="flex-grow-1">
@@ -234,27 +235,39 @@ export const MyBookings = () => {
                                       {status.icon} {status.label}
                                     </span>
                                     <span className="badge my-bookings-branch-badge">
-                                      {booking.branch}
+                                      {booking.branch === 'Both' 
+                                        ? t('common.unisex') 
+                                        : booking.branch === 'Men' 
+                                          ? t('common.men') 
+                                          : booking.branch === 'Women' 
+                                            ? t('common.women') 
+                                            : booking.branch}
                                     </span>
                                   </div>
-                                  <h4 className="fw-bold text-dark mb-1 h6 uppercase">{format(date, 'EEEE, MMM dd, yyyy')}</h4>
+                                  <h4 className="fw-bold text-dark mb-1 h6 uppercase">
+                                    {t(`common.days.${format(date, 'eeee').toLowerCase()}`)}, {t(`common.months.${format(date, 'MMMM').toLowerCase()}`)} {format(date, 'dd, yyyy')}
+                                  </h4>
                                   <p className="text-muted mb-2 d-flex align-items-center gap-2 small fw-bold">
                                     <Clock size={12} className="my-bookings-accent" /> {booking.timeSlot}
+                                    <span className="mx-1 text-muted opacity-25">|</span>
+                                    <User size={12} className="my-bookings-accent" /> 
+                                    {booking.employee?.name ? (
+                                      <AutoTranslate text={booking.employee.name} i18nKey={`admin.employees.stylistNames.${booking.employee.name.trim()}`} />
+                                    ) : t('common.anyAvailableMaster')}
                                   </p>
 
                                   {booking.status.toUpperCase() === 'DELAYED' && (
                                     <div className="alert alert-danger py-2 px-3 x-small d-flex align-items-center gap-2 mb-2 border-0">
                                       <AlertCircle size={12} />
                                       <span>
-                                        <strong>{t('myBookings.status.delayLabel')}</strong> Delayed by <strong>{booking.delayMinutes} {t('common.mins')}</strong>.
-                                      </span>
-                                    </div>
+                                        <strong>{t('myBookings.status.delayLabel')}</strong> {t('myBookings.status.delayedBy')} <strong>{booking.delayMinutes} {t('common.mins')}</strong>.
+                                      </span>                                    </div>
                                   )}
 
                                   <div className="d-flex flex-wrap gap-1 mt-1">
                                     {booking.services?.map(service => (
                                       <span key={service.id} className="my-bookings-service-tag">
-                                        <Scissors size={10} /> {t(`services.items.${service.name}`, service.name)}
+                                        <Scissors size={10} /> <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
                                       </span>
                                     ))}
                                   </div>

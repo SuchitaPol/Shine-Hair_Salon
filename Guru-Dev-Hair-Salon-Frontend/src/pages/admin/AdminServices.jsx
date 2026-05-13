@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { useSalonStore } from '../../store';
 import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, MapPin, AlertCircle } from 'lucide-react';
 import { getAllServices, createService, updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
@@ -262,10 +263,18 @@ export const AdminServices = () => {
                 </tr>
               ) : paginatedServices.map(service => (
                 <tr key={service.id}>
-                  <td className="px-4 py-3 fw-bold text-dark">{t(`services.items.${service.name}`, service.name)}</td>
+                  <td className="px-4 py-3 fw-bold text-dark">
+                    <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`badge admin-services-badge ${service.branch.toUpperCase()}`}>
-                      {service.branch === 'Both' ? t('common.unisex') : service.branch}
+                      {service.branch === 'Both' 
+                        ? t('common.unisex') 
+                        : service.branch === 'Men' 
+                          ? t('common.men') 
+                          : service.branch === 'Women' 
+                            ? t('common.women') 
+                            : service.branch}
                     </span>
                   </td>
                   <td className="px-4 py-3 small text-muted">{service.duration}</td>

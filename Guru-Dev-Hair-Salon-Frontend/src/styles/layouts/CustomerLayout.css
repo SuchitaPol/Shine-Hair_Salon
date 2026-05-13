@@ -32,6 +32,13 @@
   height: 100%;
   width: auto;
   object-fit: contain;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  cursor: pointer;
+}
+
+.customer-layout-wrapper .customer-logo-img:hover {
+  transform: scale(1.15) translateY(-2px);
+  filter: brightness(1.1) drop-shadow(0 4px 6px rgba(0,0,0,0.1));
 }
 
 .customer-layout-wrapper .footer-logo {

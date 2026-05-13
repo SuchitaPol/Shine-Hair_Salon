@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { fetchDashboardData } from '../../api/dashboardApi';
 import { Calendar, Users, IndianRupee, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -174,12 +175,21 @@ export const AdminDashboard = () => {
                         </div>
                         <div className="flex-grow-1">
                           <div className="d-flex align-items-center justify-content-between">
-                            <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
+                            <h4 className="small fw-bold text-dark mb-0">
+                              <AutoTranslate text={app.customerName} />
+                            </h4>
                             {app.status === 'DELAYED' && (
                               <span className="badge bg-danger text-white x-small">{t('myBookings.status.delayed').toUpperCase()}</span>
                             )}
                           </div>
-                          <p className="admin-schedule-meta">{serviceNames} • {app.branch}'s</p>
+                          <p className="admin-schedule-meta">
+                            {app.services?.map((s, idx) => (
+                              <React.Fragment key={s.id}>
+                                <AutoTranslate text={s.name} i18nKey={`services.items.${s.name}`} />
+                                {idx < app.services.length - 1 ? ' + ' : ''}
+                              </React.Fragment>
+                            )) || t('common.services')} • {app.branch}'s
+                          </p>
                         </div>
                       </div>
                     )

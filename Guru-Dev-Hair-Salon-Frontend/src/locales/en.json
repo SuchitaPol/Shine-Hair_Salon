@@ -13,6 +13,8 @@
     "tryAgain": "Try Again",
     "mins": "mins",
     "unisex": "Unisex",
+    "men": "Men",
+    "women": "Women",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "anyAvailableMaster": "Any Available Master",
@@ -40,6 +42,34 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "monthsShort": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
     }
   },
   "home": {
@@ -107,6 +137,7 @@
     "afternoon": "AFTERNOON"
   },
   "services": {
+    "servicesTag": "SERVICES",
     "listTitle1": "SERVICE",
     "listTitle2": "LIST",
     "heroText": "Browse our hair and grooming services. We provide high-quality styling and care for all our clients.",
@@ -170,6 +201,10 @@
     "eveningSession": "Evening Session",
     "afternoonSession": "Afternoon Session",
     "sendMessage": "SEND US A MESSAGE",
+    "addressMen": "78 High Street, Downtown District",
+    "addressWomen": "ROYAL PLAZA LUXURY WING",
+    "downtownSalon": "DOWNTOWN SALON",
+    "royalPlazaSalon": "ROYAL PLAZA SALON",
     "formLead": "Fill out the form below and we will get back to you soon.",
     "yourName": "YOUR NAME",
     "emailAddress": "EMAIL ADDRESS",
@@ -214,7 +249,8 @@
       "completed": "Completed",
       "rejected": "Rejected",
       "cancelled": "Cancelled",
-      "delayLabel": "DELAY:"
+      "delayLabel": "DELAY:",
+      "delayedBy": "Delayed by"
     }
   },
   "booking": {
@@ -379,6 +415,13 @@
       "serviceResultPhoto": "Service Result Photo",
       "recordDelay": "Record Delay: {{count}} Minutes",
       "rejectedCancelled": "Rejected/Cancelled",
+      "today": "Today",
+      "previous": "Back",
+      "next": "Next",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day",
+      "showMore": "+{{count}} more",
       "toast": {
         "confirmed": "Appointment Confirmed! Confirmation notification triggered.",
         "rejected": "Appointment Rejected.",
@@ -395,6 +438,8 @@
       "title": "Employees Management",
       "subtitle": "Manage salon professionals, roles, and assigned services.",
       "addEmployee": "Add Employee",
+      "professionalDetails": "Professional Details",
+      "experienceSkills": "Experience & Skills",
       "searchPlaceholder": "Search by name or role...",
       "professional": "Professional",
       "role": "Role",
@@ -414,6 +459,10 @@
       "skillsPlaceholder": "e.g. Haircut, Coloring...",
       "assignServices": "Assign Services",
       "saveChanges": "Save Changes",
+      "stylistNames": {
+        "Orry": "Orry",
+        "Selena": "Selena"
+      },
       "toast": {
         "fetchFailed": "Connection to backend failed",
         "updated": "Employee updated successfully",
@@ -510,10 +559,15 @@
       "title": "Advertisements Management",
       "subtitle": "Manage promotional banners and files shown on the home page.",
       "newAd": "New Advertisement",
+      "promoDetails": "Promotion Details",
+      "mediaConfig": "Media Configuration",
+      "scheduling": "Scheduling",
       "active": "Active",
       "inactive": "Inactive",
       "youtubeVideo": "YouTube Video",
       "instagramPost": "Instagram Post",
+      "youtubeUrl": "YouTube Video URL",
+      "instagramUrl": "Instagram URL",
       "noMedia": "No Media attached",
       "expired": "Expired",
       "noAds": "No advertisements running. Add one to promote offers on the homepage.",

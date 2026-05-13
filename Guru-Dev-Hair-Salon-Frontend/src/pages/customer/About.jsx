@@ -91,20 +91,23 @@ export const About = () => {
           </div>
           <div className="col-lg-6">
             <motion.div 
-              className="about-image-container rounded"
-              initial={{ opacity: 0, scale: 0.98 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              className="about-image-wrapper"
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.8 }}
             >
-              <img 
-                src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=800" 
-                alt="Master Technician" 
-                className="about-main-img"
-              />
-              <div className="about-exp-badge p-3">
-                <span className="h3 fw-black mb-0">10+</span>
-                <span className="small d-block fw-bold">{t('about.years')}</span>
+              <div className="about-image-decoration"></div>
+              <div className="about-image-container">
+                <img 
+                  src="/store image 1 clear.png" 
+                  alt="GURUDEV Studio Interior" 
+                  className="about-main-img"
+                />
+              </div>
+              <div className="about-exp-badge p-4">
+                <span className="h3 fw-black mb-1 d-block">10+</span>
+                <span className="small d-block fw-bold text-uppercase letter-spacing-1">{t('about.years')}</span>
               </div>
             </motion.div>
           </div>

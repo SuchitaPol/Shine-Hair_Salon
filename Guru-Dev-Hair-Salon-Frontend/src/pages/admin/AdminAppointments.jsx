@@ -12,6 +12,7 @@ import { getAllServices } from '../../api/salonServiceApi';
 import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
 import { getAllRegularSchedules } from '../../api/scheduleApi';
 import { API_BASE_URL } from '../../api/axiosConfig';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 
 
 const locales = {
@@ -121,6 +122,13 @@ export const AdminAppointments = () => {
     fetchData();
   }, [setServices, setAppointments]);
 
+
+  // Get current locale for date-fns
+  const dateLocale = useMemo(() => {
+    if (i18n.language === 'hi') return hi;
+    if (i18n.language === 'mr') return hi; // Fallback to hi for mr
+    return enUS;
+  }, [i18n.language]);
 
   // Convert string times to actual Date objects for the calendar
   const events = useMemo(() => {
@@ -385,6 +393,19 @@ export const AdminAppointments = () => {
             min={calendarBounds.min}
             max={calendarBounds.max}
             culture={i18n.language}
+            messages={{
+              today: t('admin.appointments.today'),
+              previous: t('admin.appointments.previous'),
+              next: t('admin.appointments.next'),
+              month: t('admin.appointments.month'),
+              week: t('admin.appointments.week'),
+              day: t('admin.appointments.day'),
+              agenda: t('admin.layout.reports'),
+              date: t('admin.appointments.date'),
+              time: t('admin.appointments.timeSlot'),
+              event: t('admin.appointments.title'),
+              noEventsInRange: t('admin.dashboard.noAppointments')
+            }}
             popup
           />
         )}
@@ -431,7 +452,7 @@ export const AdminAppointments = () => {
                           <span className="x-small text-muted uppercase fw-bold">{t('admin.appointments.date')}</span>
                         </div>
                         <p className="fw-bold text-dark mb-0">
-                          {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMM do, yyyy')}
+                          {format(parse(selectedEvent.appointmentDate || selectedEvent.date, 'yyyy-MM-dd', new Date()), 'MMM do, yyyy', { locale: dateLocale })}
                         </p>
                       </div>
                       <div className="col-6">
@@ -470,7 +491,7 @@ export const AdminAppointments = () => {
                                    <User size={12} className="text-success" />
                                  </div>
                                  <p className="small fw-bold text-dark mb-0">
-                                   {selectedEvent.employee.name}
+                                   <AutoTranslate text={selectedEvent.employee.name} i18nKey={`admin.employees.stylistNames.${selectedEvent.employee.name.trim()}`} />
                                  </p>
                                </div>
                              )}

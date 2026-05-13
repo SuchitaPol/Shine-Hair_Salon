@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, User, Phone, Calendar, Clock, Scissors, CreditCard, ChevronRight, Loader2, Image as ImageIcon, History as HistoryIcon } from 'lucide-react';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { getAppointmentsByPhone } from '../../api/appointmentApi';
 import { format, parse } from 'date-fns';
 import { toast } from 'sonner';
@@ -107,7 +108,9 @@ export const AdminCustomerHistory = () => {
                 <User size={32} />
               </div>
               <div>
-                <h3 className="h5 fw-bold text-dark mb-1">{history[0].customerName}</h3>
+                <h3 className="h5 fw-bold text-dark mb-1">
+                  <AutoTranslate text={history[0].customerName} />
+                </h3>
                 <div className="d-flex gap-3">
                   <span className="small text-muted d-flex align-items-center gap-1">
                     <Phone size={14} /> {history[0].phoneNumber}
@@ -129,7 +132,7 @@ export const AdminCustomerHistory = () => {
                   <div className="col-md-3 bg-light border-end p-4 text-center d-flex flex-column justify-content-center align-items-center">
                     <div className="bg-white shadow-sm p-2 rounded-3 mb-3 w-100">
                       <p className="x-small text-muted uppercase fw-black letter-spacing-1 mb-1">
-                        {format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'MMM')}
+                        {t(`common.monthsShort.${format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'MMM').toLowerCase()}`)}
                       </p>
                       <p className="h3 fw-black text-dark mb-0">
                         {format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'dd')}
@@ -151,7 +154,7 @@ export const AdminCustomerHistory = () => {
                           <Clock size={16} className="text-muted" />
                           <span className="fw-bold text-dark">{booking.timeSlot}</span>
                           <span className="mx-2 text-muted opacity-25">|</span>
-                          <span className="small text-muted">{booking.branch}'s Salon</span>
+                          <span className="small text-muted">{t(`admin.services.${booking.branch.toLowerCase()}sSalon`, `${booking.branch}'s Salon`)}</span>
                         </div>
                         <div className="d-flex flex-wrap gap-2">
                           {booking.services?.map((s, idx) => (
@@ -177,7 +180,11 @@ export const AdminCustomerHistory = () => {
                           </div>
                           <div>
                             <p className="x-small text-muted uppercase fw-bold mb-0">{t('admin.customerHistory.assignedStylist')}</p>
-                            <p className="small fw-bold text-dark mb-0">{booking.employee?.name || t('admin.reports.notAssigned')}</p>
+                            <p className="small fw-bold text-dark mb-0">
+                              {booking.employee?.name ? (
+                                <AutoTranslate text={booking.employee.name} i18nKey={`admin.employees.stylistNames.${booking.employee.name.trim()}`} />
+                              ) : t('admin.reports.notAssigned')}
+                            </p>
                           </div>
                         </div>
                       </div>

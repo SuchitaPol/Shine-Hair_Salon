@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 import { useSalonStore } from '../../store';
 import { AdMediaRenderer } from '../../components/common/AdMediaRenderer';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { useTranslation } from 'react-i18next';
 import {
   Scissors,
@@ -352,13 +353,26 @@ export const Home = () => {
             {services.slice(0, 3).map((service) => (
               <div className="col-lg-4" key={service.id}>
                 <motion.div className="home-service-card" variants={itemVariants}>
-                  <span className="home-service-category">{service.branch === 'Both' ? 'Unisex' : service.branch}</span>
+                  <span className="home-service-category">
+                    {service.branch === 'Both' 
+                      ? t('common.unisex') 
+                      : service.branch === 'Men' 
+                        ? t('common.men') 
+                        : service.branch === 'Women' 
+                          ? t('common.women') 
+                          : service.branch}
+                  </span>
                   <div className="d-flex justify-content-between align-items-start mb-3">
-                    <h3 className="home-service-name mb-0">{t(`services.items.${service.name}`, service.name)}</h3>
+                    <h3 className="home-service-name mb-0">
+                      <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                    </h3>
                     <div className="text-red"><Scissors size={20} /></div>
                   </div>
                   <p className="home-service-short-desc mb-3">
-                    {t(`services.descriptions.${service.name}`, t('services.descriptions.default'))}
+                    <AutoTranslate 
+                      text={service.description || "Premium styling and care for a perfect professional look."} 
+                      i18nKey={`services.descriptions.${service.name}`} 
+                    />
                   </p>
                   <div className="home-service-meta">
                     <span className="home-service-price">₹{service.price}</span>

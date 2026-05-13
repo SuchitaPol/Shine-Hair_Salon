@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useSalonStore } from '../../store';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { Clock, Loader2, X, Scissors, Sparkles, ChevronRight, Star, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -118,7 +119,9 @@ export const Services = () => {
                       className="services-menu-item"
                     >
                       <div className="d-flex justify-content-between align-items-baseline mb-1">
-                        <h4 className="service-name-about">{t(`services.items.${service.name}`, service.name)}</h4>
+                        <h4 className="service-name-about">
+                          <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                        </h4>
                         <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>
@@ -149,7 +152,9 @@ export const Services = () => {
                       className="services-menu-item"
                     >
                       <div className="d-flex justify-content-between align-items-baseline mb-1">
-                        <h4 className="service-name-about">{t(`services.items.${service.name}`, service.name)}</h4>
+                        <h4 className="service-name-about">
+                          <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                        </h4>
                         <div className="service-line-connector"></div>
                         <span className="service-price-about">₹{service.price}</span>
                       </div>

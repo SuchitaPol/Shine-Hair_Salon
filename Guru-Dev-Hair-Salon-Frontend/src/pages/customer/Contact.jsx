@@ -90,7 +90,17 @@ export const Contact = () => {
                   </div>
                   <div>
                     <h4 className="contact-info-label-small">{t('contact.address')}</h4>
-                    <p className="mb-0 text-dark fw-bold">78 High Street, Downtown District</p>
+                    <p className="mb-0 text-dark fw-bold">{t('contact.addressMen')}</p>
+                  </div>
+                </div>
+
+                <div className="d-flex align-items-start gap-3">
+                  <div className="contact-icon-box-small">
+                    <MapPin size={20} />
+                  </div>
+                  <div>
+                    <h4 className="contact-info-label-small">{t('contact.address')} (Women)</h4>
+                    <p className="mb-0 text-dark fw-bold">{t('contact.addressWomen')}</p>
                   </div>
                 </div>
 
@@ -174,8 +184,8 @@ export const Contact = () => {
                   <div className="col-md-6">
                     <label className="contact-form-label-simple">{t('contact.selectSalon')}</label>
                     <select className="form-select contact-input-premium">
-                      <option>DOWNTOWN SALON</option>
-                      <option>ROYAL PLAZA SALON</option>
+                      <option>{t('contact.downtownSalon')}</option>
+                      <option>{t('contact.royalPlazaSalon')}</option>
                     </select>
                   </div>
                 </div>

@@ -279,7 +279,7 @@ export const AdminAdvertisements = () => {
                     <div className="row g-2">
                       {[
                         { id: 'IMAGE', icon: <ImageIcon size={16} />, label: t('admin.ads.promoImage') },
-                        { id: 'YOUTUBE', icon: <Video size={16} />, label: 'YouTube' },
+                        { id: 'YOUTUBE', icon: <Video size={16} />, label: t('admin.ads.youtubeVideo') },
                         { id: 'INSTAGRAM', icon: <Instagram size={16} />, label: t('admin.ads.igPostReel') }
                       ].map(type => (
                         <div key={type.id} className="col-4">
@@ -319,7 +319,7 @@ export const AdminAdvertisements = () => {
                   ) : (
                     <div className="mb-0">
                       <label className="admin-ads-form-label">
-                        {formData.adType === 'YOUTUBE' ? 'YouTube Video URL' : 'Instagram URL'}
+                        {formData.adType === 'YOUTUBE' ? t('admin.ads.youtubeUrl') : t('admin.ads.instagramUrl')}
                       </label>
                       <div className="admin-ads-input-group">
                         <div className="admin-ads-input-icon">

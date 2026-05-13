@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Filter, Calendar, Search } from 'lucide-react';
 import { useSalonStore } from '../../store';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import '../../styles/pages/admin/AdminReports.css';
 import { getAllAppointments } from '../../api/appointmentApi';
 import { format, isWithinInterval, parseISO, startOfDay, endOfDay } from 'date-fns';
@@ -202,7 +203,11 @@ export const AdminReports = () => {
                       <div className="bg-light rounded-circle p-1" style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <span className="small fw-bold">{app.employee?.name?.charAt(0) || 'N'}</span>
                       </div>
-                      <span className="fw-medium">{app.employee?.name || t('admin.reports.notAssigned')}</span>
+                      <span className="fw-medium">
+                        {app.employee?.name ? (
+                          <AutoTranslate text={app.employee.name} i18nKey={`admin.employees.stylistNames.${app.employee.name.trim()}`} />
+                        ) : t('admin.reports.notAssigned')}
+                      </span>
                     </div>
                   </td>
                   <td>

@@ -22,6 +22,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllEmployees } from '../../api/employeeApi';
@@ -439,14 +440,16 @@ export const Booking = () => {
                         <div className="col-6 success-detail-item">
                           <div className="success-detail-label">{t('booking.success.detailSchedule')}</div>
                           <div className="success-detail-value">
-                            {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM')} @ <span className="text-red">{selectedTimeSlot}</span>
+                            {format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd')} {t(`common.monthsShort.${format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM').toLowerCase()}`)} @ <span className="text-red">{selectedTimeSlot}</span>
                           </div>
                         </div>
                         <div className="col-12 success-detail-item">
                           <div className="success-detail-label">{t('booking.success.detailServices')}</div>
                           <div className="d-flex flex-wrap gap-2 mt-2">
                             {selectedServices.map(s => (
-                              <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black x-small letter-spacing-1">{t(`services.items.${s.name}`, s.name)}</span>
+                              <span key={s.id} className="badge bg-dark text-white px-3 py-2 uppercase fw-black x-small letter-spacing-1">
+                                <AutoTranslate text={s.name} i18nKey={`services.items.${s.name}`} />
+                              </span>
                             ))}
                           </div>
                         </div>
@@ -456,7 +459,9 @@ export const Booking = () => {
                             <div className="success-detail-value">
                               {(() => {
                                 const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                return emp ? emp.name : t('common.anyAvailableMaster');
+                                return emp ? (
+                                  <AutoTranslate text={emp.name} i18nKey={`admin.employees.stylistNames.${emp.name.trim()}`} />
+                                ) : t('common.anyAvailableMaster');
                               })()}
                             </div>
                           </div>
@@ -688,7 +693,9 @@ export const Booking = () => {
                                     )}
                                   </motion.div>
                                   <div>
-                                    <h4 className="fw-black h6 mb-1 uppercase">{t(`services.items.${service.name}`, service.name)}</h4>
+                                    <h4 className="fw-black h6 mb-1 uppercase">
+                                      <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                                    </h4>
                                     <div className="text-muted small d-flex align-items-center gap-2 font-weight-bold">
                                       <Clock size={12} className="text-danger" /> {service.duration} {t('common.mins')}
                                     </div>
@@ -724,7 +731,11 @@ export const Booking = () => {
                                 {selectedEmployeeId
                                   ? (() => {
                                     const emp = branchEmployees.find(e => e.id.toString() === selectedEmployeeId);
-                                    return emp ? `${emp.name} — ${emp.role}` : t('common.choosePreferred');
+                                    return emp ? (
+                                      <>
+                                        <AutoTranslate text={emp.name} i18nKey={`admin.employees.stylistNames.${emp.name.trim()}`} /> — <AutoTranslate text={emp.role} />
+                                      </>
+                                    ) : t('common.choosePreferred');
                                   })()
                                   : t('common.choosePreferred')}
                               </div>
@@ -781,8 +792,12 @@ export const Booking = () => {
                                         {emp.name.charAt(0)}
                                       </div>
                                       <div className="booking-employee-option-info">
-                                        <span className="booking-employee-option-name uppercase fw-black">{emp.name}</span>
-                                        <span className="booking-employee-option-role uppercase small opacity-70">{emp.role}</span>
+                                        <span className="booking-employee-option-name uppercase fw-black">
+                                          <AutoTranslate text={emp.name} i18nKey={`admin.employees.stylistNames.${emp.name.trim()}`} />
+                                        </span>
+                                        <span className="booking-employee-option-role uppercase small opacity-70">
+                                          <AutoTranslate text={emp.role} />
+                                        </span>
                                       </div>
                                       {selectedEmployeeId === emp.id.toString() && <CheckCircle2 size={20} className="text-danger" strokeWidth={3} />}
                                     </button>
@@ -855,8 +870,8 @@ export const Booking = () => {
                               >
                                 <div className="d-flex align-items-center justify-content-center gap-1 w-100">
                                   <span className="fw-black mb-0" style={{ fontSize: '0.8rem' }}>{format(d, 'dd')}</span>
-                                  <span className={`uppercase fw-black ${isActive ? 'text-white' : 'text-muted'}`} style={{ fontSize: '0.5rem' }}>{format(d, 'EEE')}</span>
-                                  <span className={`uppercase fw-bold ${isActive ? 'text-white' : 'text-muted'}`} style={{ fontSize: '0.5rem' }}>{format(d, 'MMM')}</span>
+                                  <span className={`uppercase fw-black ${isActive ? 'text-white' : 'text-muted'}`} style={{ fontSize: '0.5rem' }}>{t(`common.days.${format(d, 'eeee').toLowerCase()}`).substring(0, 3)}</span>
+                                  <span className={`uppercase fw-bold ${isActive ? 'text-white' : 'text-muted'}`} style={{ fontSize: '0.5rem' }}>{t(`common.monthsShort.${format(d, 'MMM').toLowerCase()}`)}</span>
                                 </div>
                               </div>
                             );
@@ -1050,7 +1065,7 @@ export const Booking = () => {
 
                             <div className="d-flex justify-content-between align-items-center py-1 border-bottom border-dark border-opacity-5">
                               <span className="text-muted" style={{ fontSize: '0.6rem', fontWeight: '700' }}>{t('booking.step5.schedule')}</span>
-                              <span className="fw-black x-small uppercase">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd MMM')} @ {selectedTimeSlot}</span>
+                              <span className="fw-black x-small uppercase">{format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'dd')} {t(`common.monthsShort.${format(parse(selectedDate, 'yyyy-MM-dd', new Date()), 'MMM').toLowerCase()}`)} @ {selectedTimeSlot}</span>
                             </div>
 
                             <div className="py-1 border-bottom border-dark border-opacity-5">

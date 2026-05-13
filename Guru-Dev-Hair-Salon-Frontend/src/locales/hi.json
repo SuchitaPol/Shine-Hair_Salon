@@ -13,6 +13,8 @@
     "tryAgain": "फिर से कोशिश करें",
     "mins": "मिनट",
     "unisex": "यूनिसेक्स",
+    "men": "पुरुष",
+    "women": "महिला",
     "cancel": "रद्द करें",
     "confirm": "पुष्टि करें",
     "anyAvailableMaster": "कोई भी उपलब्ध मास्टर",
@@ -40,6 +42,34 @@
       "fri": "शुक्र",
       "sat": "शनि",
       "sun": "रवि"
+    },
+    "months": {
+      "january": "जनवरी",
+      "february": "फ़रवरी",
+      "march": "मार्च",
+      "april": "अप्रैल",
+      "may": "मई",
+      "june": "जून",
+      "july": "जुलाई",
+      "august": "अगस्त",
+      "september": "सितंबर",
+      "october": "अक्टूबर",
+      "november": "नवंबर",
+      "december": "दिसंबर"
+    },
+    "monthsShort": {
+      "jan": "जन",
+      "feb": "फ़र",
+      "mar": "मार्च",
+      "apr": "अप्रै",
+      "may": "मई",
+      "jun": "जून",
+      "jul": "जुला",
+      "aug": "अग",
+      "sep": "सित",
+      "oct": "अक्टू",
+      "nov": "नवं",
+      "dec": "दिस"
     }
   },
   "home": {
@@ -107,6 +137,7 @@
     "afternoon": "दोपहर"
   },
   "services": {
+    "servicesTag": "सेवाएं",
     "listTitle1": "सेवा",
     "listTitle2": "सूची",
     "heroText": "हमारी बालों और ग्रूमिंग सेवाओं को ब्राउज़ करें। हम अपने सभी ग्राहकों के लिए उच्च गुणवत्ता वाली स्टाइलिंग और देखभाल प्रदान करते हैं।",
@@ -170,6 +201,10 @@
     "eveningSession": "शाम का सत्र",
     "afternoonSession": "दोपहर का सत्र",
     "sendMessage": "हमें संदेश भेजें",
+    "addressMen": "78 हाई स्ट्रीट, डाउनटाउन डिस्ट्रिक्ट",
+    "addressWomen": "रॉयल प्लाजा लग्जरी विंग",
+    "downtownSalon": "डाउनटाउन सैलून",
+    "royalPlazaSalon": "रॉयल प्लाजा सैलून",
     "formLead": "नीचे दिया गया फॉर्म भरें और हम जल्द ही आपसे संपर्क करेंगे।",
     "yourName": "आपका नाम",
     "emailAddress": "ईमेल पता",
@@ -214,7 +249,8 @@
       "completed": "पूरा हुआ",
       "rejected": "अस्वीकृत",
       "cancelled": "रद्द",
-      "delayLabel": "देरी:"
+      "delayLabel": "देरी:",
+      "delayedBy": "की देरी"
     }
   },
   "booking": {
@@ -378,7 +414,14 @@
       "finalizeAppt": "नियुक्ति को अंतिम रूप दें",
       "serviceResultPhoto": "सेवा परिणाम फोटो",
       "recordDelay": "देरी रिकॉर्ड करें: {{count}} मिनट",
-      "rejectedCancelled": "अस्वीकार/रद्द",
+      "rejectedCancelled": "अस्वीकृत/रद्द",
+      "today": "आज",
+      "previous": "पीछे",
+      "next": "अगला",
+      "month": "महीना",
+      "week": "सप्ताह",
+      "day": "दिन",
+      "showMore": "+{{count}} और",
       "toast": {
         "confirmed": "नियुक्ति की पुष्टि हो गई! अधिसूचना भेज दी गई।",
         "rejected": "नियुक्ति अस्वीकार कर दी गई।",
@@ -395,6 +438,8 @@
       "title": "कर्मचारी प्रबंधन",
       "subtitle": "सैलून पेशेवरों, भूमिकाओं और सौंपी गई सेवाओं को प्रबंधित करें।",
       "addEmployee": "कर्मचारी जोड़ें",
+      "professionalDetails": "पेशेवर विवरण",
+      "experienceSkills": "अनुभव और कौशल",
       "searchPlaceholder": "नाम या भूमिका से खोजें...",
       "professional": "पेशेवर",
       "role": "भूमिका",
@@ -414,6 +459,10 @@
       "skillsPlaceholder": "जैसे: हेयरकट, कलरिंग...",
       "assignServices": "सेवाएं सौंपें",
       "saveChanges": "परिवर्तन सहेजें",
+      "stylistNames": {
+        "Orry": "ओरी",
+        "Selena": "सेलेना"
+      },
       "toast": {
         "fetchFailed": "बैकएंड से कनेक्शन विफल रहा",
         "updated": "कर्मचारी सफलतापूर्वक अपडेट किया गया",
@@ -510,10 +559,15 @@
       "title": "विज्ञापन प्रबंधन",
       "subtitle": "होम पेज पर दिखाए गए प्रचार बैनर और फाइलों को प्रबंधित करें।",
       "newAd": "नया विज्ञापन",
+      "promoDetails": "प्रचार विवरण",
+      "mediaConfig": "मीडिया कॉन्फ़िगरेशन",
+      "scheduling": "शेड्यूलिंग",
       "active": "सक्रिय",
       "inactive": "निष्क्रिय",
       "youtubeVideo": "यूट्यूब वीडियो",
       "instagramPost": "इंस्टाग्राम पोस्ट",
+      "youtubeUrl": "यूट्यूब वीडियो URL",
+      "instagramUrl": "इंस्टाग्राम URL",
       "noMedia": "कोई मीडिया संलग्न नहीं है",
       "expired": "समाप्त",
       "noAds": "कोई विज्ञापन नहीं चल रहा है। होमपेज पर ऑफ़र को बढ़ावा देने के लिए एक जोड़ें।",
