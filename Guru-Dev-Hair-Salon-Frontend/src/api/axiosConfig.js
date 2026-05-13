@@ -8,6 +8,16 @@ const apiClient = axios.create({
   baseURL: `${API_BASE_URL}/api`, // Adjust if backend port changes
 });
 
+// Request interceptor to add token
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
 // Add language header to every request
 apiClient.interceptors.request.use(
   (config) => {

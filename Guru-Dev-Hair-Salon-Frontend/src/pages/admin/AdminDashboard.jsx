@@ -1,13 +1,14 @@
+import React, { useState, useEffect } from 'react';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { fetchDashboardData } from '../../api/dashboardApi';
-import { getAllAppointments } from '../../api/appointmentApi';
-import { Calendar, Users, IndianRupee, AlertCircle, TrendingUp, Trophy, Star } from 'lucide-react';
+import { Calendar, Users, IndianRupee, TrendingUp } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import '../../styles/pages/admin/AdminDashboard.css';
 
 export const AdminDashboard = () => {
+  const formatCurrency = (amount) => `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
   const { t } = useTranslation();
   const [dashboardData, setDashboardData] = useState({
     todayAppointments: 0,
@@ -17,17 +18,12 @@ export const AdminDashboard = () => {
     bookingTrend: [],
     todaysSchedule: []
   });
-  const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = async () => {
     try {
-      const [dashData, allAppts] = await Promise.all([
-        fetchDashboardData(),
-        getAllAppointments()
-      ]);
+      const dashData = await fetchDashboardData();
       setDashboardData(dashData);
-      setAppointments(allAppts);
     } catch (error) {
       console.error("Failed to load dashboard data", error);
     } finally {
@@ -43,27 +39,6 @@ export const AdminDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const topCustomers = useMemo(() => {
-    const customerMap = {};
-    appointments.forEach((app) => {
-      const phone = app.phoneNumber;
-      if (!customerMap[phone]) {
-        customerMap[phone] = {
-          name: app.customerName,
-          phone: phone,
-          totalVisits: 0,
-          totalSpent: 0
-        };
-      }
-      customerMap[phone].totalVisits += 1;
-      customerMap[phone].totalSpent += (Number(app.amountPaid) || 0);
-    });
-    
-    return Object.values(customerMap)
-      .sort((a, b) => b.totalVisits - a.totalVisits || b.totalSpent - a.totalSpent)
-      .slice(0, 5);
-  }, [appointments]);
-
   if (loading) {
     return (
       <div className="admin-dashboard-wrapper d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
@@ -75,8 +50,6 @@ export const AdminDashboard = () => {
   }
 
   const { todayAppointments, totalBookings, totalCollection, activeAdsCount, bookingTrend, todaysSchedule } = dashboardData;
-
-  const delayedAppointments = todaysSchedule.filter(app => app.status === 'DELAYED');
 
   return (
     <div className="admin-dashboard-wrapper">
@@ -133,6 +106,8 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
+                <p className="admin-kpi-label">Total Collection</p>
+                <h3 className="h2 fw-bold text-dark mb-0">{formatCurrency(totalCollection)}</h3>
                 <p className="admin-kpi-label">{t('admin.dashboard.estRevenue')}</p>
                 <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection.toLocaleString('en-IN')}</h3>
               </div>
@@ -159,7 +134,6 @@ export const AdminDashboard = () => {
       </div>
 
       <div className="row g-4 mb-4">
-        {/* Trend Chart */}
         <div className="col-lg-8">
           <div className="admin-chart-card h-100">
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
@@ -179,7 +153,6 @@ export const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Schedule */}
         <div className="col-lg-4">
           <div className="admin-schedule-card h-100">
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
@@ -193,10 +166,11 @@ export const AdminDashboard = () => {
                 </div>
               ) : (
                 <div className="d-grid gap-3">
-                  {todaysSchedule.sort((a, b) => a.timeSlot.localeCompare(b.timeSlot)).map(app => {
+                  {todaysSchedule.sort((a, b) => a.timeSlot.localeCompare(b.timeSlot)).map((app) => {
                     const parsedTime = app.timeSlot.split(' ');
                     const hourText = parsedTime[0] || '';
                     const periodText = parsedTime[1] || '';
+                    const serviceNames = app.services?.map((service) => service.name).join(' + ') || 'Service';
 
                     return (
                       <div key={app.id} className="admin-schedule-item">
@@ -213,6 +187,7 @@ export const AdminDashboard = () => {
                               <span className="badge bg-danger text-white x-small">{t('myBookings.status.delayed').toUpperCase()}</span>
                             )}
                           </div>
+                          <p className="admin-schedule-meta">{serviceNames} &bull; {app.branch}</p>
                           <p className="admin-schedule-meta">
                             {app.services?.map((s, idx) => (
                               <React.Fragment key={s.id}>
@@ -223,65 +198,10 @@ export const AdminDashboard = () => {
                           </p>
                         </div>
                       </div>
-                    )
+                    );
                   })}
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Top Customers Section */}
-      <div className="row g-4">
-        <div className="col-12">
-          <div className="admin-chart-card">
-            <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
-              <Trophy size={20} className="text-warning" /> Top 5 Frequent Customers
-            </h3>
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="bg-light">
-                  <tr>
-                    <th className="border-0 rounded-start">Rank</th>
-                    <th className="border-0">Customer</th>
-                    <th className="border-0 text-center">Total Visits</th>
-                    <th className="border-0 text-end pe-4">Total Revenue</th>
-                    <th className="border-0 text-center rounded-end">Level</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {topCustomers.map((customer, index) => (
-                    <tr key={customer.phone}>
-                      <td>
-                        <div className={`rank-badge rank-${index + 1}`}>
-                          {index + 1}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="fw-bold text-dark">{customer.name}</div>
-                        <div className="text-muted small">{customer.phone}</div>
-                      </td>
-                      <td className="text-center fw-bold">
-                        {customer.totalVisits}
-                      </td>
-                      <td className="text-end pe-4 fw-black">
-                        ₹{customer.totalSpent.toLocaleString('en-IN')}
-                      </td>
-                      <td className="text-center">
-                        <span className={`badge ${customer.totalVisits > 5 ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-info-subtle text-info border-info-subtle'} border px-3 py-2`}>
-                          {customer.totalVisits > 5 ? <><Star size={12} className="me-1" /> VIP</> : 'Regular'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                  {topCustomers.length === 0 && (
-                    <tr>
-                      <td colSpan="5" className="text-center py-5 text-muted">No customer data available yet.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
             </div>
           </div>
         </div>

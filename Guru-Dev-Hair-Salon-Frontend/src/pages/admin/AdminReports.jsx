@@ -8,10 +8,12 @@ import {
   Filter,
   Search,
   Table,
+  Trophy,
   Users,
   X,
   Download
 } from 'lucide-react';
+import { format, isWithinInterval, parseISO, startOfDay, endOfDay, startOfQuarter, endOfQuarter } from 'date-fns';
 import { useSalonStore } from '../../store';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { getAllAppointments } from '../../api/appointmentApi';
@@ -35,7 +37,7 @@ export const AdminReports = () => {
   const [dateTo, setDateTo] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [reportView, setReportView] = useState('APPOINTMENTS'); // 'APPOINTMENTS' or 'CUSTOMERS'
+  const [reportView, setReportView] = useState('APPOINTMENTS'); // 'APPOINTMENTS', 'CUSTOMERS', or 'PRIORITY'
   const [selectedServicePhoto, setSelectedServicePhoto] = useState(null);
   const navigate = useNavigate();
   const itemsPerPage = 10;
@@ -97,6 +99,7 @@ export const AdminReports = () => {
         customerMap[phone] = {
           name: app.customerName,
           phone: phone,
+          firstVisit: app.appointmentDate,
           totalVisits: 0,
           totalSpent: 0,
           lastVisit: app.appointmentDate,
@@ -106,6 +109,9 @@ export const AdminReports = () => {
       customerMap[phone].totalVisits += 1;
       customerMap[phone].totalSpent += (Number(app.amountPaid) || 0);
       customerMap[phone].appointments.push(app);
+      if (new Date(app.appointmentDate) < new Date(customerMap[phone].firstVisit)) {
+        customerMap[phone].firstVisit = app.appointmentDate;
+      }
       if (new Date(app.appointmentDate) > new Date(customerMap[phone].lastVisit)) {
         customerMap[phone].lastVisit = app.appointmentDate;
       }
@@ -113,21 +119,97 @@ export const AdminReports = () => {
     return Object.values(customerMap).sort((a, b) => b.totalSpent - a.totalSpent);
   }, [filteredAppointments]);
 
+  const priorityCustomerStats = useMemo(() => {
+    const now = new Date();
+    const quarterStart = startOfQuarter(now);
+    const quarterEnd = endOfQuarter(now);
+    
+    const customerMap = {};
+    appointments.forEach((app) => {
+      const appDate = parseISO(app.appointmentDate);
+      if (isWithinInterval(appDate, { start: quarterStart, end: quarterEnd })) {
+        const phone = app.phoneNumber;
+        if (!customerMap[phone]) {
+          customerMap[phone] = {
+            name: app.customerName,
+            phone: phone,
+            visitsInQuarter: 0,
+            totalSpentInQuarter: 0,
+            servicesUtilized: new Set(),
+            appointments: []
+          };
+        }
+        customerMap[phone].visitsInQuarter += 1;
+        customerMap[phone].totalSpentInQuarter += (Number(app.amountPaid) || 0);
+        app.services?.forEach(s => customerMap[phone].servicesUtilized.add(s.name));
+        customerMap[phone].appointments.push(app);
+      }
+    });
+    
+    return Object.values(customerMap)
+      .map(c => ({
+        ...c,
+        servicesUtilized: Array.from(c.servicesUtilized).join(', ') || 'No services recorded'
+      }))
+      .sort((a, b) => b.totalSpentInQuarter - a.totalSpentInQuarter);
+  }, [appointments]);
+
+  const priorityInsights = useMemo(() => {
+    const serviceFrequency = {};
+
+    priorityCustomerStats.forEach((customer) => {
+      customer.appointments.forEach((appointment) => {
+        appointment.services?.forEach((service) => {
+          if (!service?.name) {
+            return;
+          }
+          serviceFrequency[service.name] = (serviceFrequency[service.name] || 0) + 1;
+        });
+      });
+    });
+
+    const topService =
+      Object.entries(serviceFrequency).sort((first, second) => second[1] - first[1])[0]?.[0] || 'No services yet';
+
+    return {
+      totalRevenue: priorityCustomerStats.reduce((sum, customer) => sum + (Number(customer.totalSpentInQuarter) || 0), 0),
+      totalVisits: priorityCustomerStats.reduce((sum, customer) => sum + (Number(customer.visitsInQuarter) || 0), 0),
+      topService,
+    };
+  }, [priorityCustomerStats]);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [statusFilter, dateFrom, dateTo, searchTerm, reportView]);
 
-  const totalPages = Math.ceil((reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length) / itemsPerPage);
+  const totalPages = Math.ceil((
+    reportView === 'APPOINTMENTS' ? filteredAppointments.length : 
+    reportView === 'CUSTOMERS' ? customerStats.length : 
+    priorityCustomerStats.length
+  ) / itemsPerPage);
 
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const data = reportView === 'APPOINTMENTS' ? filteredAppointments : customerStats;
+    const data = 
+      reportView === 'APPOINTMENTS' ? filteredAppointments : 
+      reportView === 'CUSTOMERS' ? customerStats : 
+      priorityCustomerStats;
     return data.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredAppointments, customerStats, currentPage, reportView]);
+  }, [filteredAppointments, customerStats, priorityCustomerStats, currentPage, reportView]);
 
   function formatCurrency(amount) {
     return `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
   }
+
+  const getLoyaltyStatus = (totalVisits) => {
+    if (totalVisits >= 10) {
+      return { label: 'VIP', class: 'vip' };
+    }
+    if (totalVisits >= 5) {
+      return { label: 'Loyal', class: 'loyal' };
+    }
+    return { label: 'Growing', class: 'growing' };
+  };
 
   const hasFilters = statusFilter !== 'ALL' || dateFrom || dateTo || searchTerm;
   const activeFilterChips = [
@@ -138,19 +220,31 @@ export const AdminReports = () => {
   ].filter(Boolean);
 
   const tableMeta = useMemo(() => {
-    const totalRecords = reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length;
+    const totalRecords = 
+      reportView === 'APPOINTMENTS' ? filteredAppointments.length : 
+      reportView === 'CUSTOMERS' ? customerStats.length : 
+      priorityCustomerStats.length;
+    
     const currentRange =
-      dateFrom || dateTo
-        ? `${dateFrom ? format(parseISO(dateFrom), 'MMM dd, yyyy') : 'Start'} - ${
-            dateTo ? format(parseISO(dateTo), 'MMM dd, yyyy') : 'Today'
-          }`
-        : 'All time';
+      reportView === 'PRIORITY'
+        ? `${format(startOfQuarter(new Date()), 'MMM dd')} - ${format(endOfQuarter(new Date()), 'MMM dd, yyyy')}`
+        : (dateFrom || dateTo
+          ? `${dateFrom ? format(parseISO(dateFrom), 'MMM dd, yyyy') : 'Start'} - ${
+              dateTo ? format(parseISO(dateTo), 'MMM dd, yyyy') : 'Today'
+            }`
+          : 'All time');
 
     return [
+      { label: 'View', value: 
+          reportView === 'APPOINTMENTS' ? 'Booking ledger' : 
+          reportView === 'CUSTOMERS' ? 'Customer insights' : 
+          'Priority Report' 
+      },
       { label: t('common.pagination.page'), value: totalRecords === 0 ? '0 of 0' : `${currentPage} of ${Math.max(totalPages, 1)}` },
       { label: 'Date range', value: currentRange },
       { label: t('admin.reports.resultsCount', { count: totalRecords }), value: `${totalRecords} record${totalRecords === 1 ? '' : 's'}` },
     ];
+  }, [reportView, filteredAppointments.length, customerStats.length, priorityCustomerStats.length, dateFrom, dateTo, currentPage, totalPages]);
   }, [reportView, filteredAppointments.length, customerStats.length, dateFrom, dateTo, currentPage, totalPages, t]);
 
 
@@ -160,6 +254,44 @@ export const AdminReports = () => {
     setDateFrom('');
     setDateTo('');
     setSearchTerm('');
+  };
+
+  const exportPriorityPDF = () => {
+    try {
+      const doc = new jsPDF('l', 'mm', 'a4');
+      const now = new Date();
+      const qRange = `${format(startOfQuarter(now), 'MMM dd')} - ${format(endOfQuarter(now), 'MMM dd, yyyy')}`;
+
+      doc.setFontSize(20);
+      doc.setTextColor(...exportBlue);
+      doc.text(`Priority Customers Report (${qRange})`, 14, 22);
+
+      const tableColumn = ['Name', 'Mobile No.', 'Visits in Quarter', 'Total Spent', 'Services Utilized'];
+      const tableRows = priorityCustomerStats.map((c) => [
+        c.name,
+        c.phone,
+        c.visitsInQuarter,
+        `INR ${c.totalSpentInQuarter.toLocaleString('en-IN')}`,
+        c.servicesUtilized,
+      ]);
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 30,
+        theme: 'grid',
+        headStyles: { fillColor: exportBlue, textColor: [255, 255, 255] },
+        alternateRowStyles: { fillColor: exportBlueLight },
+        styles: { overflow: 'linebreak', cellWidth: 'wrap' },
+        columnStyles: { 4: { cellWidth: 'auto' } }
+      });
+
+      doc.save(`Priority_Customers_Report_${format(now, 'yyyy-MM-dd')}.pdf`);
+      toast.success('Priority report generated successfully');
+    } catch (error) {
+      console.error('Priority PDF Export Error:', error);
+      toast.error('Failed to generate priority report');
+    }
   };
 
   const exportCustomerPDF = (customer) => {
@@ -173,9 +305,11 @@ export const AdminReports = () => {
       doc.setFontSize(11);
       doc.setTextColor(100);
       doc.text(`Phone: ${customer.phone}`, 14, 30);
-      doc.text(`Total Visits: ${customer.totalVisits}`, 14, 37);
-      doc.text(`Total Spent: INR ${customer.totalSpent.toLocaleString('en-IN')}`, 14, 44);
-      doc.text(`Last Visit: ${format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}`, 14, 51);
+      doc.text(`Total Visits: ${customer.totalVisits || customer.visitsInQuarter}`, 14, 37);
+      doc.text(`Total Spent: INR ${(customer.totalSpent || customer.totalSpentInQuarter).toLocaleString('en-IN')}`, 14, 44);
+      if (customer.lastVisit) {
+        doc.text(`Last Visit: ${format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}`, 14, 51);
+      }
 
       const tableColumn = ['Date', 'Status', 'Services', 'Employee', 'Amount'];
       const tableRows = customer.appointments.map((app) => [
@@ -276,7 +410,7 @@ export const AdminReports = () => {
           'Paid Amount': appointment.amountPaid || 0,
           'Due Amount': (appointment.totalAmount || 0) - (appointment.amountPaid || 0),
         }));
-      } else {
+      } else if (reportView === 'CUSTOMERS') {
         data = customerStats.map((c) => ({
           Customer: c.name,
           Phone: c.phone,
@@ -284,12 +418,20 @@ export const AdminReports = () => {
           'Total Spent': c.totalSpent,
           'Last Visit': c.lastVisit,
         }));
+      } else {
+        data = priorityCustomerStats.map((c) => ({
+          Customer: c.name,
+          Phone: c.phone,
+          'Visits in Quarter': c.visitsInQuarter,
+          'Total Spent': c.totalSpentInQuarter,
+          'Services Utilized': c.servicesUtilized,
+        }));
       }
 
       const worksheet = XLSX.utils.json_to_sheet(data);
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, reportView === 'APPOINTMENTS' ? 'Appointments' : 'Customers');
-      XLSX.writeFile(workbook, `Salon_${reportView === 'APPOINTMENTS' ? 'Appointment' : 'Customer'}_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+      XLSX.utils.book_append_sheet(workbook, worksheet, reportView);
+      XLSX.writeFile(workbook, `Salon_${reportView}_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
       toast.success('Excel report generated successfully');
     } catch (error) {
       console.error('Excel Export Error:', error);
@@ -298,6 +440,10 @@ export const AdminReports = () => {
   };
 
   const exportToPDF = () => {
+    if (reportView === 'PRIORITY') {
+      exportPriorityPDF();
+      return;
+    }
     try {
       const doc = new jsPDF();
 
@@ -341,7 +487,7 @@ export const AdminReports = () => {
         alternateRowStyles: { fillColor: exportBlueLight },
       });
 
-      doc.save(`Salon_${reportView === 'APPOINTMENTS' ? 'Booking' : 'Customer'}_Report_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+      doc.save(`Salon_${reportView}_Report_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       toast.success('PDF report generated successfully');
     } catch (error) {
       console.error('PDF Export Error:', error);
@@ -414,6 +560,15 @@ export const AdminReports = () => {
             >
               <Users size={16} className="me-2" />
               Frequent Customers
+            </button>
+            <button
+              className={`btn btn-sm px-4 py-2 rounded-2 fw-bold transition-all ${
+                reportView === 'PRIORITY' ? 'btn-active' : 'btn-inactive'
+              }`}
+              onClick={() => setReportView('PRIORITY')}
+            >
+              <FileText size={16} className="me-2" />
+              Priority Report
             </button>
           </div>
         </div>
@@ -507,8 +662,39 @@ export const AdminReports = () => {
       </div>
 
       <div className="report-table-card">
+        {reportView === 'PRIORITY' && priorityInsights && (
+          <div className="priority-insight-bar d-flex gap-4 p-4 border-bottom bg-priority-light">
+            <div className="priority-insight-item">
+              <p className="insight-label">QUARTERLY REVENUE</p>
+              <h4 className="insight-value text-priority">{formatCurrency(priorityInsights.totalRevenue)}</h4>
+            </div>
+            <div className="priority-divider"></div>
+            <div className="priority-insight-item">
+              <p className="insight-label">QUARTERLY VISITS</p>
+              <h4 className="insight-value">{priorityInsights.totalVisits}</h4>
+            </div>
+            <div className="priority-divider"></div>
+            <div className="priority-insight-item">
+              <p className="insight-label">TRENDING SERVICE</p>
+              <h4 className="insight-value text-dark d-flex align-items-center gap-2">
+                <Trophy size={18} className="text-warning" /> {priorityInsights.topService}
+              </h4>
+            </div>
+          </div>
+        )}
         <div className="report-table-header d-flex justify-content-between align-items-center gap-3 flex-wrap">
           <div>
+            <h3 className="chart-title mb-0">
+              {reportView === 'APPOINTMENTS' ? 'Booking History' : 
+               reportView === 'CUSTOMERS' ? 'Frequent Customers' : 
+               'Priority Customers Report'}
+            </h3>
+          </div>
+          <span className="reports-record-chip">
+            <Clock3 size={14} />
+            {reportView === 'APPOINTMENTS' ? filteredAppointments.length : 
+             reportView === 'CUSTOMERS' ? customerStats.length : 
+             priorityCustomerStats.length} Records
             <h3 className="chart-title mb-0">{reportView === 'APPOINTMENTS' ? t('admin.reports.apptRecords') : 'Frequent Customers'}</h3>
           </div>
           <span className="reports-record-chip">
@@ -518,7 +704,7 @@ export const AdminReports = () => {
         </div>
 
         <div className="table-responsive">
-          <table className="table report-table">
+          <table className={`table report-table ${reportView === 'PRIORITY' ? 'priority-mode' : reportView === 'CUSTOMERS' ? 'loyalty-mode' : ''}`}>
             <thead>
               {reportView === 'APPOINTMENTS' ? (
                 <tr>
@@ -532,15 +718,31 @@ export const AdminReports = () => {
                   <th className="text-end">{t('admin.reports.amount')}</th>
                   <th className="text-center">{t('admin.employees.actions')}</th>
                 </tr>
-              ) : (
+              ) : reportView === 'CUSTOMERS' ? (
                 <tr>
                   <th className="text-center">Sr. No.</th>
+                  <th>Loyal Customer</th>
+                  <th>Member Since</th>
+                  <th className="text-center">Loyalty Status</th>
+                  <th className="text-center">Total Visits</th>
+                  <th className="text-end">Lifetime Spend</th>
+                  <th className="text-center">Action</th>
                   <th>{t('admin.reports.customer')}</th>
                   <th>{t('contact.phoneNumber')}</th>
                   <th className="text-center">Total Visits</th>
                   <th className="text-end">Total Spent</th>
                   <th>Last Visit</th>
                   <th className="text-center">{t('admin.employees.actions')}</th>
+                </tr>
+              ) : (
+                <tr>
+                  <th className="text-center">Rank</th>
+                  <th>Priority Customer</th>
+                  <th>Contact Info</th>
+                  <th className="text-center">Visits (This Qtr)</th>
+                  <th className="text-end">Revenue (This Qtr)</th>
+                  <th>Services Mix</th>
+                  <th className="text-center">Profile</th>
                 </tr>
               )}
             </thead>
@@ -610,6 +812,54 @@ export const AdminReports = () => {
                         ) : (
                           <span className="small text-muted italic">{t('admin.reports.noPhoto')}</span>
                         )}
+                      </div>
+                    </td>
+                    <td className="text-center">
+                      <div className="d-flex align-items-center justify-content-center gap-2">
+                        <button
+                          className="btn btn-sm btn-primary rounded-pill px-3"
+                          onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
+                        >
+                          History <ChevronRight size={14} />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
+                          onClick={() => exportSingleAppointmentPDF(appointment)}
+                          title="Download PDF"
+                        >
+                          <FileText size={14} /> PDF
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : reportView === 'CUSTOMERS' ? (
+                paginatedData.map((customer, index) => {
+                  const status = getLoyaltyStatus(customer.totalVisits);
+                  return (
+                    <tr key={customer.phone} className="loyalty-row">
+                      <td className="text-center fw-bold text-muted">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td>
+                        <p className="fw-bold mb-0 text-dark">{customer.name}</p>
+                        <p className="text-muted mb-0 small">{customer.phone}</p>
+                      </td>
+                      <td>
+                        <p className="mb-0 fw-medium">{format(parseISO(customer.firstVisit), 'MMM yyyy')}</p>
+                      </td>
+                      <td className="text-center">
+                        <span className={`loyalty-badge ${status.class}`}>
+                          {status.label}
+                        </span>
+                      </td>
+                      <td className="text-center">
+                        <span className="loyalty-count-pill">
+                          {customer.totalVisits} Visits
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <p className="fw-black text-indigo mb-0">{formatCurrency(customer.totalSpent)}</p>
                       </td>
                       <td>
                         <div className="report-service-tags">
@@ -636,6 +886,10 @@ export const AdminReports = () => {
                       <td className="text-center">
                         <div className="d-flex align-items-center justify-content-center gap-2">
                           <button
+                            className="btn btn-sm btn-loyalty-outline rounded-pill px-3"
+                            onClick={() => navigate('/admin/customers', { state: { phone: customer.phone } })}
+                          >
+                            Timeline
                             className="btn btn-sm btn-primary rounded-pill px-3"
                             onClick={() => navigate('/admin/customer-history', { state: { phone: appointment.phoneNumber } })}
                           >
@@ -652,6 +906,24 @@ export const AdminReports = () => {
                       </td>
                     </tr>
                   );
+                })
+              ) : (
+                paginatedData.map((customer, index) => {
+                  const rank = (currentPage - 1) * itemsPerPage + index + 1;
+                  return (
+                    <tr key={customer.phone} className={rank <= 3 ? 'priority-top-row' : ''}>
+                      <td className="text-center">
+                        {rank <= 3 ? (
+                          <div className={`priority-rank-badge rank-${rank}`}>
+                            <Trophy size={14} />
+                          </div>
+                        ) : (
+                          <span className="fw-bold text-muted">{rank}</span>
+                        )}
+                      </td>
+                      <td>
+                        <p className="fw-black mb-0 text-dark">{customer.name}</p>
+                        {rank <= 3 && <span className="x-small text-priority fw-bold">TOP CONTRIBUTOR</span>}
                 } else {
                   const customer = item;
                   return (
@@ -670,6 +942,21 @@ export const AdminReports = () => {
                         </p>
                       </td>
                       <td className="text-center">
+                        <span className="priority-visit-count">
+                          {customer.visitsInQuarter}
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <p className="fw-black text-priority mb-0">{formatCurrency(customer.totalSpentInQuarter)}</p>
+                      </td>
+                      <td>
+                        <div className="report-service-tags">
+                          {customer.servicesUtilized.split(', ').map((s, i) => (
+                            <span key={i} className="priority-service-tag">
+                              {s}
+                            </span>
+                          ))}
+                        </div>
                         <span className="reports-stat-pill">
                           {customer.totalVisits} Visits
                         </span>
@@ -683,6 +970,10 @@ export const AdminReports = () => {
                       <td className="text-center">
                         <div className="d-flex align-items-center justify-content-center gap-2">
                           <button
+                            className="btn btn-sm btn-priority-outline rounded-pill px-3"
+                            onClick={() => navigate('/admin/customers', { state: { phone: customer.phone } })}
+                          >
+                            Insight
                             className="btn btn-sm btn-primary rounded-pill px-3"
                             onClick={() => navigate('/admin/customer-history', { state: { phone: customer.phone } })}
                           >
@@ -699,6 +990,8 @@ export const AdminReports = () => {
                       </td>
                     </tr>
                   );
+                })
+              )}
                 }
               })}
             </tbody>
