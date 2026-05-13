@@ -14,10 +14,12 @@ import { AdminCustomerHistory } from "../pages/admin/AdminCustomerHistory";
 import { AdminServices } from "../pages/admin/AdminServices";
 import { AdminEmployees } from "../pages/admin/AdminEmployees";
 import { AdminSchedules } from "../pages/admin/AdminSchedules";
-import { AdminAds } from "../pages/admin/AdminAdvertisements";
+import { AdminAdvertisements } from "../pages/admin/AdminAdvertisements";
 import { AdminReports } from "../pages/admin/AdminReports";
 import { AdminLogin } from "../pages/admin/AdminLogin";
 import { SalonProvider, useSalonStore } from "../store";
+import { Toaster } from "../components/common/Toaster";
+import { getAllServices } from "../api/salonServiceApi";
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -30,8 +32,6 @@ const ProtectedRoute = ({ children }) => {
 
   return children;
 };
-import { Toaster } from "../components/common/Toaster";
-import { getAllServices } from "../api/salonServiceApi";
 
 // Component to handle global data fetching
 const DataInitializer = ({ children }) => {
@@ -41,9 +41,11 @@ const DataInitializer = ({ children }) => {
   React.useEffect(() => {
     const fetchData = async () => {
       try {
-        if (services.length === 0) {
+        if (Array.isArray(services) && services.length === 0) {
           const data = await getAllServices();
-          setServices(data);
+          if (Array.isArray(data)) {
+            setServices(data);
+          }
         }
       } catch (error) {
         console.error("Error fetching services:", error);
@@ -52,7 +54,7 @@ const DataInitializer = ({ children }) => {
       }
     };
     fetchData();
-  }, [setServices, services.length]);
+  }, [setServices, services]);
 
   return children;
 };
@@ -84,13 +86,13 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
-      // Admin Routes FIRST to avoid "/" prefix matching issues
+      // Admin Routes
       {
-        path: "/admin/login",
+        path: "admin/login",
         Component: AdminLogin,
       },
       {
-        path: "/admin",
+        path: "admin",
         element: (
           <ProtectedRoute>
             <AdminLayout />
@@ -103,13 +105,13 @@ export const router = createBrowserRouter([
           { path: "services", Component: AdminServices },
           { path: "employees", Component: AdminEmployees },
           { path: "schedules", Component: AdminSchedules },
-          { path: "ads", Component: AdminAds },
+          { path: "ads", Component: AdminAdvertisements },
           { path: "reports", Component: AdminReports },
         ],
       },
       // Customer Routes
       {
-        path: "/",
+        path: "",
         Component: CustomerLayout,
         children: [
           { index: true, Component: Home },

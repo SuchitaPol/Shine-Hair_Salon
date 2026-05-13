@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { useSalonStore } from '../../store';
 import { Plus, Edit2, Trash2, X, Check, Loader2, Scissors, Clock, IndianRupee, MapPin, AlertCircle } from 'lucide-react';
-import { getAllServices, createService, updateService as updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
+import { getAllServices, createService, updateServiceApi, deleteServiceApi } from '../../api/salonServiceApi';
 import '../../styles/pages/admin/AdminServices.css';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 import { Pagination } from '../../components/admin/Pagination';
 
 export const AdminServices = () => {
+  const { t } = useTranslation();
   const { services, setServices } = useSalonStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -36,7 +39,7 @@ export const AdminServices = () => {
       setServices(data);
     } catch (err) {
       console.error('Failed to fetch services:', err);
-      setError('Connection to backend failed. Please ensure the server is running.');
+      setError(t('admin.services.connectionFailed'));
       setServices([]);
     } finally {
       setIsLoading(false);
@@ -73,9 +76,9 @@ export const AdminServices = () => {
     if (/^[a-zA-Z0-9\s&+\-'()]*$/.test(value)) {
       setFormData({ ...formData, name: value });
       if (value.trim().length > 0 && value.trim().length < 2) {
-        setFormErrors({ ...formErrors, name: 'Name must be at least 2 characters' });
+        setFormErrors({ ...formErrors, name: t('admin.services.validation.nameMin') });
       } else if (value.length > 100) {
-        setFormErrors({ ...formErrors, name: 'Name cannot exceed 100 characters' });
+        setFormErrors({ ...formErrors, name: t('admin.services.validation.nameMax') });
       } else {
         setFormErrors({ ...formErrors, name: '' });
       }
@@ -89,9 +92,9 @@ export const AdminServices = () => {
       setFormData({ ...formData, price: value });
       const num = parseFloat(value);
       if (value && (isNaN(num) || num <= 0)) {
-        setFormErrors({ ...formErrors, price: 'Price must be a positive number' });
+        setFormErrors({ ...formErrors, price: t('admin.services.validation.pricePositive') });
       } else if (num > 100000) {
-        setFormErrors({ ...formErrors, price: 'Price cannot exceed ₹1,00,000' });
+        setFormErrors({ ...formErrors, price: t('admin.services.validation.priceMax') });
       } else {
         setFormErrors({ ...formErrors, price: '' });
       }
@@ -104,7 +107,7 @@ export const AdminServices = () => {
     if (value.trim().length === 0) {
       setFormErrors({ ...formErrors, duration: '' });
     } else if (value.trim().length > 50) {
-      setFormErrors({ ...formErrors, duration: 'Duration is too long' });
+      setFormErrors({ ...formErrors, duration: t('admin.services.validation.durationLong') });
     } else {
       setFormErrors({ ...formErrors, duration: '' });
     }
@@ -117,31 +120,31 @@ export const AdminServices = () => {
     let isValid = true;
 
     if (!formData.name.trim()) {
-      errors.name = 'Service name is required';
+      errors.name = t('admin.services.validation.nameRequired');
       isValid = false;
     } else if (formData.name.trim().length < 2) {
-      errors.name = 'Name must be at least 2 characters';
+      errors.name = t('admin.services.validation.nameMin');
       isValid = false;
     }
 
     if (!formData.price) {
-      errors.price = 'Price is required';
+      errors.price = t('admin.services.validation.priceRequired');
       isValid = false;
     } else if (isNaN(parseFloat(formData.price)) || parseFloat(formData.price) <= 0) {
-      errors.price = 'Price must be a positive number';
+      errors.price = t('admin.services.validation.pricePositive');
       isValid = false;
     } else if (parseFloat(formData.price) > 100000) {
-      errors.price = 'Price cannot exceed ₹1,00,000';
+      errors.price = t('admin.services.validation.priceMax');
       isValid = false;
     }
 
     if (!formData.duration.trim()) {
-      errors.duration = 'Duration is required';
+      errors.duration = t('admin.services.validation.durationRequired');
       isValid = false;
     }
 
     if (!formData.branch) {
-      errors.branch = 'Branch is required';
+      errors.branch = t('admin.services.validation.branchRequired');
       isValid = false;
     }
 
@@ -176,10 +179,10 @@ export const AdminServices = () => {
     try {
       if (editingId) {
         await updateServiceApi(editingId, serviceData);
-        toast.success('Service updated successfully');
+        toast.success(t('admin.services.toast.updated'));
       } else {
         await createService(serviceData);
-        toast.success('Service created successfully');
+        toast.success(t('admin.services.toast.created'));
       }
       setIsModalOpen(false);
       fetchServices();
@@ -195,7 +198,7 @@ export const AdminServices = () => {
         if (data.branch) backendErrors.branch = data.branch;
         setFormErrors(backendErrors);
       } else {
-        toast.error(data?.message || (editingId ? 'Failed to update service' : 'Failed to create service'));
+        toast.error(data?.message || (editingId ? t('admin.services.toast.updateFailed') : t('admin.services.toast.createFailed')));
       }
     } finally {
       setIsSubmitting(false);
@@ -203,24 +206,14 @@ export const AdminServices = () => {
   };
 
   const handleDelete = async (id) => {
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete it!'
-    });
-
-    if (result.isConfirmed) {
+    if (window.confirm(t('admin.services.toast.deleteConfirm'))) {
       try {
         await deleteServiceApi(id);
-        toast.success('Service deleted successfully');
+        toast.success(t('admin.services.toast.deleted'));
         fetchServices();
       } catch (error) {
         console.error('Delete error:', error);
-        toast.error('Failed to delete service');
+        toast.error(t('admin.services.toast.deleteFailed'));
       }
     }
   };
@@ -236,14 +229,14 @@ export const AdminServices = () => {
     <div className="admin-services-wrapper">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Services Management</h2>
-          <p className="small text-muted mb-0">Manage salon services, pricing, and durations.</p>
+          <h2 className="h4 fw-bold text-dark mb-1">{t('admin.services.title')}</h2>
+          <p className="small text-muted mb-0">{t('admin.services.subtitle')}</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
           className="btn admin-services-btn-add"
         >
-          <Plus size={20} /> Add Service
+          <Plus size={20} /> {t('admin.services.addService')}
         </button>
       </div>
 
@@ -252,11 +245,11 @@ export const AdminServices = () => {
           <table className="table table-hover align-middle mb-0">
             <thead>
               <tr className="admin-services-table-header">
-                <th className="px-4 py-3 border-0">Service Name</th>
-                <th className="px-4 py-3 border-0">Branch</th>
-                <th className="px-4 py-3 border-0">Duration</th>
-                <th className="px-4 py-3 border-0">Price</th>
-                <th className="px-4 py-3 border-0 text-end">Actions</th>
+                <th className="px-4 py-3 border-0">{t('admin.services.serviceName')}</th>
+                <th className="px-4 py-3 border-0">{t('admin.services.branch')}</th>
+                <th className="px-4 py-3 border-0">{t('admin.services.duration')}</th>
+                <th className="px-4 py-3 border-0">{t('admin.services.price')}</th>
+                <th className="px-4 py-3 border-0 text-end">{t('admin.employees.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -265,16 +258,24 @@ export const AdminServices = () => {
                   <td colSpan={5} className="px-4 py-5 text-center">
                     <div className="d-flex align-items-center justify-content-center gap-2 text-muted">
                       <Loader2 className="animate-spin" size={20} />
-                      Loading services...
+                      {t('admin.services.loading')}
                     </div>
                   </td>
                 </tr>
               ) : paginatedServices.map(service => (
                 <tr key={service.id}>
-                  <td className="px-4 py-3 fw-bold text-dark">{service.name}</td>
+                  <td className="px-4 py-3 fw-bold text-dark">
+                    <AutoTranslate text={service.name} i18nKey={`services.items.${service.name}`} />
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`badge admin-services-badge ${service.branch.toUpperCase()}`}>
-                      {service.branch === 'Both' ? 'Unisex' : service.branch}
+                      {service.branch === 'Both' 
+                        ? t('common.unisex') 
+                        : service.branch === 'Men' 
+                          ? t('common.men') 
+                          : service.branch === 'Women' 
+                            ? t('common.women') 
+                            : service.branch}
                     </span>
                   </td>
                   <td className="px-4 py-3 small text-muted">{service.duration}</td>
@@ -301,7 +302,7 @@ export const AdminServices = () => {
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center text-danger border-0">
                     <div className="d-flex flex-column align-items-center gap-2">
-                      <p className="fw-bold mb-1">Server Error</p>
+                      <p className="fw-bold mb-1">{t('admin.services.serverError')}</p>
                       <p className="small mb-0 opacity-75">{error}</p>
                     </div>
                   </td>
@@ -310,7 +311,7 @@ export const AdminServices = () => {
               {!isLoading && !error && services.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-5 text-center text-muted fst-italic">
-                    No services found in database. Click "Add Service" to get started.
+                    {t('admin.services.noServices')}
                   </td>
                 </tr>
               )}
@@ -330,8 +331,8 @@ export const AdminServices = () => {
           <div className="admin-services-modal-card" onClick={e => e.stopPropagation()}>
             <div className="admin-services-modal-header">
               <div>
-                <h3 className="h5 fw-bold text-dark mb-1">{editingId ? 'Edit Service' : 'Add New Service'}</h3>
-                <p className="small text-muted mb-0">{editingId ? 'Update service details below.' : 'Fill in the details to create a new service.'}</p>
+                <h3 className="h5 fw-bold text-dark mb-1">{editingId ? t('admin.services.editTitle') : t('admin.services.addTitle')}</h3>
+                <p className="small text-muted mb-0">{editingId ? t('admin.services.updateSubtitle') : t('admin.services.createSubtitle')}</p>
               </div>
               <button 
                 onClick={() => setIsModalOpen(false)} 
@@ -342,7 +343,7 @@ export const AdminServices = () => {
               {/* Service Name */}
               <div className="admin-svc-field">
                 <label className="admin-services-form-label">
-                  <Scissors size={13} className="me-1" /> Service Name
+                  <Scissors size={13} className="me-1" /> {t('admin.services.serviceName')}
                 </label>
                 <div className={`admin-svc-input-wrap ${formErrors.name ? 'error' : ''}`}>
                   <input 
@@ -350,7 +351,7 @@ export const AdminServices = () => {
                     value={formData.name}
                     onChange={handleNameChange}
                     className="admin-svc-input"
-                    placeholder="e.g. Haircut & Wash"
+                    placeholder={t('admin.services.namePlaceholder')}
                     maxLength={100}
                   />
                 </div>
@@ -364,7 +365,7 @@ export const AdminServices = () => {
                 <div className="col-6">
                   <div className="admin-svc-field">
                     <label className="admin-services-form-label">
-                      <IndianRupee size={13} className="me-1" /> Price (₹)
+                      <IndianRupee size={13} className="me-1" /> {t('admin.services.priceLabel')}
                     </label>
                     <div className={`admin-svc-input-wrap ${formErrors.price ? 'error' : ''}`}>
                       <span className="admin-svc-input-prefix">₹</span>
@@ -385,7 +386,7 @@ export const AdminServices = () => {
                 <div className="col-6">
                   <div className="admin-svc-field">
                     <label className="admin-services-form-label">
-                      <Clock size={13} className="me-1" /> Duration
+                      <Clock size={13} className="me-1" /> {t('admin.services.duration')}
                     </label>
                     <div className={`admin-svc-input-wrap ${formErrors.duration ? 'error' : ''}`}>
                       <input 
@@ -393,7 +394,7 @@ export const AdminServices = () => {
                         value={formData.duration}
                         onChange={handleDurationChange}
                         className="admin-svc-input"
-                        placeholder="e.g. 30-45 mins"
+                        placeholder={t('admin.services.durationPlaceholder')}
                         maxLength={50}
                       />
                     </div>
@@ -407,13 +408,13 @@ export const AdminServices = () => {
               {/* Branch */}
               <div className="admin-svc-field">
                 <label className="admin-services-form-label">
-                  <MapPin size={13} className="me-1" /> Applicable Branch
+                  <MapPin size={13} className="me-1" /> {t('admin.services.applicableBranch')}
                 </label>
                 <div className="admin-svc-branch-group">
                   {[
-                    { value: 'Both', label: 'Both Branches' },
-                    { value: 'Men', label: "Men's Salon" },
-                    { value: 'Women', label: "Women's Salon" }
+                    { value: 'Both', label: t('admin.services.bothBranches') },
+                    { value: 'Men', label: t('admin.services.mensSalon') },
+                    { value: 'Women', label: t('admin.services.womensSalon') }
                   ].map(opt => (
                     <button
                       key={opt.value}
@@ -437,7 +438,7 @@ export const AdminServices = () => {
                   onClick={() => setIsModalOpen(false)} 
                   className="btn admin-services-btn-cancel flex-grow-1"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button 
                   type="submit" 
@@ -445,9 +446,9 @@ export const AdminServices = () => {
                   className="btn admin-services-btn-submit flex-grow-1"
                 >
                   {isSubmitting ? (
-                    <><Loader2 size={18} className="animate-spin me-1" /> Saving...</>
+                    <><Loader2 size={18} className="animate-spin me-1" /> {t('admin.services.saving')}</>
                   ) : (
-                    <><Check size={20} className="me-1" /> {editingId ? 'Save Changes' : 'Create Service'}</>
+                    <><Check size={20} className="me-1" /> {editingId ? t('admin.employees.saveChanges') : t('admin.services.createService')}</>
                   )}
                 </button>
               </div>

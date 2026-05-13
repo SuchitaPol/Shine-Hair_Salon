@@ -13,8 +13,13 @@ export const SalonProvider = ({ children }) => {
   const [ads, setAds] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [user, setUser] = useState(() => {
-    const savedUser = sessionStorage.getItem('adminUser');
-    return savedUser ? JSON.parse(savedUser) : null;
+    try {
+      const savedUser = sessionStorage.getItem('adminUser');
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch (error) {
+      console.error("Failed to parse user from session storage:", error);
+      return null;
+    }
   });
 
   const login = (userData) => {

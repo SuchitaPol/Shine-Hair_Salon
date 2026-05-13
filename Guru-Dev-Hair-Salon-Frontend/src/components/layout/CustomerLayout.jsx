@@ -3,18 +3,21 @@ import { Outlet, Link, useLocation } from 'react-router';
 import { Scissors, Menu, X, Calendar as CalendarIcon, Instagram, Facebook, Twitter, MapPin, Phone, Mail } from 'lucide-react';
 import '../../styles/layouts/CustomerLayout.css';
 import { useSalonStore } from '../../store';
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from '../common/LanguageSelector';
 
 export const CustomerLayout = () => {
+  const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const location = useLocation();
   const { schedules, fetchSchedules } = useSalonStore();
 
   const links = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Services', path: '/services' },
-    { name: 'Contact', path: '/contact' },
-    { name: 'My Bookings', path: '/my-bookings' },
+    { name: t('common.home'), path: '/' },
+    { name: t('common.about'), path: '/about' },
+    { name: t('common.services'), path: '/services' },
+    { name: t('common.contact'), path: '/contact' },
+    { name: t('common.myBookings'), path: '/my-bookings' },
   ];
 
   React.useEffect(() => {
@@ -67,10 +70,10 @@ export const CustomerLayout = () => {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="d-none d-md-flex align-items-center gap-5">
+            <nav className="d-none d-md-flex align-items-center gap-4">
               {links.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
                   className={`text-decoration-none customer-nav-link ${
                     location.pathname === link.path ? 'active' : ''
@@ -79,17 +82,19 @@ export const CustomerLayout = () => {
                   {link.name}
                 </Link>
               ))}
+              <LanguageSelector />
               <Link
                 to="/booking"
                 className="btn customer-btn-primary"
               >
                 <CalendarIcon size={18} />
-                Book Now
+                {t('common.bookNow')}
               </Link>
             </nav>
 
             {/* Mobile menu button */}
-            <div className="d-md-none d-flex align-items-center">
+            <div className="d-md-none d-flex align-items-center gap-3">
+              <LanguageSelector />
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="btn btn-link customer-mobile-toggle p-0 shadow-none text-dark"
@@ -106,7 +111,7 @@ export const CustomerLayout = () => {
             <div className="d-grid gap-2">
               {links.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
                   onClick={() => setIsMenuOpen(false)}
                   className={`customer-nav-link-mobile ${
@@ -121,7 +126,7 @@ export const CustomerLayout = () => {
                 onClick={() => setIsMenuOpen(false)}
                 className="btn customer-btn-primary mt-4 py-3 justify-content-center"
               >
-                Book Appointment
+                {t('common.bookNow')}
               </Link>
             </div>
           </div>
@@ -144,7 +149,7 @@ export const CustomerLayout = () => {
                   <span className="h4 fw-bold customer-brand-name mb-0">GURU<span className="customer-accent-text">DEV</span></span>
                 </div>
                 <p className="footer-about-text">
-                  GURUDEV is a premium unisex salon dedicated to the art of grooming. We blend modern techniques with timeless elegance to provide a sanctuary of style for everyone.
+                  {t('footer.aboutText')}
                 </p>
                 <div className="footer-social-group">
                   <a href="#" className="footer-social-link"><Instagram size={18} /></a>
@@ -155,37 +160,42 @@ export const CustomerLayout = () => {
             </div>
             
             <div className="col-lg-2 col-md-4">
-              <h3 className="footer-heading">Explore</h3>
+              <h3 className="footer-heading">{t('footer.explore')}</h3>
               <ul className="footer-links">
-                <li><Link to="/">Home</Link></li>
-                <li><Link to="/about">Our Story</Link></li>
-                <li><Link to="/services">Services</Link></li>
-                <li><Link to="/booking">Booking</Link></li>
-                <li><Link to="/contact">Contact</Link></li>
+                <li><Link to="/">{t('common.home')}</Link></li>
+                <li><Link to="/about">{t('footer.ourStory')}</Link></li>
+                <li><Link to="/services">{t('common.services')}</Link></li>
+                <li><Link to="/booking">{t('common.bookNow')}</Link></li>
+                <li><Link to="/contact">{t('common.contact')}</Link></li>
               </ul>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h3 className="footer-heading">Opening Hours</h3>
+              <h3 className="footer-heading">{t('footer.openingHours')}</h3>
               <div className="footer-hours-grid">
                 <div className="hour-item">
-                  <span className="hour-label">Men's Studio</span>
+                  <span className="hour-label">{t('footer.menStudio')}</span>
                   <span className="hour-value">09:00 AM - 12:00 PM</span>
                   <span className="hour-value">05:00 PM - 08:00 PM</span>
                 </div>
                 <div className="hour-item">
-                  <span className="hour-label">Women's Studio</span>
+                  <span className="hour-label">{t('footer.womenStudio')}</span>
                   <span className="hour-value">01:00 PM - 04:00 PM</span>
                 </div>
               </div>
             </div>
 
             <div className="col-lg-3 col-md-4">
-              <h3 className="footer-heading">Get in Touch</h3>
+              <h3 className="footer-heading">{t('footer.getInTouch')}</h3>
               <ul className="footer-contact-info">
                 <li>
                   <MapPin size={18} className="customer-accent-text mt-1" />
-                  <span>123 Style Boulevard, Suite 456<br />Luxury District, City 560001</span>
+                  <span>{t('footer.address').split('\n').map((line, i) => (
+                    <React.Fragment key={i}>
+                      {line}
+                      {i === 0 && <br />}
+                    </React.Fragment>
+                  ))}</span>
                 </li>
                 <li>
                   <Phone size={18} className="customer-accent-text" />
@@ -201,11 +211,11 @@ export const CustomerLayout = () => {
           
           <div className="footer-bottom">
             <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-              <p className="footer-copy mb-0">&copy; {new Date().getFullYear()} GURUDEV. All rights reserved.</p>
+              <p className="footer-copy mb-0">&copy; {new Date().getFullYear()} GURUDEV. {t('footer.allRightsReserved')}</p>
               <div className="footer-legal-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Service</a>
-                <Link to="/admin" className="text-decoration-none">Admin Portal</Link>
+                <a href="#">{t('footer.privacyPolicy')}</a>
+                <a href="#">{t('footer.termsOfService')}</a>
+                <Link to="/admin" className="text-decoration-none">{t('footer.adminPortal')}</Link>
               </div>
             </div>
           </div>

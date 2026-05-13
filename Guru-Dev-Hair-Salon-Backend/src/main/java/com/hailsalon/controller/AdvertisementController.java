@@ -57,4 +57,11 @@ public class AdvertisementController {
         advertisementService.deleteAdvertisement(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AdvertisementResponseDto> updateAdvertisementStatus(
+            @PathVariable Long id,
+            @RequestParam boolean isActive) {
+        return ResponseEntity.ok(advertisementService.updateAdvertisementStatus(id, isActive));
+    }
 }
