@@ -20,11 +20,15 @@ export const SalonProvider = ({ children }) => {
   const login = (userData) => {
     setUser(userData);
     sessionStorage.setItem('adminUser', JSON.stringify(userData));
+    if (userData.token) {
+      localStorage.setItem('token', userData.token);
+    }
   };
 
   const logout = () => {
     setUser(null);
     sessionStorage.removeItem('adminUser');
+    localStorage.removeItem('token');
   };
 
   const addService = (s) => setServices([...services, s]);

@@ -19,17 +19,16 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequestDto loginRequest) {
-        // We'll use a result string to distinguish errors
-        String result = authService.authenticate(loginRequest);
-        
-        if ("SUCCESS".equals(result)) {
+        try {
+            String token = authService.authenticate(loginRequest);
             return ResponseEntity.ok(Map.of(
                     "message", "Login successful",
                     "email", loginRequest.getEmail(),
-                    "role", "ADMIN"
+                    "role", "ADMIN",
+                    "token", token
             ));
-        } else {
-            return ResponseEntity.status(401).body(Map.of("message", result));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid email or password"));
         }
     }
 }
