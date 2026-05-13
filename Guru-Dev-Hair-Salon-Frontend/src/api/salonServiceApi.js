@@ -15,7 +15,7 @@ export const createService = async (serviceData) => {
   return response.data;
 };
 
-export const updateService = async (id, serviceData) => {
+export const updateServiceApi = async (id, serviceData) => {
   const response = await apiClient.put(`/services/${id}`, serviceData);
   return response.data;
 };

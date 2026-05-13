@@ -1,272 +1,233 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSalonStore } from '../../store';
-import { Plus, Trash2, X, Eye, EyeOff, Upload, FileText, Image as ImageIcon, Video, Instagram, Calendar } from 'lucide-react';
+import { Plus, Trash2, X, Eye, EyeOff, Upload, FileText, Image as ImageIcon, Video, Instagram, Calendar, Loader2 } from 'lucide-react';
+import { getAllAdvertisements, createAdvertisement, deleteAdvertisementApi, updateAdvertisementStatus } from '../../api/advertisementApi';
 import { API_BASE_URL } from '../../api/axiosConfig';
-import Swal from 'sweetalert2';
+import { toast } from 'sonner';
 import '../../styles/pages/admin/AdminAds.css';
 
-export const AdminAds = () => {
-  const { ads, addAd, updateAd, deleteAd, fetchAds } = useSalonStore();
+export const AdminAdvertisements = () => {
+  const { t } = useTranslation();
+  const { ads: advertisements, setAds: setAdvertisements } = useSalonStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  useEffect(() => {
-    fetchAds();
-  }, [fetchAds]);
+  const [preview, setPreview] = useState(null);
 
   const [formData, setFormData] = useState({
-    title: '', description: '', active: true, type: 'IMAGE', mediaUrl: '', expiryDate: ''
+    title: '',
+    description: '',
+    adType: 'IMAGE',
+    externalUrl: '',
+    expiryDate: '',
+    isActive: true
   });
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleFileChange = (e) => {
-    setErrorMsg('');
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      // Validate double extension
-      if (selectedFile.name.split('.').length > 2) {
-        setErrorMsg('Invalid file name: double extensions are not allowed for security reasons.');
-        return;
-      }
-
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!allowedTypes.includes(selectedFile.type)) {
-        setErrorMsg('Invalid file type. Only JPG, PNG, and WEBP are allowed.');
-        return;
-      }
-
-      setFile(selectedFile);
-      const url = URL.createObjectURL(selectedFile);
-      setPreviewUrl(url);
+  const fetchData = async () => {
+    try {
+      const data = await getAllAdvertisements();
+      setAdvertisements(data);
+    } catch (err) {
+      console.error('Failed to load ads');
     }
   };
 
-  const validateUrl = () => {
-    if (formData.type === 'YOUTUBE') {
-      const ytRegex = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.?be)\/.+$/;
-      if (!ytRegex.test(formData.mediaUrl)) {
-        setErrorMsg('Please enter a valid YouTube URL.');
-        return false;
-      }
-    } else if (formData.type === 'INSTAGRAM') {
-      const igRegex = /^(https?:\/\/)?(www\.)?(instagram\.com)\/.+$/;
-      if (!igRegex.test(formData.mediaUrl)) {
-        setErrorMsg('Please enter a valid Instagram URL.');
-        return false;
-      }
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+      setPreview(URL.createObjectURL(selectedFile));
+    }
+  };
+
+  const validateForm = () => {
+    if (formData.adType === 'IMAGE' && !file) {
+      toast.error(t('admin.ads.toast.uploadRequired'));
+      return false;
+    }
+    if (formData.adType === 'YOUTUBE' && !formData.externalUrl.includes('youtube.com') && !formData.externalUrl.includes('youtu.be')) {
+      toast.error(t('admin.ads.toast.invalidYoutubeUrl'));
+      return false;
+    }
+    if (formData.adType === 'INSTAGRAM' && !formData.externalUrl.includes('instagram.com')) {
+      toast.error(t('admin.ads.toast.invalidInstagramUrl'));
+      return false;
     }
     return true;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    if (!validateForm()) return;
 
-    if (formData.type !== 'IMAGE' && !validateUrl()) {
-      return;
-    }
-
-    if (formData.type === 'IMAGE' && !file && !previewUrl) {
-      setErrorMsg('Please upload an image for IMAGE type advertisement.');
-      return;
-    }
-
-    setLoading(true);
+    setIsSubmitting(true);
     try {
-      const formDataToSend = new FormData();
-      const adJson = JSON.stringify({
+      const data = new FormData();
+      
+      // Map frontend fields to backend AdvertisementRequestDto
+      const advertisementData = {
         title: formData.title,
         description: formData.description,
-        active: formData.active,
-        type: formData.type,
-        mediaUrl: formData.mediaUrl || null,
-        expiryDate: formData.expiryDate ? formData.expiryDate : null
-      });
-      formDataToSend.append('advertisement', new Blob([adJson], { type: 'application/json' }));
-      if (file && formData.type === 'IMAGE') {
-        formDataToSend.append('file', file);
-      }
+        type: formData.adType,
+        mediaUrl: formData.externalUrl,
+        active: formData.isActive,
+        // Convert YYYY-MM-DD to LocalDateTime string
+        expiryDate: formData.expiryDate ? `${formData.expiryDate}T00:00:00` : null
+      };
 
-      await addAd(formDataToSend);
-      closeModal();
-    } catch (error) {
-      setErrorMsg(error.response?.data?.message || "Failed to add advertisement");
+      data.append('advertisement', new Blob([JSON.stringify(advertisementData)], { type: 'application/json' }));
+      if (file) data.append('file', file);
+
+      await createAdvertisement(data);
+      toast.success(t('admin.ads.toast.addSuccess') || 'Advertisement published successfully!');
+      setIsModalOpen(false);
+      setFile(null);
+      setPreview(null);
+      setFormData({
+        title: '', description: '', adType: 'IMAGE', externalUrl: '', expiryDate: '', isActive: true
+      });
+      await fetchData();
+    } catch (err) {
+       // Detailed error handling for security/validation
+       const errorMsg = err.response?.data?.message || err.message || '';
+       if (errorMsg.includes('security')) {
+         toast.error(t('admin.ads.toast.invalidFileName'));
+       } else {
+         toast.error(t('admin.ads.toast.addFailed'));
+       }
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete it!'
-    });
-
-    if (result.isConfirmed) {
+    if (window.confirm(t('admin.ads.toast.deleteConfirm'))) {
       try {
-        await deleteAd(id);
-        Swal.fire(
-          'Deleted!',
-          'Your advertisement has been deleted.',
-          'success'
-        );
-      } catch (error) {
-        Swal.fire(
-          'Error!',
-          'Failed to delete advertisement',
-          'error'
-        );
+        await deleteAdvertisementApi(id);
+        fetchData();
+      } catch (err) {
+        toast.error(t('admin.ads.toast.deleteFailed'));
       }
     }
   };
 
-  const handleToggleActive = async (ad) => {
-    try {
-      const formDataToSend = new FormData();
-      const adJson = JSON.stringify({
-        title: ad.title,
-        description: ad.description,
-        active: !ad.active,
-        type: ad.type,
-        mediaUrl: ad.mediaUrl,
-        expiryDate: ad.expiryDate
-      });
-      formDataToSend.append('advertisement', new Blob([adJson], { type: 'application/json' }));
+  const toggleStatus = async (id, currentStatus) => {
+    // Optimistic UI update for real-time feel
+    const originalAds = [...advertisements];
+    const updatedAds = advertisements.map(ad => 
+      ad.id === id ? { ...ad, active: !currentStatus } : ad
+    );
+    setAdvertisements(updatedAds);
 
-      await updateAd(ad.id, formDataToSend);
-    } catch (error) {
-      const errorMsg = error.response?.data?.message || error.message || "Failed to update status";
-      Swal.fire({
-        title: 'Error!',
-        text: `Failed to update status: ${errorMsg}`,
-        icon: 'error'
-      });
+    try {
+      await updateAdvertisementStatus(id, !currentStatus);
+      toast.success(t('admin.ads.toast.statusUpdated'));
+    } catch (err) {
+      // Rollback on failure
+      setAdvertisements(originalAds);
+      toast.error(t('admin.ads.toast.updateStatusFailed'));
     }
   };
 
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setFile(null);
-    setPreviewUrl(null);
-    setErrorMsg('');
-    setFormData({ title: '', description: '', active: true, type: 'IMAGE', mediaUrl: '', expiryDate: '' });
+  const getAdIcon = (type) => {
+    switch (type) {
+      case 'IMAGE': return <ImageIcon size={20} />;
+      case 'YOUTUBE': return <Video size={20} />;
+      case 'INSTAGRAM': return <Instagram size={20} />;
+      default: return <FileText size={20} />;
+    }
   };
 
-  const getFileIcon = (url) => {
-    if (!url) return null;
-    if (url.toLowerCase().endsWith('.pdf')) return <FileText size={48} className="text-danger" />;
-    return null;
-  };
-
-  const isImage = (url) => {
-    if (!url) return false;
-    const lower = url.toLowerCase();
-    return lower.endsWith('.jpg') ||
-      lower.endsWith('.jpeg') ||
-      lower.endsWith('.png') ||
-      lower.endsWith('.webp') ||
-      lower.endsWith('.gif') ||
-      lower.endsWith('.avif') ||
-      lower.endsWith('.jfif');
+  const isExpired = (date) => {
+    if (!date) return false;
+    return new Date(date) < new Date();
   };
 
   return (
     <div className="admin-ads-wrapper">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-          <h2 className="h4 fw-bold text-dark mb-1">Advertisements Management</h2>
-          <p className="small text-muted mb-0">Manage promotional banners and files shown on the home page.</p>
+          <h2 className="h4 fw-bold text-dark mb-1">{t('admin.ads.title')}</h2>
+          <p className="small text-muted mb-0">{t('admin.ads.subtitle')}</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="btn admin-ads-btn-new"
-        >
-          <Plus size={20} /> New Advertisement
+        <button onClick={() => setIsModalOpen(true)} className="btn admin-ads-btn-new shadow-sm">
+          <Plus size={20} className="me-2" /> {t('admin.ads.newAd')}
         </button>
       </div>
 
-      <div className="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
-        {ads.map(ad => (
-          <div key={ad.id} className="col">
+      <div className="row g-4">
+        {advertisements.map(ad => (
+          <div key={ad.id} className="col-md-6 col-xl-4">
             <div className={`admin-ads-card ${ad.active ? 'active' : ''}`}>
               <div className="admin-ads-card-header">
-                <div className="d-flex align-items-center gap-3">
-                  <label className="admin-ads-toggle">
-                    <input
-                      type="checkbox"
-                      checked={ad.active}
-                      onChange={() => handleToggleActive(ad)}
+                <span className={`admin-ads-status-text ${ad.active ? 'active' : ''}`}>
+                  {ad.active ? t('admin.ads.active') : t('admin.ads.inactive')}
+                </span>
+                <div className="d-flex gap-3 align-items-center">
+                  <label className="admin-ads-toggle mb-0">
+                    <input 
+                      type="checkbox" 
+                      checked={ad.active} 
+                      onChange={() => toggleStatus(ad.id, ad.active)} 
                     />
                     <span className="admin-ads-slider"></span>
                   </label>
-                  <span className={`admin-ads-status-text ${ad.active ? 'active' : ''}`}>
-                    {ad.active ? 'Active' : 'Inactive'}
-                  </span>
+                  <button onClick={() => handleDelete(ad.id)} className="admin-ads-btn-delete">
+                    <Trash2 size={18} />
+                  </button>
                 </div>
-                <button
-                  onClick={() => handleDelete(ad.id)}
-                  className="btn admin-ads-btn-delete"
-                >
-                  <Trash2 size={16} />
-                </button>
               </div>
+
               <div className="admin-ads-card-media">
-                {ad.type === 'IMAGE' && ad.mediaUrl ? (
+                {ad.type === 'IMAGE' ? (
                   <img src={`${API_BASE_URL}${ad.mediaUrl}`} alt={ad.title} className="admin-ads-preview-img" />
-                ) : ad.type === 'YOUTUBE' ? (
-                  <div className="admin-ads-file-placeholder bg-light">
-                    <Video size={48} className="text-danger" />
-                    <span className="small mt-2 text-muted fw-bold">YouTube Video</span>
-                  </div>
-                ) : ad.type === 'INSTAGRAM' ? (
-                  <div className="admin-ads-file-placeholder bg-light">
-                    <Instagram size={48} className="text-danger" />
-                    <span className="small mt-2 text-muted fw-bold">Instagram Post</span>
-                  </div>
                 ) : (
                   <div className="admin-ads-no-media">
-                    <ImageIcon size={32} className="text-muted opacity-50" />
-                    <span className="small mt-2 text-muted">No Media attached</span>
+                    {getAdIcon(ad.type)}
+                    <span className="mt-2 x-small fw-bold">
+                       {ad.type === 'YOUTUBE' ? t('admin.ads.youtubeVideo') : t('admin.ads.instagramPost')}
+                    </span>
+                  </div>
+                )}
+                {isExpired(ad.expiryDate) && (
+                  <div className="position-absolute top-0 start-0 m-2">
+                    <span className="admin-ads-expired-tag">
+                      {t('admin.ads.expired')}
+                    </span>
                   </div>
                 )}
               </div>
+              
               <div className="admin-ads-card-body">
-                <div className="d-flex align-items-center gap-2 mb-2">
-                  {ad.type === 'YOUTUBE' && <Video size={16} className="text-danger" />}
-                  {ad.type === 'INSTAGRAM' && <Instagram size={16} className="text-danger" />}
-                  {ad.type === 'IMAGE' && <ImageIcon size={16} className="text-primary" />}
-                  <span className="badge bg-light text-dark border">{ad.type}</span>
-                  {ad.expiryDate && (
-                    <span className="badge bg-light text-warning border d-flex align-items-center gap-1">
-                      <Calendar size={12} /> {new Date(ad.expiryDate).toLocaleDateString()}
-                    </span>
-                  )}
-                  {ad.expiryDate && new Date(ad.expiryDate) < new Date() && (
-                    <span className="admin-ads-expired-tag ms-auto">
-                      Expired
-                    </span>
-                  )}
-                </div>
-                <h3 className="h5 fw-bold text-dark mb-2">{ad.title}</h3>
-                <p className="small text-muted mb-0 lh-base">{ad.description}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-        {ads.length === 0 && (
+                <h3 className="h6 fw-bold text-dark mb-2">{ad.title}</h3>
+                <p className="small text-muted mb-3 line-clamp-2" style={{ minHeight: '3em' }}>{ad.description}</p>
+                
+                <div className="d-flex align-items-center justify-content-between mt-3 pt-3 border-top">
+                  {ad.expiryDate ? (
+                    <div className="d-flex align-items-center gap-2 x-small text-muted">
+                      <Calendar size={12} />
+                      <span>{new Date(ad.expiryDate).toLocaleDateString()}</span>
+                    </div>
+                  ) : <div></div>}
+                  <div className="text-primary">
+                    {getAdIcon(ad.type)}
+                  </div>
+                  </div>
+                  </div>
+                  </div>
+                  </div>
+                  ))}
+
+        {advertisements.length === 0 && (
           <div className="col-12">
             <div className="admin-ads-empty-state">
-              <div className="opacity-50 mb-3">
-                <Eye size={48} className="text-muted" />
-              </div>
-              <p className="text-muted small mb-0 fw-medium">No advertisements running. Add one to promote offers on the homepage.</p>
+              <ImageIcon size={48} className="text-muted opacity-25 mb-3" />
+              <p className="text-muted mb-0">{t('admin.ads.noAds')}</p>
             </div>
           </div>
         )}
@@ -277,177 +238,144 @@ export const AdminAds = () => {
         <div className="admin-ads-modal-overlay">
           <div className="admin-ads-modal-card">
             <div className="admin-ads-modal-header">
-              <div className="d-flex align-items-center gap-2">
-                <div className="bg-primary-light p-2 rounded-3 text-primary">
-                  <Plus size={20} />
-                </div>
-                <h3 className="h5 fw-bold text-dark mb-0">New Advertisement</h3>
-              </div>
-              <button
-                onClick={closeModal}
-                className="btn-close"
-              />
+              <h3 className="h5 fw-bold text-dark mb-0 ms-3">{t('admin.ads.newAd')}</h3>
+              <button onClick={() => setIsModalOpen(false)} className="btn-close me-2" />
             </div>
-            <form onSubmit={handleSubmit} className="p-0">
+            
+            <form onSubmit={handleSubmit}>
               <div className="admin-ads-modal-body">
-                {errorMsg && (
-                  <div className="alert alert-danger py-2 small fw-bold d-flex align-items-center gap-2 mb-4 border-0 shadow-sm">
-                    <X size={16} /> {errorMsg}
-                  </div>
-                )}
-
-                {/* Section 1: Content Details */}
                 <div className="admin-ads-form-section">
                   <span className="admin-ads-section-title">
-                    <FileText size={14} /> 1. Content Details
+                    <FileText size={14} /> {t('admin.ads.promoDetails')}
                   </span>
                   <div className="mb-3">
-                    <label className="admin-ads-form-label">Promo Title</label>
+                    <label className="admin-ads-form-label">{t('admin.ads.promoTitle')}</label>
                     <div className="admin-ads-input-group">
-                      <Plus className="admin-ads-input-icon" size={18} />
-                      <input
-                        type="text" required
-                        value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })}
-                        className="form-control admin-ads-input admin-ads-input-with-icon"
-                        placeholder="e.g. Summer Special"
-                        disabled={loading}
+                      <div className="admin-ads-input-icon"><FileText size={18} /></div>
+                      <input 
+                        type="text" required 
+                        value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
+                        className="form-control admin-ads-input admin-ads-input-with-icon w-100" 
+                        placeholder={t('admin.ads.titlePlaceholder')}
                       />
                     </div>
                   </div>
                   <div className="mb-0">
-                    <label className="admin-ads-form-label">Description</label>
-                    <textarea
-                      required rows={3}
-                      value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })}
-                      className="form-control admin-ads-input"
-                      placeholder="Describe the offer..."
-                      disabled={loading}
-                      style={{ paddingLeft: '12px' }}
+                    <label className="admin-ads-form-label">{t('admin.ads.description')}</label>
+                    <textarea 
+                      rows="2" required
+                      value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
+                      className="form-control admin-ads-input w-100" placeholder={t('admin.ads.descPlaceholder')}
                     />
                   </div>
                 </div>
 
-                {/* Section 2: Media Configuration */}
                 <div className="admin-ads-form-section">
                   <span className="admin-ads-section-title">
-                    <ImageIcon size={14} /> 2. Media Configuration
+                    <ImageIcon size={14} /> {t('admin.ads.mediaConfig')}
                   </span>
                   <div className="mb-3">
-                    <label className="admin-ads-form-label">Advertisement Type</label>
-                    <div className="admin-ads-input-group">
-                      <ImageIcon className="admin-ads-input-icon" size={18} />
-                      <select
-                        className="form-select admin-ads-input admin-ads-input-with-icon"
-                        value={formData.type}
-                        onChange={e => setFormData({ ...formData, type: e.target.value, mediaUrl: '' })}
-                        disabled={loading}
-                      >
-                        <option value="IMAGE">Promotional Image</option>
-                        <option value="YOUTUBE">YouTube Video</option>
-                        <option value="INSTAGRAM">Instagram Post/Reel</option>
-                      </select>
+                    <label className="admin-ads-form-label">{t('admin.ads.adType')}</label>
+                    <div className="row g-2">
+                      {[
+                        { id: 'IMAGE', icon: <ImageIcon size={16} />, label: t('admin.ads.promoImage') },
+                        { id: 'YOUTUBE', icon: <Video size={16} />, label: t('admin.ads.youtubeVideo') },
+                        { id: 'INSTAGRAM', icon: <Instagram size={16} />, label: t('admin.ads.igPostReel') }
+                      ].map(type => (
+                        <div key={type.id} className="col-4">
+                          <button
+                            type="button"
+                            className={`btn btn-sm w-100 border py-2 d-flex flex-column align-items-center gap-1 ${formData.adType === type.id ? 'btn-dark' : 'btn-light'}`}
+                            onClick={() => setFormData({...formData, adType: type.id})}
+                          >
+                            {type.icon}
+                            <span className="x-small fw-bold">{type.label}</span>
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
-                  {formData.type === 'IMAGE' ? (
-                    <div>
-                      <label className="admin-ads-form-label">Upload Image</label>
+                  {formData.adType === 'IMAGE' ? (
+                    <div className="mb-0">
+                      <label className="admin-ads-form-label">{t('admin.ads.uploadImage')}</label>
                       <div className="admin-ads-file-upload-container">
-                        <input
-                          type="file"
-                          id="adFile"
-                          onChange={handleFileChange}
-                          className="d-none"
-                          accept="image/jpeg,image/png,image/webp"
-                          disabled={loading}
-                        />
-                        <label htmlFor="adFile" className="admin-ads-file-upload-label">
-                          {previewUrl ? (
-                            <img src={previewUrl} alt="Preview" className="admin-ads-upload-preview" />
+                        <input type="file" accept="image/*" onChange={handleFileChange} id="adFile" hidden />
+                        <label htmlFor="adFile" className="admin-ads-file-upload-label w-100">
+                          {preview ? (
+                            <div className="position-relative w-100 h-100">
+                              <img src={preview} className="admin-ads-upload-preview w-100" alt="Preview" />
+                              <div className="admin-ads-file-overlay">{t('admin.ads.clickToUpload')}</div>
+                            </div>
                           ) : (
-                            <div className="d-flex flex-column align-items-center py-3">
-                              <Upload size={32} className="text-primary opacity-50 mb-2" />
-                              <span className="small text-muted fw-bold">Click to upload image</span>
-                              <span className="x-small text-muted mt-1">(JPG, PNG, WEBP)</span>
+                            <div className="admin-ads-file-placeholder">
+                              <Upload size={24} className="text-muted mb-2" />
+                              <span className="small text-muted fw-bold">{t('admin.ads.clickToUpload')}</span>
                             </div>
                           )}
                         </label>
                       </div>
                     </div>
                   ) : (
-                    <div>
-                      <label className="admin-ads-form-label">{formData.type === 'YOUTUBE' ? 'YouTube' : 'Instagram'} URL</label>
+                    <div className="mb-0">
+                      <label className="admin-ads-form-label">
+                        {formData.adType === 'YOUTUBE' ? t('admin.ads.youtubeUrl') : t('admin.ads.instagramUrl')}
+                      </label>
                       <div className="admin-ads-input-group">
-                        {formData.type === 'YOUTUBE' ? <Video className="admin-ads-input-icon" size={18} /> : <Instagram className="admin-ads-input-icon" size={18} />}
-                        <input
-                          type="url" required
-                          value={formData.mediaUrl} onChange={e => setFormData({ ...formData, mediaUrl: e.target.value })}
-                          className="form-control admin-ads-input admin-ads-input-with-icon"
-                          placeholder={`https://www.${formData.type === 'YOUTUBE' ? 'youtube.com/watch?v=...' : 'instagram.com/p/...'}`}
-                          disabled={loading}
+                        <div className="admin-ads-input-icon">
+                          {formData.adType === 'YOUTUBE' ? <Video size={18} /> : <Instagram size={18} />}
+                        </div>
+                        <input 
+                          type="url" required 
+                          value={formData.externalUrl} onChange={e => setFormData({...formData, externalUrl: e.target.value})}
+                          className="form-control admin-ads-input admin-ads-input-with-icon w-100" placeholder="https://..."
                         />
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Section 3: Ad Settings */}
                 <div className="admin-ads-form-section mb-0">
                   <span className="admin-ads-section-title">
-                    <Calendar size={14} /> 3. Ad Settings
+                    <Calendar size={14} /> {t('admin.ads.scheduling')}
                   </span>
-                  <div className="mb-3">
-                    <label className="admin-ads-form-label">Expiry Date (Optional)</label>
-                    <div className="admin-ads-input-group">
-                      <Calendar className="admin-ads-input-icon" size={18} />
-                      <input
-                        type="datetime-local"
-                        value={formData.expiryDate} onChange={e => setFormData({ ...formData, expiryDate: e.target.value })}
-                        className="form-control admin-ads-input admin-ads-input-with-icon"
-                        min={new Date().toISOString().slice(0, 16)}
-                        disabled={loading}
+                  <div className="row g-3">
+                    <div className="col-6">
+                      <label className="admin-ads-form-label">{t('admin.ads.expiryDate')}</label>
+                      <input 
+                        type="date"
+                        value={formData.expiryDate} onChange={e => setFormData({...formData, expiryDate: e.target.value})}
+                        className="form-control admin-ads-input w-100"
+                        min={new Date().toISOString().split('T')[0]}
                       />
                     </div>
-                  </div>
-
-                  <div className="form-check d-flex align-items-center gap-3 p-0 m-0">
-                    <label className="admin-ads-toggle">
-                      <input
-                        type="checkbox"
-                        checked={formData.active}
-                        onChange={e => setFormData({ ...formData, active: e.target.checked })}
-                        disabled={loading}
-                      />
-                      <span className="admin-ads-slider"></span>
-                    </label>
-                    <div>
-                      <span className="d-block small fw-bold text-dark">Active Status</span>
-                      <small className="text-muted">Display on homepage immediately after publishing.</small>
+                    <div className="col-6">
+                      <label className="admin-ads-form-label">{t('admin.ads.activeStatus')}</label>
+                      <div className="form-check form-switch mt-2">
+                        <input 
+                          className="form-check-input admin-ads-checkbox" type="checkbox" role="switch" id="activeSwitch"
+                          checked={formData.isActive} onChange={e => setFormData({...formData, isActive: e.target.checked})}
+                        />
+                        <label className="form-check-label x-small text-muted ms-2" htmlFor="activeSwitch">
+                          {t('admin.ads.activeStatusDesc')}
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="admin-ads-modal-footer d-flex gap-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="btn admin-ads-btn-cancel flex-grow-1"
-                  disabled={loading}
-                >
-                  Cancel
+                <button type="button" onClick={() => setIsModalOpen(false)} className="btn admin-ads-btn-cancel flex-grow-1">
+                  {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  className="btn admin-ads-btn-publish flex-grow-1"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className="d-flex align-items-center justify-content-center gap-2">
-                      <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                      Publishing...
-                    </span>
-                  ) : 'Publish Advertisement'}
+                <button type="submit" className="btn admin-ads-btn-publish flex-grow-1 d-flex align-items-center justify-content-center" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin me-2" />
+                      {t('admin.ads.publishing')}
+                    </>
+                  ) : t('admin.ads.publishAd')}
                 </button>
               </div>
             </form>

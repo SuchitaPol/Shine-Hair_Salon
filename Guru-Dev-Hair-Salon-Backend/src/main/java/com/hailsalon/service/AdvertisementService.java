@@ -115,6 +115,15 @@ public class AdvertisementService {
         advertisementRepository.deleteById(id);
     }
 
+    @Transactional
+    public AdvertisementResponseDto updateAdvertisementStatus(Long id, boolean isActive) {
+        Advertisement advertisement = advertisementRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Advertisement not found"));
+        advertisement.setActive(isActive);
+        Advertisement saved = advertisementRepository.save(advertisement);
+        return mapToResponseDto(saved);
+    }
+
     private void updateFields(Advertisement advertisement, AdvertisementRequestDto requestDto) {
         advertisement.setTitle(requestDto.getTitle());
         advertisement.setDescription(requestDto.getDescription());

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { fetchDashboardData } from '../../api/dashboardApi';
 import { getAllAppointments } from '../../api/appointmentApi';
 import { Calendar, Users, IndianRupee, AlertCircle, TrendingUp, Trophy, Star } from 'lucide-react';
@@ -6,6 +8,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import '../../styles/pages/admin/AdminDashboard.css';
 
 export const AdminDashboard = () => {
+  const { t } = useTranslation();
   const [dashboardData, setDashboardData] = useState({
     todayAppointments: 0,
     totalBookings: 0,
@@ -65,7 +68,7 @@ export const AdminDashboard = () => {
     return (
       <div className="admin-dashboard-wrapper d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
         <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
+          <span className="visually-hidden">{t('common.loading')}</span>
         </div>
       </div>
     );
@@ -77,13 +80,32 @@ export const AdminDashboard = () => {
 
   return (
     <div className="admin-dashboard-wrapper">
+      {/* Delay Alerts */}
+      {delayedAppointments.length > 0 && (
+        <div className="alert alert-danger mb-4 shadow-sm d-flex align-items-center gap-3">
+          <AlertCircle className="text-danger" size={28} />
+          <div>
+            <h4 className="h6 fw-bold mb-1">{t('admin.dashboard.queueDelayDetected')}</h4>
+            <p className="small mb-0">
+              {t('admin.dashboard.queueDelayDesc', { count: delayedAppointments.length })}
+            </p>
+          </div>
+          <button 
+            className="btn btn-sm btn-outline-danger ms-auto"
+            onClick={() => window.location.href = '/admin/appointments'}
+          >
+            {t('admin.dashboard.manageDelays')}
+          </button>
+        </div>
+      )}
+
       {/* KPI Cards Row */}
       <div className="row g-4 mb-4">
         <div className="col-sm-6 col-lg-3">
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Today's Appts</p>
+                <p className="admin-kpi-label">{t('admin.dashboard.todayAppts')}</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{todayAppointments}</h3>
               </div>
               <div className="admin-kpi-icon icon-1">
@@ -97,7 +119,7 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Total Bookings</p>
+                <p className="admin-kpi-label">{t('admin.dashboard.totalBookings')}</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{totalBookings}</h3>
               </div>
               <div className="admin-kpi-icon icon-2">
@@ -111,7 +133,7 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Total Collection</p>
+                <p className="admin-kpi-label">{t('admin.dashboard.estRevenue')}</p>
                 <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection.toLocaleString('en-IN')}</h3>
               </div>
               <div className="admin-kpi-icon icon-3">
@@ -125,7 +147,7 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Active Ads</p>
+                <p className="admin-kpi-label">{t('admin.dashboard.activeAds')}</p>
                 <h3 className="h2 fw-bold text-dark mb-0">{activeAdsCount}</h3>
               </div>
               <div className="admin-kpi-icon icon-4">
@@ -141,7 +163,7 @@ export const AdminDashboard = () => {
         <div className="col-lg-8">
           <div className="admin-chart-card h-100">
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
-              <TrendingUp size={20} className="text-primary" /> Booking Trend (Last 7 Days)
+              <TrendingUp size={20} className="text-primary" /> {t('admin.dashboard.bookingTrend')}
             </h3>
             <div className="admin-chart-container">
               <ResponsiveContainer width="100%" height="100%">
@@ -161,13 +183,13 @@ export const AdminDashboard = () => {
         <div className="col-lg-4">
           <div className="admin-schedule-card h-100">
             <h3 className="h5 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
-              <Calendar size={20} className="text-primary" /> Today's Schedule
+              <Calendar size={20} className="text-primary" /> {t('admin.dashboard.todaysSchedule')}
             </h3>
             <div className="admin-schedule-list">
               {todaysSchedule.length === 0 ? (
                 <div className="admin-empty-schedule">
                   <Calendar size={48} className="mb-3 opacity-25" />
-                  <p className="text-muted small mb-0">No appointments today.</p>
+                  <p className="text-muted small mb-0">{t('admin.dashboard.noAppointments')}</p>
                 </div>
               ) : (
                 <div className="d-grid gap-3">
@@ -175,7 +197,6 @@ export const AdminDashboard = () => {
                     const parsedTime = app.timeSlot.split(' ');
                     const hourText = parsedTime[0] || '';
                     const periodText = parsedTime[1] || '';
-                    const serviceNames = app.services?.map(s => s.name).join(' + ') || 'Service';
 
                     return (
                       <div key={app.id} className="admin-schedule-item">
@@ -185,12 +206,21 @@ export const AdminDashboard = () => {
                         </div>
                         <div className="flex-grow-1">
                           <div className="d-flex align-items-center justify-content-between">
-                            <h4 className="small fw-bold text-dark mb-0">{app.customerName}</h4>
+                            <h4 className="small fw-bold text-dark mb-0">
+                              <AutoTranslate text={app.customerName} />
+                            </h4>
                             {app.status === 'DELAYED' && (
-                              <span className="badge bg-danger text-white x-small">DELAYED</span>
+                              <span className="badge bg-danger text-white x-small">{t('myBookings.status.delayed').toUpperCase()}</span>
                             )}
                           </div>
-                          <p className="admin-schedule-meta">{serviceNames} • {app.branch}</p>
+                          <p className="admin-schedule-meta">
+                            {app.services?.map((s, idx) => (
+                              <React.Fragment key={s.id}>
+                                <AutoTranslate text={s.name} i18nKey={`services.items.${s.name}`} />
+                                {idx < app.services.length - 1 ? ' + ' : ''}
+                              </React.Fragment>
+                            )) || t('common.services')} • {app.branch}'s
+                          </p>
                         </div>
                       </div>
                     )

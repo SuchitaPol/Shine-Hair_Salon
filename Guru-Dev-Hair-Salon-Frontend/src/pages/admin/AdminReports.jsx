@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   ChevronRight,
@@ -9,20 +10,23 @@ import {
   Table,
   Users,
   X,
+  Download
 } from 'lucide-react';
+import { useSalonStore } from '../../store';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
+import { getAllAppointments } from '../../api/appointmentApi';
 import { format, isWithinInterval, parseISO, startOfDay, endOfDay } from 'date-fns';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
-import { getAllAppointments } from '../../api/appointmentApi';
 import { API_BASE_URL } from '../../api/axiosConfig';
 import { Pagination } from '../../components/admin/Pagination';
-import { useSalonStore } from '../../store';
 import '../../styles/pages/admin/AdminReports.css';
 
 export const AdminReports = () => {
+  const { t } = useTranslation();
   const exportBlue = [41, 128, 185];
   const exportBlueLight = [240, 248, 255];
   const { appointments, setAppointments } = useSalonStore();
@@ -127,10 +131,10 @@ export const AdminReports = () => {
 
   const hasFilters = statusFilter !== 'ALL' || dateFrom || dateTo || searchTerm;
   const activeFilterChips = [
-    statusFilter !== 'ALL' ? `Status: ${statusFilter.replace('_', ' ')}` : null,
-    dateFrom ? `From: ${format(parseISO(dateFrom), 'MMM dd, yyyy')}` : null,
-    dateTo ? `To: ${format(parseISO(dateTo), 'MMM dd, yyyy')}` : null,
-    searchTerm ? `Search: ${searchTerm}` : null,
+    statusFilter !== 'ALL' ? `${t('admin.schedules.status')}: ${t(`myBookings.status.${statusFilter.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || statusFilter}` : null,
+    dateFrom ? `${t('admin.reports.to')}: ${format(parseISO(dateFrom), 'MMM dd, yyyy')}` : null,
+    dateTo ? `${t('admin.reports.to')}: ${format(parseISO(dateTo), 'MMM dd, yyyy')}` : null,
+    searchTerm ? `${t('admin.reports.searchPlaceholder')}: ${searchTerm}` : null,
   ].filter(Boolean);
 
   const tableMeta = useMemo(() => {
@@ -143,12 +147,11 @@ export const AdminReports = () => {
         : 'All time';
 
     return [
-      { label: 'View', value: reportView === 'APPOINTMENTS' ? 'Booking ledger' : 'Customer insights' },
+      { label: t('common.pagination.page'), value: totalRecords === 0 ? '0 of 0' : `${currentPage} of ${Math.max(totalPages, 1)}` },
       { label: 'Date range', value: currentRange },
-      { label: 'Page', value: totalRecords === 0 ? '0 of 0' : `${currentPage} of ${Math.max(totalPages, 1)}` },
-      { label: 'Export ready', value: `${totalRecords} record${totalRecords === 1 ? '' : 's'}` },
+      { label: t('admin.reports.resultsCount', { count: totalRecords }), value: `${totalRecords} record${totalRecords === 1 ? '' : 's'}` },
     ];
-  }, [reportView, filteredAppointments.length, customerStats.length, dateFrom, dateTo, currentPage, totalPages]);
+  }, [reportView, filteredAppointments.length, customerStats.length, dateFrom, dateTo, currentPage, totalPages, t]);
 
 
 
@@ -368,6 +371,29 @@ export const AdminReports = () => {
 
   return (
     <div className="admin-reports-wrapper">
+      <div className="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h2 className="h4 fw-bold text-dark mb-1">{t('admin.reports.title')}</h2>
+          <p className="text-muted mb-0">{t('admin.reports.subtitle')}</p>
+        </div>
+        <div className="reports-export-actions m-0">
+          <button
+            onClick={exportToExcel}
+            className="btn btn-outline-success d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
+          >
+            <Table size={18} />
+            <span className="fw-bold">Export Excel</span>
+          </button>
+          <button
+            onClick={exportToPDF}
+            className="btn btn-dark d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
+          >
+            <FileText size={18} />
+            <span className="fw-bold">Export PDF</span>
+          </button>
+        </div>
+      </div>
+
       <section className="reports-toolbar mb-3">
         <div className="reports-toolbar-actions w-100 justify-content-between">
           <div className="report-view-toggle d-flex p-1 rounded-3 gap-1 shadow-sm">
@@ -390,23 +416,6 @@ export const AdminReports = () => {
               Frequent Customers
             </button>
           </div>
-
-          <div className="reports-export-actions m-0">
-              <button
-                onClick={exportToExcel}
-                className="btn btn-outline-success d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
-              >
-                <Table size={18} />
-                <span className="fw-bold">Export Excel</span>
-              </button>
-              <button
-                onClick={exportToPDF}
-                className="btn btn-dark d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm transition-all hover-lift"
-              >
-                <FileText size={18} />
-                <span className="fw-bold">Export PDF</span>
-              </button>
-          </div>
         </div>
       </section>
 
@@ -422,7 +431,7 @@ export const AdminReports = () => {
             </span>
             {hasFilters && (
               <button className="btn btn-sm btn-link text-decoration-none reports-clear-btn" onClick={clearFilters}>
-                Clear filters
+                {t('admin.reports.clearFilters')}
               </button>
             )}
           </div>
@@ -430,17 +439,21 @@ export const AdminReports = () => {
 
         <div className="row g-3 w-100 align-items-end m-0">
           <div className="col-md-3">
-            <label className="form-label small fw-bold text-muted mb-1 ms-1">Select Status</label>
+            <label className="form-label small fw-bold text-muted mb-1 ms-1">{t('admin.schedules.status')}</label>
             <div className="filter-group">
               <Filter size={18} className="text-muted" />
-              <select className="form-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                <option value="ALL">All Statuses</option>
-                <option value="PENDING">Pending</option>
-                <option value="CONFIRMED">Confirmed</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="REJECTED">Rejected</option>
-                <option value="DELAYED">Delayed</option>
+              <select 
+                className="form-select" 
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="ALL">{t('admin.reports.allStatuses')}</option>
+                <option value="PENDING">{t('myBookings.status.pending')}</option>
+                <option value="CONFIRMED">{t('myBookings.status.confirmed')}</option>
+                <option value="IN_PROGRESS">{t('myBookings.status.inProgress')}</option>
+                <option value="COMPLETED">{t('myBookings.status.completed')}</option>
+                <option value="REJECTED">{t('myBookings.status.rejected')}</option>
+                <option value="DELAYED">{t('myBookings.status.delayed')}</option>
               </select>
             </div>
           </div>
@@ -454,16 +467,14 @@ export const AdminReports = () => {
                   type="date"
                   className="form-control"
                   value={dateFrom}
-                  onChange={(event) => setDateFrom(event.target.value)}
-                  placeholder="From Date"
+                  onChange={(e) => setDateFrom(e.target.value)}
                 />
-                <span className="text-muted small fw-bold">TO</span>
-                <input
-                  type="date"
-                  className="form-control"
+                <span className="text-muted small fw-bold">{t('admin.reports.to')}</span>
+                <input 
+                  type="date" 
+                  className="form-control" 
                   value={dateTo}
-                  onChange={(event) => setDateTo(event.target.value)}
-                  placeholder="To Date"
+                  onChange={(e) => setDateTo(e.target.value)}
                 />
               </div>
             </div>
@@ -473,10 +484,10 @@ export const AdminReports = () => {
             <label className="form-label small fw-bold text-muted mb-1 ms-1">Search Customer</label>
             <div className="filter-group">
               <Search size={18} className="text-muted" />
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Search by name or phone..."
+              <input 
+                type="text" 
+                className="form-control" 
+                placeholder={t('admin.reports.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
               />
@@ -498,20 +509,12 @@ export const AdminReports = () => {
       <div className="report-table-card">
         <div className="report-table-header d-flex justify-content-between align-items-center gap-3 flex-wrap">
           <div>
-            <h3 className="chart-title mb-0">{reportView === 'APPOINTMENTS' ? 'Booking History' : 'Frequent Customers'}</h3>
+            <h3 className="chart-title mb-0">{reportView === 'APPOINTMENTS' ? t('admin.reports.apptRecords') : 'Frequent Customers'}</h3>
           </div>
           <span className="reports-record-chip">
             <Clock3 size={14} />
-            {reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length} Records
+            {t('admin.reports.resultsCount', { count: reportView === 'APPOINTMENTS' ? filteredAppointments.length : customerStats.length })}
           </span>
-        </div>
-        <div className="reports-table-meta">
-          {tableMeta.map((item) => (
-            <div key={item.label} className="reports-table-meta-item">
-              <span>{item.label}</span>
-              <strong>{item.value}</strong>
-            </div>
-          ))}
         </div>
 
         <div className="table-responsive">
@@ -520,164 +523,184 @@ export const AdminReports = () => {
               {reportView === 'APPOINTMENTS' ? (
                 <tr>
                   <th className="text-center">Sr. No.</th>
-                  <th>Customer</th>
-                  <th>Date & Time</th>
-                  <th>Status</th>
-                  <th>Employee</th>
-                  <th>Service Photo</th>
-                  <th>Services Selected</th>
-                  <th className="text-end">Paid Amount</th>
-                  <th className="text-center">Action</th>
+                  <th>{t('admin.reports.customer')}</th>
+                  <th>{t('admin.reports.dateTime')}</th>
+                  <th>{t('admin.schedules.status')}</th>
+                  <th>{t('admin.employees.professional')}</th>
+                  <th>{t('admin.reports.servicePhoto')}</th>
+                  <th>{t('admin.layout.services')}</th>
+                  <th className="text-end">{t('admin.reports.amount')}</th>
+                  <th className="text-center">{t('admin.employees.actions')}</th>
                 </tr>
               ) : (
                 <tr>
                   <th className="text-center">Sr. No.</th>
-                  <th>Customer</th>
-                  <th>Phone Number</th>
+                  <th>{t('admin.reports.customer')}</th>
+                  <th>{t('contact.phoneNumber')}</th>
                   <th className="text-center">Total Visits</th>
                   <th className="text-end">Total Spent</th>
                   <th>Last Visit</th>
-                  <th className="text-center">Action</th>
+                  <th className="text-center">{t('admin.employees.actions')}</th>
                 </tr>
               )}
             </thead>
             <tbody>
-              {reportView === 'APPOINTMENTS' ? (
-                paginatedData.map((appointment, index) => (
-                  <tr key={appointment.id}>
-                    <td className="text-center fw-bold text-muted">
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </td>
-                    <td>
-                      <div className="reports-person-cell">
-                        <div
-                          className="reports-person-copy cursor-pointer hover-text-primary"
-                          onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
-                        >
-                          <p className="fw-bold mb-0 text-dark">{appointment.customerName}</p>
+              {paginatedData.map((item, index) => {
+                if (reportView === 'APPOINTMENTS') {
+                  const appointment = item;
+                  return (
+                    <tr key={appointment.id}>
+                      <td className="text-center fw-bold text-muted">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td>
+                        <div className="reports-person-cell">
+                          <div
+                            className="reports-person-copy cursor-pointer hover-text-primary"
+                            onClick={() => navigate('/admin/customer-history', { state: { phone: appointment.phoneNumber } })}
+                          >
+                            <p className="fw-bold mb-0 text-dark">
+                              <AutoTranslate text={appointment.customerName} />
+                            </p>
+                            <p className="text-muted mb-0 small d-flex align-items-center gap-1">
+                              <Users size={12} /> {appointment.phoneNumber}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="reports-date-block">
+                          <p className="mb-0 fw-medium">{format(parseISO(appointment.appointmentDate), 'MMM dd, yyyy')}</p>
                           <p className="text-muted mb-0 small d-flex align-items-center gap-1">
-                            <Users size={12} /> {appointment.phoneNumber}
+                            <Clock3 size={12} /> {appointment.timeSlot}
                           </p>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="reports-date-block">
-                        <p className="mb-0 fw-medium">{format(parseISO(appointment.appointmentDate), 'MMM dd, yyyy')}</p>
-                        <p className="text-muted mb-0 small d-flex align-items-center gap-1">
-                          <Clock3 size={12} /> {appointment.timeSlot}
-                        </p>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`badge border px-3 py-2 ${getStatusBadgeClass(appointment.status)}`}>
-                        {appointment.status}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="reports-employee-pill">{appointment.employee?.name || 'Not Assigned'}</span>
-                    </td>
-                    <td>
-                      {appointment.servicePhoto ? (
-                        <button
-                          type="button"
-                          className="service-photo-button"
-                          onClick={() => setSelectedServicePhoto(`${API_BASE_URL}${appointment.servicePhoto}`)}
-                          title="Preview service photo"
-                        >
-                          <img
-                            src={`${API_BASE_URL}${appointment.servicePhoto}`}
-                            alt={`${appointment.customerName} service`}
-                            className="service-photo-img"
-                          />
-                        </button>
-                      ) : (
-                        <div className="service-photo-fallback">No Photo</div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="report-service-tags">
-                        {appointment.services?.map((service, index) => (
-                          <span key={`${service.name}-${index}`} className="small badge bg-white border text-secondary fw-normal">
-                            {service.name}
+                      </td>
+                      <td>
+                        <span className={`badge border px-3 py-2 ${getStatusBadgeClass(appointment.status)}`}>
+                          {t(`myBookings.status.${appointment.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || appointment.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="d-flex align-items-center gap-2">
+                          <div className="bg-light rounded-circle p-1" style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <span className="small fw-bold">{appointment.employee?.name?.charAt(0) || 'N'}</span>
+                          </div>
+                          <span className="fw-medium">
+                            {appointment.employee?.name ? (
+                              <AutoTranslate text={appointment.employee.name} i18nKey={`admin.employees.stylistNames.${appointment.employee.name.trim()}`} />
+                            ) : t('admin.reports.notAssigned')}
                           </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td>
-                      <div className="text-end pe-4">
-                        <p className="fw-black text-dark mb-0">{formatCurrency(appointment.amountPaid || 0)}</p>
-                        {appointment.totalAmount > (appointment.amountPaid || 0) && (
-                          <p className="x-small text-danger mb-0 fw-bold">
-                            {formatCurrency(appointment.totalAmount - (appointment.amountPaid || 0))} Due
-                          </p>
+                        </div>
+                      </td>
+                      <td>
+                        {appointment.servicePhoto ? (
+                          <button
+                            type="button"
+                            className="service-photo-button"
+                            onClick={() => setSelectedServicePhoto(`${API_BASE_URL}${appointment.servicePhoto}`)}
+                            title="Preview service photo"
+                          >
+                            <img
+                              src={`${API_BASE_URL}${appointment.servicePhoto}`}
+                              alt={`${appointment.customerName} service`}
+                              className="service-photo-img"
+                            />
+                          </button>
+                        ) : (
+                          <span className="small text-muted italic">{t('admin.reports.noPhoto')}</span>
                         )}
-                      </div>
-                    </td>
-                    <td className="text-center">
-                      <div className="d-flex align-items-center justify-content-center gap-2">
-                        <button
-                          className="btn btn-sm btn-primary rounded-pill px-3"
-                          onClick={() => navigate('/admin/customers', { state: { phone: appointment.phoneNumber } })}
-                        >
-                          History <ChevronRight size={14} />
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
-                          onClick={() => exportSingleAppointmentPDF(appointment)}
-                          title="Download PDF"
-                        >
-                          <FileText size={14} /> PDF
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                paginatedData.map((customer, index) => (
-                  <tr key={customer.phone}>
-                    <td className="text-center fw-bold text-muted">
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </td>
-                    <td>
-                      <p className="fw-bold mb-0 text-dark">{customer.name}</p>
-                    </td>
-                    <td>
-                      <p className="text-muted mb-0 small d-flex align-items-center gap-1">
-                        <Users size={12} /> {customer.phone}
-                      </p>
-                    </td>
-                    <td className="text-center">
-                      <span className="reports-stat-pill">
-                        {customer.totalVisits} Visits
-                      </span>
-                    </td>
-                    <td className="text-end">
-                      <p className="fw-black text-dark mb-0">{formatCurrency(customer.totalSpent)}</p>
-                    </td>
-                    <td>
-                      <p className="mb-0 fw-medium">{format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}</p>
-                    </td>
-                    <td className="text-center">
-                      <div className="d-flex align-items-center justify-content-center gap-2">
-                        <button
-                          className="btn btn-sm btn-primary rounded-pill px-3"
-                          onClick={() => navigate('/admin/customers', { state: { phone: customer.phone } })}
-                        >
-                          History <ChevronRight size={14} />
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
-                          onClick={() => exportCustomerPDF(customer)}
-                          title="Download PDF"
-                        >
-                          <FileText size={14} /> Report
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
+                      </td>
+                      <td>
+                        <div className="report-service-tags">
+                          {appointment.services?.map((service, idx) => (
+                            <span key={idx} className="small badge bg-white border text-secondary fw-normal">
+                              {t(`services.items.${service.name}`, service.name)}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="text-end pe-4">
+                          <p className="fw-black text-dark mb-0">{formatCurrency(appointment.totalAmount)}</p>
+                          {appointment.amountPaid > 0 && (
+                            <p className="small text-success mb-0 fw-bold">{t('admin.reports.paidAmount', { count: appointment.amountPaid })}</p>
+                          )}
+                          {appointment.totalAmount > (appointment.amountPaid || 0) && (
+                            <p className="x-small text-danger mb-0 fw-bold">
+                              {formatCurrency(appointment.totalAmount - (appointment.amountPaid || 0))} Due
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                      <td className="text-center">
+                        <div className="d-flex align-items-center justify-content-center gap-2">
+                          <button
+                            className="btn btn-sm btn-primary rounded-pill px-3"
+                            onClick={() => navigate('/admin/customer-history', { state: { phone: appointment.phoneNumber } })}
+                          >
+                            History <ChevronRight size={14} />
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
+                            onClick={() => exportSingleAppointmentPDF(appointment)}
+                            title="Download PDF"
+                          >
+                            <FileText size={14} /> PDF
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                } else {
+                  const customer = item;
+                  return (
+                    <tr key={customer.phone}>
+                      <td className="text-center fw-bold text-muted">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td>
+                        <p className="fw-bold mb-0 text-dark">
+                          <AutoTranslate text={customer.name} />
+                        </p>
+                      </td>
+                      <td>
+                        <p className="text-muted mb-0 small d-flex align-items-center gap-1">
+                          <Users size={12} /> {customer.phone}
+                        </p>
+                      </td>
+                      <td className="text-center">
+                        <span className="reports-stat-pill">
+                          {customer.totalVisits} Visits
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <p className="fw-black text-dark mb-0">{formatCurrency(customer.totalSpent)}</p>
+                      </td>
+                      <td>
+                        <p className="mb-0 fw-medium">{format(parseISO(customer.lastVisit), 'MMM dd, yyyy')}</p>
+                      </td>
+                      <td className="text-center">
+                        <div className="d-flex align-items-center justify-content-center gap-2">
+                          <button
+                            className="btn btn-sm btn-primary rounded-pill px-3"
+                            onClick={() => navigate('/admin/customer-history', { state: { phone: customer.phone } })}
+                          >
+                            History <ChevronRight size={14} />
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline-danger border rounded-pill px-3 d-flex align-items-center gap-1"
+                            onClick={() => exportCustomerPDF(customer)}
+                            title="Download PDF"
+                          >
+                            <FileText size={14} /> Report
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                }
+              })}
             </tbody>
           </table>
 
@@ -686,10 +709,10 @@ export const AdminReports = () => {
               <div className="mb-3 opacity-25">
                 <Search size={48} />
               </div>
-              <h4 className="reports-empty-title">No records found</h4>
+              <h4 className="reports-empty-title">{t('admin.reports.noResults')}</h4>
               <p className="text-muted fw-medium mb-3">Adjust the current filters or clear them to load more report data.</p>
               <button className="btn btn-link btn-sm text-decoration-none" onClick={clearFilters}>
-                Clear all filters
+                {t('admin.reports.clearFilters')}
               </button>
             </div>
           )}

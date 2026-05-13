@@ -1,11 +1,24 @@
 import axios from 'axios';
 import { toast } from 'sonner';
+import i18n from '../i18n';
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
 const apiClient = axios.create({
   baseURL: `${API_BASE_URL}/api`, // Adjust if backend port changes
 });
+
+// Add language header to every request
+apiClient.interceptors.request.use(
+  (config) => {
+    const lang = i18n.language || 'en';
+    config.headers['Accept-Language'] = lang;
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 // Global error handler
 apiClient.interceptors.response.use(

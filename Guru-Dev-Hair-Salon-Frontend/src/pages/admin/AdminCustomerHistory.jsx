@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, User, Phone, Calendar, Clock, Scissors, CreditCard, ChevronRight, Loader2, Image as ImageIcon, History as HistoryIcon } from 'lucide-react';
+import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { getAppointmentsByPhone } from '../../api/appointmentApi';
 import { format, parse } from 'date-fns';
 import { toast } from 'sonner';
@@ -8,6 +10,7 @@ import { API_BASE_URL } from '../../api/axiosConfig';
 import '../../styles/pages/admin/AdminCustomerHistory.css';
 
 export const AdminCustomerHistory = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const [phoneNumber, setPhoneNumber] = useState(location.state?.phone || '');
   const [history, setHistory] = useState(null);
@@ -16,7 +19,7 @@ export const AdminCustomerHistory = () => {
 
   const performSearch = useCallback(async (phone) => {
     if (!phone || phone.length !== 10) {
-      toast.error('Please enter a valid 10-digit phone number');
+      toast.error(t('admin.customerHistory.toast.invalidPhone'));
       return;
     }
 
@@ -26,15 +29,15 @@ export const AdminCustomerHistory = () => {
       const data = await getAppointmentsByPhone(phone);
       setHistory(data);
       if (data.length === 0) {
-        toast.info('No history found for this number');
+        toast.info(t('admin.customerHistory.toast.noHistory'));
       }
     } catch (error) {
       console.error('Search failed:', error);
-      toast.error('Failed to fetch customer history');
+      toast.error(t('admin.customerHistory.toast.fetchFailed'));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (location.state?.phone) {
@@ -70,8 +73,8 @@ export const AdminCustomerHistory = () => {
   return (
     <div className="admin-history-wrapper">
       <div className="admin-history-header mb-4">
-        <h2 className="h4 fw-bold text-dark mb-1">Customer History Lookup</h2>
-        <p className="small text-muted mb-0">Search and view complete booking history by phone number.</p>
+        <h2 className="h4 fw-bold text-dark mb-1">{t('admin.customerHistory.title')}</h2>
+        <p className="small text-muted mb-0">{t('admin.customerHistory.subtitle')}</p>
       </div>
 
       {/* Search Section */}
@@ -83,7 +86,7 @@ export const AdminCustomerHistory = () => {
           <input
             type="tel"
             className="form-control"
-            placeholder="Search by 10-digit phone number..."
+            placeholder={t('admin.customerHistory.searchPlaceholder') || "Search by 10-digit phone number..."}
             value={phoneNumber}
             onChange={handlePhoneChange}
             maxLength={10}
@@ -98,7 +101,7 @@ export const AdminCustomerHistory = () => {
             ) : (
               <Search size={20} />
             )}
-            <span className="d-none d-sm-inline">Search History</span>
+            <span className="d-none d-sm-inline">{t('admin.customerHistory.searchHistory')}</span>
           </button>
         </form>
       </div>
@@ -107,7 +110,7 @@ export const AdminCustomerHistory = () => {
       {isLoading ? (
         <div className="d-flex flex-column align-items-center justify-content-center py-5">
           <Loader2 size={48} className="animate-spin text-primary mb-3" />
-          <p className="fw-bold text-muted">Fetching customer records...</p>
+          <p className="fw-bold text-muted">{t('admin.customerHistory.fetching')}</p>
         </div>
       ) : history && history.length > 0 ? (
         <div className="admin-history-results">
@@ -118,13 +121,15 @@ export const AdminCustomerHistory = () => {
                 <User size={32} />
               </div>
               <div>
-                <h3 className="h5 fw-bold text-dark mb-1">{history[0].customerName}</h3>
+                <h3 className="h5 fw-bold text-dark mb-1">
+                  <AutoTranslate text={history[0].customerName} />
+                </h3>
                 <div className="d-flex gap-3">
                   <span className="small text-muted d-flex align-items-center gap-1">
                     <Phone size={14} /> {history[0].phoneNumber}
                   </span>
                   <span className="small text-muted d-flex align-items-center gap-1">
-                    <HistoryIcon size={14} /> {history.length} Total Bookings
+                    <HistoryIcon size={14} /> {t('admin.customerHistory.totalBookings')}: {history.length}
                   </span>
                 </div>
               </div>
@@ -140,7 +145,7 @@ export const AdminCustomerHistory = () => {
                   <div className="col-md-3 bg-light border-end p-4 text-center d-flex flex-column justify-content-center align-items-center">
                     <div className="bg-white shadow-sm p-2 rounded-3 mb-3 w-100">
                       <p className="x-small text-muted uppercase fw-black letter-spacing-1 mb-1">
-                        {format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'MMM')}
+                        {t(`common.monthsShort.${format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'MMM').toLowerCase()}`)}
                       </p>
                       <p className="h3 fw-black text-dark mb-0">
                         {format(parse(booking.appointmentDate, 'yyyy-MM-dd', new Date()), 'dd')}
@@ -150,7 +155,7 @@ export const AdminCustomerHistory = () => {
                       </p>
                     </div>
                     <span className={`admin-history-badge rounded-pill px-3 py-1 ${getStatusClass(booking.status)}`}>
-                      {booking.status}
+                      {t(`myBookings.status.${booking.status.toLowerCase().replace(/_([a-z])/g, (m, p1) => p1.toUpperCase())}`) || booking.status}
                     </span>
                   </div>
 
@@ -162,20 +167,20 @@ export const AdminCustomerHistory = () => {
                           <Clock size={16} className="text-muted" />
                           <span className="fw-bold text-dark">{booking.timeSlot}</span>
                           <span className="mx-2 text-muted opacity-25">|</span>
-                          <span className="small text-muted">{booking.branch}'s Salon</span>
+                          <span className="small text-muted">{t(`admin.services.${booking.branch.toLowerCase()}sSalon`, `${booking.branch}'s Salon`)}</span>
                         </div>
                         <div className="d-flex flex-wrap gap-2">
                           {booking.services?.map((s, idx) => (
                             <span key={idx} className="badge bg-white border text-secondary fw-normal px-2 py-1">
-                              {s.name}
+                              {t(`services.items.${s.name}`, s.name)}
                             </span>
                           ))}
                         </div>
                       </div>
                       <div className="text-end">
-                        <p className="x-small text-muted uppercase fw-bold mb-1">Amount Paid</p>
+                        <p className="x-small text-muted uppercase fw-bold mb-1">{t('myBookings.amount')}</p>
                         <p className="h5 fw-black text-success mb-0">₹{booking.amountPaid || 0}</p>
-                        <p className="x-small text-muted mt-1">Total: ₹{booking.totalAmount}</p>
+                        <p className="x-small text-muted mt-1">{t('booking.step5.totalValue')}: ₹{booking.totalAmount}</p>
                       </div>
                     </div>
 
@@ -187,8 +192,12 @@ export const AdminCustomerHistory = () => {
                             <Scissors size={18} className="text-primary" />
                           </div>
                           <div>
-                            <p className="x-small text-muted uppercase fw-bold mb-0">Assigned Stylist</p>
-                            <p className="small fw-bold text-dark mb-0">{booking.employee?.name || 'Not Assigned'}</p>
+                            <p className="x-small text-muted uppercase fw-bold mb-0">{t('admin.customerHistory.assignedStylist')}</p>
+                            <p className="small fw-bold text-dark mb-0">
+                              {booking.employee?.name ? (
+                                <AutoTranslate text={booking.employee.name} i18nKey={`admin.employees.stylistNames.${booking.employee.name.trim()}`} />
+                              ) : t('admin.reports.notAssigned')}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -202,11 +211,11 @@ export const AdminCustomerHistory = () => {
                               className="btn btn-sm btn-outline-primary d-flex align-items-center gap-2 rounded-3"
                             >
                               <ImageIcon size={14} />
-                              View Payment Proof
+                              {t('admin.customerHistory.viewPayment')}
                             </button>
                           </div>
                         ) : (
-                          <span className="x-small text-muted italic">No payment image</span>
+                          <span className="x-small text-muted italic">{t('admin.customerHistory.noPaymentImage')}</span>
                         )}
                       </div>
                     </div>
@@ -221,17 +230,17 @@ export const AdminCustomerHistory = () => {
           <div className="bg-light d-inline-block p-4 rounded-circle mb-3">
             <User size={48} className="text-muted opacity-25" />
           </div>
-          <h4 className="fw-bold text-dark">No records found</h4>
-          <p className="text-muted">We couldn't find any bookings for "{phoneNumber}"</p>
+          <h4 className="fw-bold text-dark">{t('admin.customerHistory.noRecords')}</h4>
+          <p className="text-muted">{t('admin.customerHistory.noRecordsDesc', { phone: phoneNumber })}</p>
           <button onClick={() => setHasSearched(false)} className="btn btn-link text-primary text-decoration-none fw-bold">
-            Try a different number
+            {t('admin.customerHistory.tryDifferent')}
           </button>
         </div>
       )}
 
       {!hasSearched && (
         <div className="text-center py-5 border-2 border-dashed rounded-4">
-          <p className="text-muted mb-0">Enter a phone number above to see the customer's full journey.</p>
+          <p className="text-muted mb-0">{t('admin.customerHistory.searchPrompt')}</p>
         </div>
       )}
     </div>

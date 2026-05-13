@@ -1,53 +1,45 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useSalonStore } from '../../store';
-import { loginAdmin } from '../../api/authApi';
-import { Lock, Mail, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { login as apiLogin } from '../../api/authApi';
+import { useSalonStore } from '../../store';
+import { Mail, Lock, LogIn, Loader2, Eye, EyeOff } from 'lucide-react';
 import '../../styles/pages/admin/AdminLogin.css';
 
 export const AdminLogin = () => {
+  const { t } = useTranslation();
+  const { login: storeLogin } = useSalonStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  
-  const { login } = useSalonStore()
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    
-    // 1. Mandatory fields check
+
     if (!email || !password) {
-      toast.error('Both email and password are mandatory fields');
+      toast.error(t('admin.login.errorMandatory'));
       return;
     }
 
-    // 2. Email format validation (@ sign)
     if (!email.includes('@')) {
-      toast.error('Email must contain @ symbol');
+      toast.error(t('admin.login.errorAtSymbol'));
       return;
     }
 
-    // 3. No capital letters validation
-    if (/[A-Z]/.test(email)) {
-      toast.error('Email should contain small letters');
-      return;
-    }
-
-    setLoading(true);
+    setIsLoading(true);
     try {
-      const data = await loginAdmin(email, password);
-      login(data);
-      toast.success('Welcome back, Admin!');
+      const response = await apiLogin({ email, password });
+      storeLogin(response);
+      toast.success(t('admin.login.successWelcome'));
       navigate('/admin');
     } catch (error) {
-      console.error('Login error:', error);
-      // The error message from backend is already handled by axios interceptor toast.
-      // If we want to override or handle it specifically here, we can.
+      const message = error.response?.data?.message || 'Invalid credentials';
+      toast.error(message);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -59,19 +51,19 @@ export const AdminLogin = () => {
             <img src="/logoFree.png" alt="GURUDEV Logo" className="login-brand-img mb-1" />
             <span className="logo-text">GURU<span className="text-red">DEV</span></span>
           </div>
-          <h2 className="admin-login-title">ADMIN PANEL</h2>
-          <p className="admin-login-subtitle">Please enter your credentials to continue</p>
+          <h1 className="admin-login-title">{t('admin.login.title')}</h1>
+          <p className="admin-login-subtitle">{t('admin.login.subtitle')}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="admin-login-form">
+        <form onSubmit={handleLogin} className="admin-login-form">
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label>{t('admin.login.emailLabel')}</label>
             <div className="input-wrapper">
               <Mail className="input-icon" size={20} />
               <input
                 type="email"
                 id="email"
-                placeholder="Enter your email"
+                placeholder="admin@gurudev.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -80,12 +72,11 @@ export const AdminLogin = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label>{t('admin.login.passwordLabel')}</label>
             <div className="input-wrapper">
               <Lock className="input-icon" size={20} />
               <input
                 type={showPassword ? "text" : "password"}
-                id="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -103,22 +94,25 @@ export const AdminLogin = () => {
 
           <button 
             type="submit" 
-            className="btn-admin-login" 
-            disabled={loading}
+            className="btn-admin-login"
+            disabled={isLoading}
           >
-            {loading ? (
+            {isLoading ? (
               <>
                 <Loader2 className="spinner" size={20} />
-                Logging in...
+                {t('admin.login.loggingIn')}
               </>
             ) : (
-              "SIGN IN"
+              <>
+                <LogIn size={20} />
+                {t('admin.login.signIn')}
+              </>
             )}
           </button>
         </form>
 
         <div className="admin-login-footer">
-          <p>&copy; 2024 GURU-DEV Hair Salon. All rights reserved.</p>
+          <p>{t('admin.login.footer')}</p>
         </div>
       </div>
     </div>
