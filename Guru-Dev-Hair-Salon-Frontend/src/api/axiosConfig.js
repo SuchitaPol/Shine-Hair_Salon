@@ -18,6 +18,8 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
 // Add language header to every request
 apiClient.interceptors.request.use(
   (config) => {

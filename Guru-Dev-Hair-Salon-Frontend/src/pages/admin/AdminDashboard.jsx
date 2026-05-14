@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { fetchDashboardData } from '../../api/dashboardApi';
-import { Calendar, Users, IndianRupee, TrendingUp } from 'lucide-react';
+import { Calendar, Users, IndianRupee, TrendingUp, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import '../../styles/pages/admin/AdminDashboard.css';
 
@@ -50,6 +49,7 @@ export const AdminDashboard = () => {
   }
 
   const { todayAppointments, totalBookings, totalCollection, activeAdsCount, bookingTrend, todaysSchedule } = dashboardData;
+  const delayedAppointments = todaysSchedule.filter(app => app.status === 'DELAYED');
 
   return (
     <div className="admin-dashboard-wrapper">
@@ -106,10 +106,8 @@ export const AdminDashboard = () => {
           <div className="admin-kpi-card">
             <div className="d-flex align-items-center justify-content-between">
               <div>
-                <p className="admin-kpi-label">Total Collection</p>
-                <h3 className="h2 fw-bold text-dark mb-0">{formatCurrency(totalCollection)}</h3>
                 <p className="admin-kpi-label">{t('admin.dashboard.estRevenue')}</p>
-                <h3 className="h2 fw-bold text-dark mb-0">₹{totalCollection.toLocaleString('en-IN')}</h3>
+                <h3 className="h2 fw-bold text-dark mb-0">{formatCurrency(totalCollection)}</h3>
               </div>
               <div className="admin-kpi-icon icon-3">
                 <IndianRupee size={24} />
@@ -187,14 +185,13 @@ export const AdminDashboard = () => {
                               <span className="badge bg-danger text-white x-small">{t('myBookings.status.delayed').toUpperCase()}</span>
                             )}
                           </div>
-                          <p className="admin-schedule-meta">{serviceNames} &bull; {app.branch}</p>
                           <p className="admin-schedule-meta">
                             {app.services?.map((s, idx) => (
                               <React.Fragment key={s.id}>
                                 <AutoTranslate text={s.name} i18nKey={`services.items.${s.name}`} />
                                 {idx < app.services.length - 1 ? ' + ' : ''}
                               </React.Fragment>
-                            )) || t('common.services')} • {app.branch}'s
+                            )) || t('common.services')} • {app.branch}
                           </p>
                         </div>
                       </div>

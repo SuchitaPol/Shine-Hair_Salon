@@ -26,14 +26,22 @@ public class DashboardService {
         List<AppointmentResponseDto> allAppointments = appointmentService.getAllAppointments();
         LocalDate today = LocalDate.now();
 
-        // 1. Today's Appointments Count (Status = CONFIRMED)
+        // 1. Today's Appointments Count (Status = CONFIRMED or PENDING or DELAYED or IN_PROGRESS)
         long todayAppointmentsCount = allAppointments.stream()
-                .filter(app -> app.getAppointmentDate().equals(today) && app.getStatus() == AppointmentStatus.CONFIRMED)
+                .filter(app -> app.getAppointmentDate().equals(today) && 
+                        (app.getStatus() == AppointmentStatus.CONFIRMED || 
+                         app.getStatus() == AppointmentStatus.PENDING ||
+                         app.getStatus() == AppointmentStatus.DELAYED ||
+                         app.getStatus() == AppointmentStatus.IN_PROGRESS))
                 .count();
 
         // 2. Today's Schedule (List of today's appointments)
         List<AppointmentResponseDto> todaysSchedule = allAppointments.stream()
-                .filter(app -> app.getAppointmentDate().equals(today) && app.getStatus() == AppointmentStatus.CONFIRMED)
+                .filter(app -> app.getAppointmentDate().equals(today) && 
+                        (app.getStatus() == AppointmentStatus.CONFIRMED || 
+                         app.getStatus() == AppointmentStatus.PENDING ||
+                         app.getStatus() == AppointmentStatus.DELAYED ||
+                         app.getStatus() == AppointmentStatus.IN_PROGRESS))
                 .collect(Collectors.toList());
 
         // 3. Total Bookings Count (Status = CONFIRMED or PENDING)
