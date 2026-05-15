@@ -10,11 +10,11 @@ import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 import { Clock, User, Scissors, Check, X, XCircle, Loader2, Camera, Upload, RefreshCw, Calendar as CalendarIcon } from 'lucide-react';
 import { getAllServices } from '../../api/salonServiceApi';
-import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi } from '../../api/appointmentApi';
-import { getAllRegularSchedules } from '../../api/scheduleApi';
+import { getAllAppointments, updateAppointmentStatusApi, startAppointmentApi, completeAppointmentApi, rescheduleAppointmentApi } from '../../api/appointmentApi';
+import { getAllRegularSchedules, getAvailableSlots } from '../../api/scheduleApi';
 import { API_BASE_URL } from '../../api/axiosConfig';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
-
+import { motion, AnimatePresence } from 'motion/react';
 
 const locales = {
   'en-US': enUS,
@@ -41,18 +41,61 @@ export const AdminAppointments = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const [showPhotoUpload, setShowPhotoUpload] = useState(false);
-  const [servicePhoto, setServicePhoto] = useState(null);
-  const [photoPreview, setPhotoPreview] = useState(null);
+  const [servicePhotos, setServicePhotos] = useState([]);
+  const [photoPreviews, setPhotoPreviews] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Reschedule State
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [rescheduleTimeSlot, setRescheduleTimeSlot] = useState(null);
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
   const [isCameraActive, setIsCameraActive] = useState(false);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
+  // Fetch slots for reschedule
+  useEffect(() => {
+    if (showReschedule && selectedEvent && rescheduleDate) {
+      setIsLoadingSlots(true);
+      getAvailableSlots(selectedEvent.branch, rescheduleDate)
+        .then(slots => {
+          setAvailableSlots(slots);
+        })
+        .catch(err => console.error("Failed to fetch slots:", err))
+        .finally(() => setIsLoadingSlots(false));
+    }
+  }, [showReschedule, selectedEvent, rescheduleDate]);
+
+  const handleAdminReschedule = async () => {
+    if (!rescheduleTimeSlot) {
+      toast.error(t('myBookings.selectNewTime'));
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await rescheduleAppointmentApi(selectedEvent.id, {
+        newDate: rescheduleDate,
+        newTimeSlot: rescheduleTimeSlot
+      });
+      
+      const apptData = await getAllAppointments();
+      setAppointments(apptData);
+      
+      toast.success(t('myBookings.rescheduleSuccess'));
+      setShowReschedule(false);
+      setSelectedEvent(null);
+    } catch (err) {
+      toast.error(t('myBookings.rescheduleError') || "Reschedule failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const startCamera = async () => {
     setIsCameraActive(true);
-    setPhotoPreview(null);
-    setServicePhoto(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { facingMode: 'environment' } 
@@ -86,9 +129,11 @@ export const AdminAppointments = () => {
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       
       canvas.toBlob((blob) => {
-        const file = new File([blob], "service_capture.jpg", { type: "image/jpeg" });
-        setServicePhoto(file);
-        setPhotoPreview(URL.createObjectURL(blob));
+        const file = new File([blob], `service_capture_${servicePhotos.length + 1}.jpg`, { type: "image/jpeg" });
+        if (servicePhotos.length < 3) {
+          setServicePhotos([...servicePhotos, file]);
+          setPhotoPreviews([...photoPreviews, URL.createObjectURL(blob)]);
+        }
         stopCamera();
       }, 'image/jpeg', 0.9);
     }
@@ -208,22 +253,36 @@ export const AdminAppointments = () => {
   };
 
   const handlePhotoChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setServicePhoto(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
+    const files = Array.from(e.target.files);
+    if (servicePhotos.length >= 3) {
+      toast.error(t('admin.appointments.toast.maxPhotos') || "Maximum 3 photos allowed");
+      return;
     }
+    
+    const remaining = 3 - servicePhotos.length;
+    const filesToAdd = files.slice(0, remaining);
+    
+    const newPreviews = filesToAdd.map(file => URL.createObjectURL(file));
+    setServicePhotos([...servicePhotos, ...filesToAdd]);
+    setPhotoPreviews([...photoPreviews, ...newPreviews]);
+  };
+
+  const removePhoto = (index) => {
+    const newPhotos = [...servicePhotos];
+    newPhotos.splice(index, 1);
+    setServicePhotos(newPhotos);
+    
+    const newPreviews = [...photoPreviews];
+    URL.revokeObjectURL(newPreviews[index]);
+    newPreviews.splice(index, 1);
+    setPhotoPreviews(newPreviews);
   };
 
   const handleCompleteAppointment = async () => {
     if (selectedEvent) {
       setIsSubmitting(true);
       try {
-        const updated = await completeAppointmentApi(selectedEvent.id, servicePhoto);
+        const updated = await completeAppointmentApi(selectedEvent.id, servicePhotos);
         updateAppointmentStatus(selectedEvent.id, 'COMPLETED');
         
         // Refresh all appointments
@@ -235,7 +294,7 @@ export const AdminAppointments = () => {
           status: 'COMPLETED', 
           actualEndTime: updated.actualEndTime, 
           delayMinutes: updated.delayMinutes,
-          servicePhoto: updated.servicePhoto 
+          servicePhotos: updated.servicePhotos 
         });
         
         toast.success(t('admin.appointments.toast.completed'));
@@ -243,8 +302,8 @@ export const AdminAppointments = () => {
            toast.info(t('admin.appointments.toast.delayRecorded', { count: updated.delayMinutes }));
         }
         setShowPhotoUpload(false);
-        setServicePhoto(null);
-        setPhotoPreview(null);
+        setServicePhotos([]);
+        setPhotoPreviews([]);
       } catch (err) {
         toast.error(t('admin.appointments.toast.completeFailed'));
       } finally {
@@ -504,20 +563,30 @@ export const AdminAppointments = () => {
 
                   <div className="admin-appt-actions mt-2">
                     {selectedEvent.status.toUpperCase() === 'PENDING' ? (
-                      <div className="d-flex gap-3">
+                      <div className="d-flex flex-column gap-2">
+                        <div className="d-flex gap-3">
+                          <button
+                            onClick={() => handleStatusUpdate('Rejected')}
+                            className="btn admin-appt-btn-reject flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                          >
+                            <XCircle size={18} />
+                            {t('admin.appointments.reject')}
+                          </button>
+                          <button
+                            onClick={() => handleStatusUpdate('Confirmed')}
+                            className="btn admin-appt-btn-confirm flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                          >
+                            <Check size={18} />
+                            {t('admin.appointments.confirm')}
+                          </button>
+                        </div>
                         <button
-                          onClick={() => handleStatusUpdate('Rejected')}
-                          className="btn admin-appt-btn-reject flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                          onClick={() => { setShowReschedule(true); setRescheduleDate(selectedEvent.appointmentDate || selectedEvent.date); }}
+                          className="btn btn-outline-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
+                          style={{ borderRadius: 'var(--radius-md)', padding: '10px' }}
                         >
-                          <XCircle size={18} />
-                          {t('admin.appointments.reject')}
-                        </button>
-                        <button
-                          onClick={() => handleStatusUpdate('Confirmed')}
-                          className="btn admin-appt-btn-confirm flex-grow-1 d-flex align-items-center justify-content-center gap-2"
-                        >
-                          <Check size={18} />
-                          {t('admin.appointments.confirm')}
+                          <CalendarIcon size={18} />
+                          {t('myBookings.reschedule')}
                         </button>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'CONFIRMED' || selectedEvent.status.toUpperCase() === 'DELAYED' ? (
@@ -529,16 +598,26 @@ export const AdminAppointments = () => {
                           <Clock size={20} />
                           {t('admin.appointments.startService')}
                         </button>
-                        <button
-                          onClick={() => {
-                            if (window.confirm(t('admin.appointments.toast.cancelConfirm') || 'Are you sure you want to cancel this appointment?')) {
-                              handleStatusUpdate('Cancelled');
-                            }
-                          }}
-                          className="btn btn-link text-danger w-100 text-decoration-none fw-bold small"
-                        >
-                          {t('admin.appointments.cancelAppt')}
-                        </button>
+                        <div className="d-flex gap-2 align-items-center">
+                          <button
+                            onClick={() => { setShowReschedule(true); setRescheduleDate(selectedEvent.appointmentDate || selectedEvent.date); }}
+                            className="btn btn-outline-primary flex-grow-1 fw-bold d-flex align-items-center justify-content-center gap-2"
+                            style={{ borderRadius: 'var(--radius-md)', padding: '10px' }}
+                          >
+                            <CalendarIcon size={18} />
+                            {t('myBookings.reschedule')}
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm(t('admin.appointments.toast.cancelConfirm') || 'Are you sure you want to cancel this appointment?')) {
+                                handleStatusUpdate('Cancelled');
+                              }
+                            }}
+                            className="btn btn-link text-danger flex-grow-1 text-decoration-none fw-bold small"
+                          >
+                            {t('admin.appointments.cancelAppt')}
+                          </button>
+                        </div>
                       </div>
                     ) : selectedEvent.status.toUpperCase() === 'IN_PROGRESS' ? (
                       <div className="bg-primary-light p-3 rounded border border-primary-subtle text-center">
@@ -635,7 +714,7 @@ export const AdminAppointments = () => {
                         </div>
                         
                         <div className="bg-light p-4 rounded-4 border mb-4">
-                          <p className="small fw-bold text-muted mb-3 uppercase letter-spacing-1 text-center">{t('admin.appointments.captureOrUploadPhoto') || 'Capture or Upload After-Service Photo'}</p>
+                          <p className="small fw-bold text-muted mb-3 uppercase letter-spacing-1 text-center">{t('admin.appointments.captureOrUploadPhoto') || 'Capture or Upload After-Service Photo (Max 3)'}</p>
                           
                           {isCameraActive ? (
                             <div className="mb-0">
@@ -665,50 +744,62 @@ export const AdminAppointments = () => {
                               </div>
                               <canvas ref={canvasRef} style={{ display: 'none' }} />
                             </div>
-                          ) : photoPreview ? (
-                            <div className="mb-0 position-relative">
-                              <img 
-                                src={photoPreview} 
-                                alt="Service preview" 
-                                className="img-fluid rounded-4 border-4 border-white shadow w-100" 
-                                style={{ maxHeight: '350px', objectFit: 'cover' }} 
-                              />
-                              <div className="position-absolute top-0 end-0 p-3">
-                                <button 
-                                  onClick={() => { setServicePhoto(null); setPhotoPreview(null); }}
-                                  className="btn btn-danger btn-sm rounded-circle shadow-lg p-2"
-                                >
-                                  <X size={20} />
-                                </button>
-                              </div>
-                            </div>
                           ) : (
-                            <div className="row g-3">
-                              <div className="col-md-6">
-                                <button 
-                                  onClick={startCamera}
-                                  className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-primary-subtle hover-bg-primary-light transition-all"
-                                >
-                                  <div className="bg-primary-light p-3 rounded-circle text-primary">
-                                    <Camera size={32} />
+                            <div className="mb-0">
+                              {photoPreviews.length > 0 && (
+                                <div className="row g-2 mb-3">
+                                  {photoPreviews.map((preview, idx) => (
+                                    <div key={idx} className="col-4">
+                                      <div className="position-relative">
+                                        <img 
+                                          src={preview} 
+                                          alt={`Preview ${idx + 1}`} 
+                                          className="img-fluid rounded-3 border shadow-sm w-100" 
+                                          style={{ height: '100px', objectFit: 'cover' }} 
+                                        />
+                                        <button 
+                                          onClick={() => removePhoto(idx)}
+                                          className="position-absolute top-0 end-0 btn btn-danger btn-sm rounded-circle p-1 m-1 shadow-sm"
+                                          style={{ width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', top: '-10px', right: '-10px' }}
+                                        >
+                                          <X size={14} />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              
+                              {photoPreviews.length < 3 && (
+                                <div className="row g-3">
+                                  <div className="col-md-6">
+                                    <button 
+                                      onClick={startCamera}
+                                      className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-primary-subtle hover-bg-primary-light transition-all"
+                                    >
+                                      <div className="bg-primary-light p-3 rounded-circle text-primary">
+                                        <Camera size={32} />
+                                      </div>
+                                      <span className="fw-bold text-primary">{t('admin.appointments.useLiveCamera')}</span>
+                                    </button>
                                   </div>
-                                  <span className="fw-bold text-primary">{t('admin.appointments.useLiveCamera')}</span>
-                                </button>
-                              </div>
-                              <div className="col-md-6">
-                                <label className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-secondary-subtle hover-bg-secondary-light transition-all cursor-pointer">
-                                  <input 
-                                    type="file" 
-                                    accept=".jpg, .jpeg" 
-                                    onChange={handlePhotoChange} 
-                                    hidden 
-                                  />
-                                  <div className="bg-secondary-light p-3 rounded-circle text-secondary">
-                                    <Upload size={32} />
+                                  <div className="col-md-6">
+                                    <label className="btn btn-white w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3 py-5 rounded-4 border-2 border-dashed border-secondary-subtle hover-bg-secondary-light transition-all cursor-pointer">
+                                      <input 
+                                        type="file" 
+                                        accept=".jpg, .jpeg" 
+                                        multiple
+                                        onChange={handlePhotoChange} 
+                                        hidden 
+                                      />
+                                      <div className="bg-secondary-light p-3 rounded-circle text-secondary">
+                                        <Upload size={32} />
+                                      </div>
+                                      <span className="fw-bold text-secondary">{t('admin.appointments.uploadFromDevice')}</span>
+                                    </label>
                                   </div>
-                                  <span className="fw-bold text-secondary">{t('admin.appointments.uploadFromDevice')}</span>
-                                </label>
-                              </div>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -737,7 +828,7 @@ export const AdminAppointments = () => {
                   </div>
                 ) : (
                   <div className="service-result-section">
-                    {selectedEvent.servicePhoto && (
+                    {((selectedEvent.servicePhotos && selectedEvent.servicePhotos.length > 0) || selectedEvent.servicePhoto) && (
                       <div className="mb-0">
                         <div className="d-flex align-items-center gap-2 mb-3">
                            <div className="bg-success-light p-1 rounded">
@@ -745,14 +836,35 @@ export const AdminAppointments = () => {
                            </div>
                            <h6 className="fw-bold text-dark mb-0">{t('admin.appointments.serviceResultPhoto')}</h6>
                         </div>
-                        <div className="rounded-4 overflow-hidden border-4 border-light shadow-sm bg-light">
-                          <img 
-                            src={`${API_BASE_URL}${selectedEvent.servicePhoto}`} 
-                            alt="Service Result" 
-                            className="img-fluid w-100"
-                            style={{ maxHeight: '400px', objectFit: 'cover' }}
-                            onError={(e) => e.target.parentElement.style.display = 'none'}
-                          />
+                        <div className="row g-2">
+                          {selectedEvent.servicePhotos && selectedEvent.servicePhotos.length > 0 ? (
+                            selectedEvent.servicePhotos.map((photo, idx) => (
+                              <div key={idx} className={selectedEvent.servicePhotos.length === 1 ? 'col-12' : 'col-6 col-md-4'}>
+                                <div className="rounded-4 overflow-hidden border-2 border-light shadow-sm bg-light h-100">
+                                  <img 
+                                    src={`${API_BASE_URL}${photo}`} 
+                                    alt={`Service Result ${idx + 1}`} 
+                                    className="img-fluid w-100 h-100"
+                                    style={{ minHeight: '150px', maxHeight: '300px', objectFit: 'cover', cursor: 'pointer' }}
+                                    onClick={() => window.open(`${API_BASE_URL}${photo}`, '_blank')}
+                                    onError={(e) => e.target.parentElement.style.display = 'none'}
+                                  />
+                                </div>
+                              </div>
+                            ))
+                          ) : selectedEvent.servicePhoto && (
+                            <div className="col-12">
+                              <div className="rounded-4 overflow-hidden border-4 border-light shadow-sm bg-light">
+                                <img 
+                                  src={`${API_BASE_URL}${selectedEvent.servicePhoto}`} 
+                                  alt="Service Result" 
+                                  className="img-fluid w-100"
+                                  style={{ maxHeight: '400px', objectFit: 'cover' }}
+                                  onError={(e) => e.target.parentElement.style.display = 'none'}
+                                />
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
@@ -771,6 +883,87 @@ export const AdminAppointments = () => {
           </div>
         </div>
       )}
+
+      {/* Admin Reschedule Modal */}
+      <AnimatePresence>
+        {showReschedule && selectedEvent && (
+          <div key="admin-reschedule-root">
+            <motion.div
+              key="admin-reschedule-overlay"
+              className="admin-reschedule-modal-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowReschedule(false)}
+            />
+            <div className="admin-reschedule-modal-container">
+              <motion.div
+                key="admin-reschedule-content"
+                className="admin-reschedule-modal-content"
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+              >
+                <div className="p-4">
+                  <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h3 className="h6 fw-black text-dark mb-0 uppercase">{t('myBookings.rescheduleModalTitle')}</h3>
+                    <button type="button" className="btn-close shadow-none" onClick={() => setShowReschedule(false)} />
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">{t('myBookings.selectNewDate')}</label>
+                    <input 
+                      type="date" 
+                      className="form-control rounded-3" 
+                      value={rescheduleDate}
+                      min={format(new Date(), 'yyyy-MM-dd')}
+                      onChange={(e) => { setRescheduleDate(e.target.value); setRescheduleTimeSlot(null); }}
+                    />
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="x-small fw-black text-muted mb-2 d-block uppercase letter-spacing-1">{t('myBookings.selectNewTime')}</label>
+                    {isLoadingSlots ? (
+                      <div className="text-center py-4">
+                        <Loader2 size={20} className="animate-spin text-primary" />
+                      </div>
+                    ) : availableSlots.length === 0 ? (
+                      <p className="text-center py-3 small text-muted italic">{t('myBookings.noSlots')}</p>
+                    ) : (
+                      <div className="admin-time-grid">
+                        {availableSlots.map((slot, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={!slot.available}
+                            onClick={() => setRescheduleTimeSlot(slot.time)}
+                            className={`admin-time-slot ${rescheduleTimeSlot === slot.time ? 'active' : ''} ${!slot.available ? 'disabled' : ''}`}
+                          >
+                            {slot.time}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="d-flex gap-2 pt-2">
+                    <button type="button" className="btn btn-light flex-grow-1 rounded-pill small fw-bold" onClick={() => setShowReschedule(false)}>{t('common.cancel')}</button>
+                    <button
+                      type="button"
+                      className="btn btn-primary flex-grow-1 rounded-pill fw-bold"
+                      disabled={!rescheduleTimeSlot || isSubmitting}
+                      onClick={handleAdminReschedule}
+                    >
+                      {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                      <span className="ms-1">{t('common.confirm')}</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

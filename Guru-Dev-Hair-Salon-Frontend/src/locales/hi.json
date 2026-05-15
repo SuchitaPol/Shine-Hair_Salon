@@ -107,6 +107,8 @@
     "galleryBestSpace": "बेस्ट स्पेस",
     "galleryModernLook": "मॉडर्न लुक",
     "galleryBeardStyle": "बियर्ड स्टाइल",
+    "galleryResult": "हमारे परिणाम",
+    "galleryServiceSuccess": "सत्यापित सेवा",
     "ctaTitle": "एक नए लुक के लिए तैयार हैं?",
     "ctaLead": "आज ही अपनी अपॉइंटमेंट बुक करें और बेहतरीन बालों की देखभाल और स्टाइलिंग पाएं।",
     "ctaButton": "अपना सेशन बुक करें"
@@ -430,9 +432,10 @@
         "started": "सेवा शुरू हुई!",
         "completed": "सेवा पूरी हुई!",
         "delayRecorded": "{{count}} मिनट की देरी दर्ज की गई।",
-        "completeFailed": "सेवा पूरी करने में विफल",
-        "updateFailed": "सर्वर पर स्थिति अपडेट करने में विफल।"
-      }
+        "completeFailed": "अपॉइंटमेंट पूरा करने में विफल",
+        "updateFailed": "सर्वर पर स्थिति अपडेट करने में विफल।",
+        "maxPhotos": "अधिकतम 3 फ़ोटो की अनुमति है"
+        }
     },
     "employees": {
       "title": "कर्मचारी प्रबंधन",

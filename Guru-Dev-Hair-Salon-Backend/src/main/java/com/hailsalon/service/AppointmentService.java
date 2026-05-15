@@ -275,16 +275,27 @@ public class AppointmentService {
     }
 
     @Transactional
-    public AppointmentResponseDto completeAppointment(Long id, MultipartFile file) {
+    public AppointmentResponseDto completeAppointment(Long id, MultipartFile[] files) {
         Appointment appointment = appointmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Appointment not found"));
         
         appointment.setStatus(AppointmentStatus.COMPLETED);
         appointment.setActualEndTime(java.time.LocalDateTime.now());
         
-        if (file != null && !file.isEmpty()) {
-            String fileName = saveFile(file);
-            appointment.setServicePhoto("/uploads/appointments/" + fileName);
+        if (files != null && files.length > 0) {
+            StringBuilder photoPaths = new StringBuilder();
+            for (MultipartFile file : files) {
+                if (file != null && !file.isEmpty()) {
+                    String fileName = saveFile(file);
+                    if (photoPaths.length() > 0) {
+                        photoPaths.append(",");
+                    }
+                    photoPaths.append("/uploads/appointments/").append(fileName);
+                }
+            }
+            if (photoPaths.length() > 0) {
+                appointment.setServicePhoto(photoPaths.toString());
+            }
         }
         
         // Calculate delay if any
@@ -360,6 +371,22 @@ public class AppointmentService {
         return appointments.stream().map(this::mapToResponseDto).collect(Collectors.toList());
     }
 
+    public List<String> getGalleryPhotos() {
+        List<Appointment> completedAppointments = appointmentRepository.findByStatus(AppointmentStatus.COMPLETED);
+        List<String> photos = new ArrayList<>();
+        for (Appointment appt : completedAppointments) {
+            if (appt.getServicePhoto() != null && !appt.getServicePhoto().isEmpty()) {
+                String[] parts = appt.getServicePhoto().split(",");
+                for (String part : parts) {
+                    if (!part.trim().isEmpty()) {
+                        photos.add(part.trim());
+                    }
+                }
+            }
+        }
+        return photos;
+    }
+
     @Transactional
     public AppointmentResponseDto rescheduleAppointment(Long id, RescheduleRequestDto request) {
         Appointment appointment = appointmentRepository.findById(id)
@@ -428,7 +455,12 @@ public class AppointmentService {
         dto.setDelayMinutes(appointment.getDelayMinutes());
         dto.setTotalAmount(appointment.getTotalAmount());
         dto.setAmountPaid(appointment.getAmountPaid());
-        dto.setServicePhoto(appointment.getServicePhoto());
+        
+        if (appointment.getServicePhoto() != null && !appointment.getServicePhoto().isEmpty()) {
+            dto.setServicePhotos(java.util.Arrays.asList(appointment.getServicePhoto().split(",")));
+        } else {
+            dto.setServicePhotos(new java.util.ArrayList<>());
+        }
         
         if (appointment.getEmployee() != null) {
             com.hailsalon.entity.Employee emp = appointment.getEmployee();

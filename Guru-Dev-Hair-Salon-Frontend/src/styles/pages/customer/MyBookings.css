@@ -4,6 +4,10 @@
   --color-bg: #F2F2F0;
   --color-text: #2E2E2E;
   --color-muted: #555555;
+  --color-1: var(--primary-light);
+  --color-2: var(--primary);
+  --color-3: var(--primary-hover);
+  --color-4: var(--bg-dark);
   
   min-height: 100vh;
   background-color: #F2F2F0;
@@ -281,11 +285,28 @@
   gap: 12px;
   overflow-x: auto;
   padding: 5px 2px 15px;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-4) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
 .my-bookings-page-wrapper .my-bookings-date-scroller-modal::-webkit-scrollbar {
-  display: none;
+  height: 6px;
+  display: block;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-scroller-modal::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-scroller-modal::-webkit-scrollbar-thumb {
+  background: var(--color-4);
+  border-radius: 10px;
+}
+
+.my-bookings-page-wrapper .my-bookings-date-scroller-modal::-webkit-scrollbar-thumb:hover {
+  background: var(--color-3);
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-date-item {
@@ -332,16 +353,23 @@
   transition: all 0.2s ease;
 }
 
-.my-bookings-page-wrapper .my-bookings-modal-time-slot:hover:not(.disabled) {
+.my-bookings-page-wrapper .my-bookings-modal-time-slot:hover:not(.disabled):not(.active) {
   border-color: var(--color-4);
   background-color: #fff;
+  color: var(--color-4);
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-slot.active {
   background-color: var(--color-4);
   color: white;
   border-color: var(--color-4);
-  box-shadow: 0 4px 12px rgba(255, 95, 0, 0.25);
+  box-shadow: 0 4px 12px rgba(46, 46, 46, 0.2);
+}
+
+.my-bookings-page-wrapper .my-bookings-modal-time-slot.active:hover {
+  background-color: var(--color-3);
+  border-color: var(--color-3);
+  color: white;
 }
 
 .my-bookings-page-wrapper .my-bookings-modal-time-slot.disabled {
