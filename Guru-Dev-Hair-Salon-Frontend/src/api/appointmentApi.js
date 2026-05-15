@@ -32,10 +32,12 @@ export const startAppointmentApi = async (id) => {
   return response.data;
 };
 
-export const completeAppointmentApi = async (id, file) => {
+export const completeAppointmentApi = async (id, files) => {
   const formData = new FormData();
-  if (file) {
-    formData.append('file', file);
+  if (files && files.length > 0) {
+    files.forEach(file => {
+      formData.append('files', file);
+    });
   }
   const response = await apiClient.patch(`/appointments/${id}/complete`, formData, {
     headers: {
@@ -52,5 +54,10 @@ export const getAppointmentsByPhone = async (phoneNumber) => {
 
 export const rescheduleAppointmentApi = async (id, rescheduleData) => {
   const response = await apiClient.patch(`/appointments/${id}/reschedule`, rescheduleData);
+  return response.data;
+};
+
+export const getGalleryPhotosApi = async () => {
+  const response = await apiClient.get('/appointments/gallery');
   return response.data;
 };

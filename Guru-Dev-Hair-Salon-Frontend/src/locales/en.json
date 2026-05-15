@@ -107,6 +107,8 @@
     "galleryBestSpace": "BEST SPACE",
     "galleryModernLook": "MODERN LOOK",
     "galleryBeardStyle": "BEARD STYLE",
+    "galleryResult": "OUR RESULTS",
+    "galleryServiceSuccess": "VERIFIED SERVICE",
     "ctaTitle": "READY FOR A NEW LOOK?",
     "ctaLead": "Book your appointment today and get the best hair care and styling.",
     "ctaButton": "BOOK YOUR SESSION"
@@ -431,7 +433,8 @@
         "completed": "Appointment Completed!",
         "delayRecorded": "Delay of {{count}} mins recorded.",
         "completeFailed": "Failed to complete appointment",
-        "updateFailed": "Failed to update status on server."
+        "updateFailed": "Failed to update status on server.",
+        "maxPhotos": "Maximum 3 photos allowed"
       }
     },
     "employees": {

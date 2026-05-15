@@ -22,7 +22,7 @@ public class AppointmentResponseDto {
     private Double totalAmount;
     private Double amountPaid;
     private String paymentImageUrl;
-    private String servicePhoto;
+    private List<String> servicePhotos;
     private Long employeeId;
     private EmployeeResponseDto employee;
     private List<SalonServiceResponseDto> services;
@@ -151,12 +151,12 @@ public class AppointmentResponseDto {
     public void setPaymentImageUrl(String paymentImageUrl) {
         this.paymentImageUrl = paymentImageUrl;
     }
-    public String getServicePhoto() {
-        return servicePhoto;
+    public List<String> getServicePhotos() {
+        return servicePhotos;
     }
 
-    public void setServicePhoto(String servicePhoto) {
-        this.servicePhoto = servicePhoto;
+    public void setServicePhotos(List<String> servicePhotos) {
+        this.servicePhotos = servicePhotos;
     }
 
     public Long getEmployeeId() {

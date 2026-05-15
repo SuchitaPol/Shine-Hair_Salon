@@ -5,6 +5,9 @@ import { useSalonStore } from '../../store';
 import { AdMediaRenderer } from '../../components/common/AdMediaRenderer';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
 import { useTranslation } from 'react-i18next';
+import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry';
+import { getGalleryPhotosApi } from '../../api/appointmentApi';
+import { API_BASE_URL } from '../../api/axiosConfig';
 import {
   Scissors,
   MapPin,
@@ -32,6 +35,7 @@ export const Home = () => {
   }, [ads]);
 
   const [currentAdIdx, setCurrentAdIdx] = React.useState(0);
+  const [galleryPhotos, setGalleryPhotos] = React.useState([]);
   const navigate = useNavigate();
 
   const handleSelectStudio = (branchId) => {
@@ -101,6 +105,9 @@ export const Home = () => {
   React.useEffect(() => {
     fetchAds();
     fetchSchedules();
+    getGalleryPhotosApi()
+      .then(setGalleryPhotos)
+      .catch(err => console.error("Gallery fetch failed:", err));
   }, [fetchAds, fetchSchedules]);
 
   React.useEffect(() => {
@@ -394,45 +401,69 @@ export const Home = () => {
       </section>
 
       {/* Showcase Grid */}
-      <section className="home-gallery-section">
+      <section className="home-gallery-section py-5 bg-white">
         <div className="container-fluid px-md-5">
-          <div className="row align-items-end mb-4">
-            <div className="col-lg-12">
-              <span className="home-section-tag">{t('home.galleryTag')}</span>
-              <h2 className="h1 mb-0 font-weight-black">{t('home.galleryTitle')}</h2>
-            </div>
+          <div className="text-center mb-5">
+            <span className="home-section-tag">{t('home.galleryTag')}</span>
+            <h2 className="h1 mb-0 font-weight-black">{t('home.galleryTitle')}</h2>
           </div>
 
-          <div className="home-gallery-grid">
-            <div className="home-gallery-item">
-              <img src="/hair-style.png" alt="Hair Styling" />
-              <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">{t('home.galleryHaircuts')}</h4>
-                <span className="home-gallery-tag">{t('home.galleryBestStyle')}</span>
+          <ResponsiveMasonry columnsCountBreakPoints={{ 350: 1, 750: 2, 900: 3, 1200: 4 }}>
+            <Masonry gutter="20px">
+              {/* Static Showcase Photos */}
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
+                <img src="/hair-style.png" alt="Hair Styling" className="w-100 h-auto d-block" />
+                <div className="home-gallery-overlay">
+                  <h4 className="home-gallery-title">{t('home.galleryHaircuts')}</h4>
+                  <span className="home-gallery-tag">{t('home.galleryBestStyle')}</span>
+                </div>
               </div>
-            </div>
-            <div className="home-gallery-item">
-              <img src="/skincare.png" alt="Skincare" />
-              <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">{t('home.gallerySkincare')}</h4>
-                <span className="home-gallery-tag">{t('home.galleryTopQuality')}</span>
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
+                <img src="/skincare.png" alt="Skincare" className="w-100 h-auto d-block" />
+                <div className="home-gallery-overlay">
+                  <h4 className="home-gallery-title">{t('home.gallerySkincare')}</h4>
+                  <span className="home-gallery-tag">{t('home.galleryTopQuality')}</span>
+                </div>
               </div>
-            </div>
-            <div className="home-gallery-item">
-              <img src="/hero.png" alt="Interior" />
-              <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">{t('home.gallerySalon')}</h4>
-                <span className="home-gallery-tag">{t('home.galleryBestSpace')}</span>
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
+                <img src="/hero.png" alt="Interior" className="w-100 h-auto d-block" />
+                <div className="home-gallery-overlay">
+                  <h4 className="home-gallery-title">{t('home.gallerySalon')}</h4>
+                  <span className="home-gallery-tag">{t('home.galleryBestSpace')}</span>
+                </div>
               </div>
-            </div>
-            <div className="home-gallery-item">
-              <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" />
-              <div className="home-gallery-overlay">
-                <h4 className="home-gallery-title">{t('home.galleryModernLook')}</h4>
-                <span className="home-gallery-tag">{t('home.galleryBeardStyle')}</span>
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
+                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" className="w-100 h-auto d-block" />
+                <div className="home-gallery-overlay">
+                  <h4 className="home-gallery-title">{t('home.galleryModernLook')}</h4>
+                  <span className="home-gallery-tag">{t('home.galleryBeardStyle')}</span>
+                </div>
               </div>
-            </div>
-          </div>
+
+              {/* Dynamic Service Result Photos */}
+              {galleryPhotos.map((photo, idx) => (
+                <motion.div 
+                  key={`dynamic-${idx}`}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: idx * 0.05 }}
+                  viewport={{ once: true }}
+                  className="home-gallery-item dynamic-gallery-item rounded-4 overflow-hidden shadow-sm border"
+                >
+                  <img 
+                    src={`${API_BASE_URL}${photo}`} 
+                    alt={`Service Result ${idx + 1}`} 
+                    className="w-100 h-auto d-block cursor-pointer transition-all"
+                    onClick={() => window.open(`${API_BASE_URL}${photo}`, '_blank')}
+                  />
+                  <div className="home-gallery-overlay">
+                    <h4 className="home-gallery-title small uppercase">{t('home.galleryResult') || 'Real Results'}</h4>
+                    <span className="home-gallery-tag x-small">{t('home.galleryServiceSuccess') || 'Verified Service'}</span>
+                  </div>
+                </motion.div>
+              ))}
+            </Masonry>
+          </ResponsiveMasonry>
         </div>
       </section>
 

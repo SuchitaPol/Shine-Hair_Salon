@@ -64,7 +64,7 @@ public class Appointment {
     @Column(name = "payment_image_url")
     private String paymentImageUrl;
     
-    @Column(name = "service_photo")
+    @Column(name = "service_photo", length = 1000)
     private String servicePhoto;
 
     @ManyToOne(fetch = FetchType.EAGER)
