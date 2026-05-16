@@ -21,12 +21,13 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
+import Swal from 'sweetalert2';
 import { useTranslation } from 'react-i18next';
 import { AutoTranslate } from '../../components/common/AutoTranslate';
 
 import { getAllServices } from '../../api/salonServiceApi';
 import { getAllEmployees } from '../../api/employeeApi';
-import { createAppointment, getAllAppointments, uploadPaymentProofApi } from '../../api/appointmentApi';
+import { createAppointment, getAllAppointments, uploadPaymentProofApi, checkDiscountEligibilityApi } from '../../api/appointmentApi';
 import { getAvailableSlots } from '../../api/scheduleApi';
 import '../../styles/pages/customer/Booking.css';
 
@@ -76,8 +77,10 @@ export const Booking = () => {
   // New Payment Proof State
   const [paymentFile, setPaymentFile] = useState(null);
   const [paymentPreview, setPaymentPreview] = useState(null);
-  const [createdAppointmentId, setCreatedAppointmentId] = useState(null);
+  const [createdAppointmentId, setCreatedAppointmentId] = useState(() => sessionStorage.getItem('booking_createdId') || null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isEligibleForDiscount, setIsEligibleForDiscount] = useState(() => sessionStorage.getItem('booking_isEligible') === 'true');
+  const [isCheckingDiscount, setIsCheckingDiscount] = useState(false);
 
   // Sync state to sessionStorage
   useEffect(() => {
@@ -87,7 +90,28 @@ export const Booking = () => {
     sessionStorage.setItem('booking_date', selectedDate);
     if (selectedTimeSlot) sessionStorage.setItem('booking_timeSlot', selectedTimeSlot);
     sessionStorage.setItem('booking_formData', JSON.stringify(formData));
-  }, [selectedBranch, selectedServiceIds, selectedEmployeeId, selectedDate, selectedTimeSlot, formData]);
+    if (createdAppointmentId) sessionStorage.setItem('booking_createdId', createdAppointmentId);
+    sessionStorage.setItem('booking_isEligible', isEligibleForDiscount.toString());
+  }, [selectedBranch, selectedServiceIds, selectedEmployeeId, selectedDate, selectedTimeSlot, formData, createdAppointmentId, isEligibleForDiscount]);
+
+  // Discount eligibility check
+  useEffect(() => {
+    if (step === '5' && formData.phone) {
+      const checkDiscount = async () => {
+        setIsCheckingDiscount(true);
+        try {
+          const res = await checkDiscountEligibilityApi(formData.phone);
+          setIsEligibleForDiscount(res.eligible);
+        } catch (err) {
+          console.error("Discount check failed:", err);
+          setIsEligibleForDiscount(false);
+        } finally {
+          setIsCheckingDiscount(false);
+        }
+      };
+      checkDiscount();
+    }
+  }, [step, formData.phone]);
 
   // Validation Patterns
   const nameRegex = /^[a-zA-Z\s]*$/;
@@ -177,6 +201,8 @@ export const Booking = () => {
       sessionStorage.removeItem('booking_date');
       sessionStorage.removeItem('booking_timeSlot');
       sessionStorage.removeItem('booking_formData');
+      sessionStorage.removeItem('booking_createdId');
+      sessionStorage.removeItem('booking_isEligible');
 
       confetti({
         particleCount: 150,
@@ -272,6 +298,9 @@ export const Booking = () => {
       setIsSubmitting(true);
       setBookingError(null);
       try {
+        const finalTotal = isEligibleForDiscount ? totalPrice * 0.8 : totalPrice;
+        const finalAdvance = finalTotal / 2;
+
         const newApptRequest = {
           customerName: formData.name,
           phoneNumber: formData.phone,
@@ -279,8 +308,8 @@ export const Booking = () => {
           branch: selectedBranch,
           appointmentDate: selectedDate,
           timeSlot: selectedTimeSlot,
-          totalAmount: totalPrice,
-          amountPaid: advanceAmount,
+          totalAmount: finalTotal,
+          amountPaid: finalAdvance,
           employeeId: selectedEmployeeId ? parseInt(selectedEmployeeId) : null
         };
         const saved = await createAppointment(newApptRequest);
@@ -316,7 +345,12 @@ export const Booking = () => {
 
   const handlePaymentProofSubmit = async (e) => {
     e.preventDefault();
-    if (!paymentFile || !createdAppointmentId) return;
+    if (!paymentFile) return;
+
+    if (!createdAppointmentId) {
+      setBookingError(t('booking.errorNoId'));
+      return;
+    }
 
     setIsUploading(true);
     try {
@@ -472,18 +506,32 @@ export const Booking = () => {
                     {/* Right Column: Payment Info */}
                     <div className="col-md-5">
                       <div className="success-payment-card">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
+                        <div className="d-flex justify-content-between align-items-center mb-2">
                           <span className="success-detail-label mb-0">{t('booking.success.totalValue')}</span>
-                          <span className="fw-black">₹{totalPrice}</span>
+                          <span className={`fw-black ${isEligibleForDiscount ? 'text-decoration-line-through opacity-50 small' : ''}`}>₹{totalPrice}</span>
                         </div>
+
+                        {isEligibleForDiscount && (
+                          <>
+                            <div className="d-flex justify-content-between align-items-center mb-2">
+                              <span className="success-detail-label mb-0 text-success">{t('booking.step5.discountLabel')}</span>
+                              <span className="fw-black text-success">-₹{totalPrice * 0.2}</span>
+                            </div>
+                            <div className="d-flex justify-content-between align-items-center mb-3 pt-2 border-top border-dark border-opacity-10">
+                              <span className="success-detail-label mb-0 fw-black text-dark">{t('booking.step5.discountedTotal')}</span>
+                              <span className="fw-black h5 mb-0">₹{totalPrice * 0.8}</span>
+                            </div>
+                          </>
+                        )}
+
                         <div className="d-flex justify-content-between align-items-center mb-3">
                           <span className="success-detail-label mb-0">{t('booking.success.advancePaid')}</span>
-                          <span className="fw-black text-success">₹{advanceAmount}</span>
+                          <span className="fw-black text-success">₹{isEligibleForDiscount ? (totalPrice * 0.8) / 2 : advanceAmount}</span>
                         </div>
                         
                         <div className="success-balance-row">
                           <span className="success-balance-label">{t('booking.success.dueAtStudio')}</span>
-                          <span className="success-balance-amount">₹{totalPrice - advanceAmount}</span>
+                          <span className="success-balance-amount">₹{isEligibleForDiscount ? (totalPrice * 0.8) / 2 : totalPrice - advanceAmount}</span>
                         </div>
                       </div>
 
@@ -884,6 +932,12 @@ export const Booking = () => {
                             <Loader2 size={40} className="animate-spin text-danger opacity-50" />
                             <p className="mt-3 uppercase fw-bold small">{t('booking.step3.scanning')}</p>
                           </div>
+                        ) : availableSlots.length === 0 ? (
+                          <div className="text-center py-5 bg-light rounded-4 border border-dashed border-2">
+                            <Clock size={48} className="text-danger mb-3 opacity-20 mx-auto" />
+                            <h4 className="fw-black h6 uppercase mb-1">{t('booking.step3.shopClosed')}</h4>
+                            <p className="text-muted small mb-0 uppercase fw-bold">{t('booking.step3.noSlotsAvailable')}</p>
+                          </div>
                         ) : (
                           <div className="booking-time-categories">
                             {[
@@ -996,9 +1050,8 @@ export const Booking = () => {
                                 value={formData.phone}
                                 onChange={handlePhoneChange}
                                 className="form-control border-0 bg-transparent fw-black h-100 shadow-none"
-                                placeholder="98765 00000"
-                              />
-                            </div>
+                                placeholder="98220 24094"
+                                />                            </div>
                             {errors.phone && <div className="text-danger small mt-2 fw-bold uppercase">{errors.phone}</div>}
                           </div>
                         </div>
@@ -1040,6 +1093,28 @@ export const Booking = () => {
                       <h2 className="fw-black h5 mb-0 uppercase">{t('booking.step5.title')}</h2>
                     </div>
 
+                    <AnimatePresence>
+                      {isEligibleForDiscount && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          className="discount-banner-premium mb-4"
+                        >
+                          <div className="d-flex align-items-center gap-3">
+                            <div className="discount-icon-badge">
+                              <Sparkles size={24} className="text-white" />
+                            </div>
+                            <div>
+                              <h4 className="h6 fw-black mb-1 uppercase text-white">{t('booking.step5.discountCongrats')}</h4>
+                              <p className="x-small fw-bold mb-0 text-white text-opacity-80 uppercase letter-spacing-1">
+                                {t('booking.step5.discountExclusive')}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
                     <div className="row g-4">
                       <div className="col-lg-6">
                         <div className="booking-summary-box-premium h-100">
@@ -1080,22 +1155,36 @@ export const Booking = () => {
                             <div className="mt-2">
                               <div className="d-flex justify-content-between align-items-center py-1">
                                 <span className="text-muted x-small fw-bold">{t('booking.step5.totalValue')}</span>
-                                <span className="fw-black x-small">₹{totalPrice}</span>
+                                <span className={`fw-black x-small ${isEligibleForDiscount ? 'text-decoration-line-through opacity-50' : ''}`}>₹{totalPrice}</span>
                               </div>
+                              
+                              {isEligibleForDiscount && (
+                                <>
+                                  <div className="d-flex justify-content-between align-items-center py-1">
+                                    <span className="text-success x-small fw-bold uppercase">{t('booking.step5.discountLabel')}</span>
+                                    <span className="fw-black x-small text-success">-₹{totalPrice * 0.2}</span>
+                                  </div>
+                                  <div className="d-flex justify-content-between align-items-center py-1 mt-1 border-top border-dark border-opacity-5">
+                                    <span className="text-dark x-small fw-black uppercase">{t('booking.step5.discountedTotal')}</span>
+                                    <span className="fw-black x-small">₹{totalPrice * 0.8}</span>
+                                  </div>
+                                </>
+                              )}
+
                               <div className="d-flex justify-content-between align-items-center py-1">
                                 <span className="text-muted x-small fw-bold">{t('booking.step5.advancePaid')}</span>
-                                <span className="fw-black x-small text-success">₹{advanceAmount}</span>
+                                <span className="fw-black x-small text-success">₹{isEligibleForDiscount ? (totalPrice * 0.8) / 2 : advanceAmount}</span>
                               </div>
                               <div className="d-flex justify-content-between align-items-center py-2 mt-1 border-top border-dark border-opacity-10">
                                 <span className="text-dark fw-black x-small uppercase">{t('booking.step5.balanceAtStudio')}</span>
-                                <span className="fw-black small text-danger">₹{totalPrice - advanceAmount}</span>
+                                <span className="fw-black small text-danger">₹{isEligibleForDiscount ? (totalPrice * 0.8) / 2 : totalPrice - advanceAmount}</span>
                               </div>
                             </div>
 
                             <div className="booking-advance-due-card mt-2 p-2 d-flex justify-content-between align-items-center">
                               <div>
                                 <div className="fw-black uppercase opacity-60" style={{ fontSize: '0.5rem' }}>{t('booking.step5.dueNow')}</div>
-                                <div className="fw-black h5 mb-0">₹{advanceAmount}</div>
+                                <div className="fw-black h5 mb-0">₹{isEligibleForDiscount ? (totalPrice * 0.8) / 2 : advanceAmount}</div>
                               </div>
                               <ShieldCheck size={24} className="text-danger opacity-30" />
                             </div>
@@ -1117,13 +1206,13 @@ export const Booking = () => {
                         </div>
 
                         <button
-                          disabled={isSubmitting}
+                          disabled={isSubmitting || isCheckingDiscount}
                           onClick={handleBookingSubmit}
                           className="btn booking-btn-primary w-100 py-2 uppercase fw-black letter-spacing-2 h6"
                         >
-                          {isSubmitting ? (
+                          {isSubmitting || isCheckingDiscount ? (
                             <>
-                              <Loader2 className="me-2 animate-spin" size={24} /> {t('booking.step5.processing')}
+                              <Loader2 className="me-2 animate-spin" size={24} /> {isCheckingDiscount ? 'Validating...' : t('booking.step5.processing')}
                             </>
                           ) : (
                             t('booking.step5.confirmPay')
@@ -1148,57 +1237,69 @@ export const Booking = () => {
                     </div>
 
                     <div className="booking-request-container py-5">
-                      <div className="mb-4">
-                        <div className="upload-payment-icon-wrapper mb-3">
-                          <CheckCircle2 size={48} className="text-success" />
+                      {!createdAppointmentId ? (
+                        <div className="py-4">
+                          <ShieldCheck size={48} className="text-danger opacity-20 mb-3 mx-auto" />
+                          <h3 className="h6 fw-black uppercase mb-2">{t('booking.errorNoId')}</h3>
+                          <button onClick={() => goToStep(5)} className="btn btn-sm btn-outline-dark mt-2 uppercase fw-bold">
+                            {t('common.tryAgain')}
+                          </button>
                         </div>
-                        <h3 className="h5 fw-black uppercase mb-2">{t('booking.step6.bookingCreated')}</h3>
-                        <p className="text-muted small fw-bold uppercase letter-spacing-1">
-                          {t('booking.step6.uploadLead')}
-                        </p>
-                      </div>
+                      ) : (
+                        <>
+                          <div className="mb-4">
+                            <div className="upload-payment-icon-wrapper mb-3">
+                              <CheckCircle2 size={48} className="text-success" />
+                            </div>
+                            <h3 className="h5 fw-black uppercase mb-2">{t('booking.step6.bookingCreated')}</h3>
+                            <p className="text-muted small fw-bold uppercase letter-spacing-1">
+                              {t('booking.step6.uploadLead')}
+                            </p>
+                          </div>
 
-                      <form onSubmit={handlePaymentProofSubmit}>
-                        <div className="mb-4">
-                          <label className="booking-payment-upload-label w-100">
-                            <input 
-                              type="file" 
-                              accept="image/*" 
-                              onChange={handleFileChange} 
-                              className="d-none"
-                              required
-                            />
-                            {paymentPreview ? (
-                              <div className="payment-preview-container">
-                                <img src={paymentPreview} alt="Payment Proof" className="payment-preview-img" />
-                                <div className="payment-preview-overlay">
-                                  <Sparkles size={24} />
-                                  <span>{t('booking.step6.changeImage')}</span>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="payment-upload-placeholder">
-                                <QrCode size={48} className="opacity-20 mb-2" />
-                                <span className="fw-black uppercase small">{t('booking.step6.tapToUpload')}</span>
-                              </div>
-                            )}
-                          </label>
-                        </div>
+                          <form onSubmit={handlePaymentProofSubmit}>
+                            <div className="mb-4">
+                              <label className="booking-payment-upload-label w-100">
+                                <input 
+                                  type="file" 
+                                  accept="image/*" 
+                                  onChange={handleFileChange} 
+                                  className="d-none"
+                                  required
+                                />
+                                {paymentPreview ? (
+                                  <div className="payment-preview-container">
+                                    <img src={paymentPreview} alt="Payment Proof" className="payment-preview-img" />
+                                    <div className="payment-preview-overlay">
+                                      <Sparkles size={24} />
+                                      <span>{t('booking.step6.changeImage')}</span>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="payment-upload-placeholder">
+                                    <QrCode size={48} className="opacity-20 mb-2" />
+                                    <span className="fw-black uppercase small">{t('booking.step6.tapToUpload')}</span>
+                                  </div>
+                                )}
+                              </label>
+                            </div>
 
-                        <button
-                          type="submit"
-                          disabled={!paymentFile || isUploading}
-                          className="btn booking-btn-primary w-100 py-3 uppercase fw-black letter-spacing-2"
-                        >
-                          {isUploading ? (
-                            <>
-                              <Loader2 className="me-2 animate-spin" size={20} /> {t('booking.step6.uploading')}
-                            </>
-                          ) : (
-                            t('booking.step6.finalize')
-                          )}
-                        </button>
-                      </form>
+                            <button
+                              type="submit"
+                              disabled={!paymentFile || isUploading || !createdAppointmentId}
+                              className="btn booking-btn-primary w-100 py-3 uppercase fw-black letter-spacing-2"
+                            >
+                              {isUploading ? (
+                                <>
+                                  <Loader2 className="me-2 animate-spin" size={20} /> {t('booking.step6.uploading')}
+                                </>
+                              ) : (
+                                t('booking.step6.finalize')
+                              )}
+                            </button>
+                          </form>
+                        </>
+                      )}
                     </div>
                   </motion.div>
                 )}

@@ -58,6 +58,19 @@ export const AdminReports = () => {
     setCurrentPage(1);
   }, [statusFilter, dateFrom, dateTo, searchTerm, reportView]);
 
+  const handleReportViewChange = (view) => {
+    setReportView(view);
+    if (view === 'PRIORITY') {
+      const now = new Date();
+      setDateFrom(format(startOfQuarter(now), 'yyyy-MM-dd'));
+      setDateTo(format(endOfQuarter(now), 'yyyy-MM-dd'));
+      setStatusFilter('ALL');
+      setSearchTerm('');
+    } else {
+      clearFilters();
+    }
+  };
+
   const formatCurrency = (amount) => {
     return `\u20B9${Number(amount || 0).toLocaleString('en-IN')}`;
   };
@@ -127,30 +140,23 @@ export const AdminReports = () => {
   }, [filteredAppointments]);
 
   const priorityCustomerStats = useMemo(() => {
-    const now = new Date();
-    const quarterStart = startOfQuarter(now);
-    const quarterEnd = endOfQuarter(now);
-    
     const customerMap = {};
-    appointments.forEach((app) => {
-      const appDate = parseISO(app.appointmentDate);
-      if (isWithinInterval(appDate, { start: quarterStart, end: quarterEnd })) {
-        const phone = app.phoneNumber;
-        if (!customerMap[phone]) {
-          customerMap[phone] = {
-            name: app.customerName,
-            phone: phone,
-            visitsInQuarter: 0,
-            totalSpentInQuarter: 0,
-            servicesUtilized: new Set(),
-            appointments: []
-          };
-        }
-        customerMap[phone].visitsInQuarter += 1;
-        customerMap[phone].totalSpentInQuarter += (Number(app.amountPaid) || 0);
-        app.services?.forEach(s => customerMap[phone].servicesUtilized.add(s.name));
-        customerMap[phone].appointments.push(app);
+    filteredAppointments.forEach((app) => {
+      const phone = app.phoneNumber;
+      if (!customerMap[phone]) {
+        customerMap[phone] = {
+          name: app.customerName,
+          phone: phone,
+          visitsInQuarter: 0,
+          totalSpentInQuarter: 0,
+          servicesUtilized: new Set(),
+          appointments: []
+        };
       }
+      customerMap[phone].visitsInQuarter += 1;
+      customerMap[phone].totalSpentInQuarter += (Number(app.amountPaid) || 0);
+      app.services?.forEach(s => customerMap[phone].servicesUtilized.add(s.name));
+      customerMap[phone].appointments.push(app);
     });
     
     return Object.values(customerMap)
@@ -159,7 +165,7 @@ export const AdminReports = () => {
         servicesUtilized: Array.from(c.servicesUtilized).join(', ') || 'No services recorded'
       }))
       .sort((a, b) => b.totalSpentInQuarter - a.totalSpentInQuarter);
-  }, [appointments]);
+  }, [filteredAppointments]);
 
   const priorityInsights = useMemo(() => {
     if (priorityCustomerStats.length === 0) return null;
@@ -318,13 +324,13 @@ export const AdminReports = () => {
 
       <section className="reports-toolbar mb-3">
         <div className="report-view-toggle d-flex p-1 rounded-3 gap-1 shadow-sm bg-white">
-          <button className={`btn btn-sm px-4 py-2 ${reportView === 'APPOINTMENTS' ? 'btn-active' : 'btn-inactive'}`} onClick={() => setReportView('APPOINTMENTS')}>
+          <button className={`btn btn-sm px-4 py-2 ${reportView === 'APPOINTMENTS' ? 'btn-active' : 'btn-inactive'}`} onClick={() => handleReportViewChange('APPOINTMENTS')}>
             <Calendar size={16} className="me-2" /> Booking History
           </button>
-          <button className={`btn btn-sm px-4 py-2 ${reportView === 'CUSTOMERS' ? 'btn-active' : 'btn-inactive'}`} onClick={() => setReportView('CUSTOMERS')}>
+          <button className={`btn btn-sm px-4 py-2 ${reportView === 'CUSTOMERS' ? 'btn-active' : 'btn-inactive'}`} onClick={() => handleReportViewChange('CUSTOMERS')}>
             <Users size={16} className="me-2" /> Frequent Customers
           </button>
-          <button className={`btn btn-sm px-4 py-2 ${reportView === 'PRIORITY' ? 'btn-active' : 'btn-inactive'}`} onClick={() => setReportView('PRIORITY')}>
+          <button className={`btn btn-sm px-4 py-2 ${reportView === 'PRIORITY' ? 'btn-active' : 'btn-inactive'}`} onClick={() => handleReportViewChange('PRIORITY')}>
             <FileText size={16} className="me-2" /> Priority Report
           </button>
         </div>

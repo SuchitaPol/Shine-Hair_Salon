@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { getAllAdvertisements, createAdvertisement, updateAdvertisement, deleteAdvertisementApi } from '../api/advertisementApi';
-import { getAllRegularSchedules } from '../api/scheduleApi';
+import { getAllRegularSchedules, getPublicRegularHours } from '../api/scheduleApi';
 
 const defaultServices = [];
 
@@ -12,6 +12,7 @@ export const SalonProvider = ({ children }) => {
   const [appointments, setAppointments] = useState([]);
   const [ads, setAds] = useState([]);
   const [schedules, setSchedules] = useState([]);
+  const [regularHours, setRegularHours] = useState(null);
   const [user, setUser] = useState(() => {
     try {
       const savedUser = sessionStorage.getItem('adminUser');
@@ -67,6 +68,15 @@ export const SalonProvider = ({ children }) => {
     }
   }, []);
 
+  const fetchRegularHours = useCallback(async () => {
+    try {
+      const data = await getPublicRegularHours();
+      setRegularHours(data);
+    } catch (error) {
+      console.error("Failed to fetch regular hours:", error);
+    }
+  }, []);
+
   const addAd = useCallback(async (adData) => {
     try {
       const newAd = await createAdvertisement(adData);
@@ -101,11 +111,11 @@ export const SalonProvider = ({ children }) => {
 
   return (
     <SalonContext.Provider value={{
-      services, employees, appointments, ads, schedules, user,
-      setServices, setEmployees, setAppointments, setAds, setSchedules,
+      services, employees, appointments, ads, schedules, regularHours, user,
+      setServices, setEmployees, setAppointments, setAds, setSchedules, setRegularHours,
       addService, updateService, deleteService,
       bookAppointment, updateAppointmentStatus, cancelAppointment,
-      addAd, updateAd, deleteAd, fetchAds, fetchSchedules, login, logout
+      addAd, updateAd, deleteAd, fetchAds, fetchSchedules, fetchRegularHours, login, logout
     }}>
       {children}
     </SalonContext.Provider>

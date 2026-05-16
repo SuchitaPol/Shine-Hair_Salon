@@ -1,11 +1,34 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldCheck, Star, Sparkles, Scissors, Award } from 'lucide-react';
+import { ShieldCheck, Star, Sparkles, Scissors, Award, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSalonStore } from '../../store';
 import '../../styles/pages/customer/About.css';
 
 export const About = () => {
   const { t } = useTranslation();
+  const { regularHours, fetchRegularHours } = useSalonStore();
+
+  React.useEffect(() => {
+    if (!regularHours) {
+      fetchRegularHours();
+    }
+  }, [regularHours, fetchRegularHours]);
+
+  const formatTime = (timeString) => {
+    if (!timeString) return '';
+    const [hours, minutes] = timeString.split(':');
+    let h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+  };
+
+  const getBranchShifts = (branchName) => {
+    if (!regularHours || !regularHours[branchName]) return [];
+    return regularHours[branchName];
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -177,14 +200,16 @@ export const About = () => {
                 </div>
                 
                 <div className="d-grid gap-2">
-                  <div className="d-flex justify-content-between border-bottom pb-2">
-                    <span className="small fw-bold text-muted">{t('about.morning')}</span>
-                    <span className="small fw-black">09:00 AM – 12:00 PM</span>
-                  </div>
-                  <div className="d-flex justify-content-between pt-1">
-                    <span className="small fw-bold text-muted">{t('about.evening')}</span>
-                    <span className="small fw-black">05:00 PM – 08:00 PM</span>
-                  </div>
+                  {getBranchShifts('Men').length > 0 ? getBranchShifts('Men').map((shift, idx) => (
+                    <div key={idx} className={`d-flex justify-content-between ${idx < getBranchShifts('Men').length - 1 ? 'border-bottom pb-2' : 'pt-1'}`}>
+                      <span className="small fw-bold text-muted">{shift.shiftName}</span>
+                      <span className="small fw-black">{formatTime(shift.startTime)} – {formatTime(shift.endTime)}</span>
+                    </div>
+                  )) : (
+                    <div className="text-center py-2">
+                      <span className="small text-muted">{t('admin.schedules.closed')}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -199,10 +224,16 @@ export const About = () => {
                 </div>
                 
                 <div className="d-grid gap-2">
-                  <div className="d-flex justify-content-between">
-                    <span className="small fw-bold text-muted">{t('about.afternoon')}</span>
-                    <span className="small fw-black">01:00 PM – 04:00 PM</span>
-                  </div>
+                  {getBranchShifts('Women').length > 0 ? getBranchShifts('Women').map((shift, idx) => (
+                    <div key={idx} className={`d-flex justify-content-between ${idx < getBranchShifts('Women').length - 1 ? 'border-bottom pb-2' : ''}`}>
+                      <span className="small fw-bold text-muted">{shift.shiftName}</span>
+                      <span className="small fw-black">{formatTime(shift.startTime)} – {formatTime(shift.endTime)}</span>
+                    </div>
+                  )) : (
+                    <div className="text-center py-2">
+                      <span className="small text-muted">{t('admin.schedules.closed')}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

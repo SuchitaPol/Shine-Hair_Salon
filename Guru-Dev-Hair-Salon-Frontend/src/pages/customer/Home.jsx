@@ -24,7 +24,20 @@ import '../../styles/pages/customer/Home.css';
 
 export const Home = () => {
   const { t } = useTranslation();
-  const { ads, services, fetchAds, schedules, fetchSchedules } = useSalonStore();
+  const { ads, services, fetchAds, regularHours, fetchRegularHours } = useSalonStore();
+  
+  const [currentAdIdx, setCurrentAdIdx] = React.useState(0);
+  const [galleryPhotos, setGalleryPhotos] = React.useState([]);
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    if (ads.length === 0) fetchAds();
+    if (!regularHours) fetchRegularHours();
+    getGalleryPhotosApi()
+      .then(setGalleryPhotos)
+      .catch(err => console.error("Gallery fetch failed:", err));
+  }, [ads.length, regularHours, fetchAds, fetchRegularHours]);
+
   const activeAds = React.useMemo(() => {
     return ads
       .filter(ad => ad.active && (!ad.expiryDate || new Date(ad.expiryDate) > new Date()))
@@ -34,22 +47,15 @@ export const Home = () => {
       });
   }, [ads]);
 
-  const [currentAdIdx, setCurrentAdIdx] = React.useState(0);
-  const [galleryPhotos, setGalleryPhotos] = React.useState([]);
-  const navigate = useNavigate();
-
-  const handleSelectStudio = (branchId) => {
-    navigate('/booking', { state: { selectedBranch: branchId } });
-  };
   // Carousel Logic
   React.useEffect(() => {
-    if (activeAds.length <= 2) return;
+    if (activeAds.length <= 1) return;
 
     const currentAd = activeAds[currentAdIdx];
-    let duration = 3000; // Default 3s for images
+    let duration = 3000; 
     
     if (currentAd?.type === 'YOUTUBE' || currentAd?.type === 'INSTAGRAM') {
-      duration = 60000; // Default 60s for videos/reels if we can't detect end
+      duration = 60000; 
     }
 
     const timer = setTimeout(() => {
@@ -59,12 +65,29 @@ export const Home = () => {
     return () => clearTimeout(timer);
   }, [activeAds, currentAdIdx]);
 
-  const [studios, setStudios] = React.useState([
+  const formatTime = (timeString) => {
+    if (!timeString) return '';
+    const [hours, minutes] = timeString.split(':');
+    let h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+  };
+
+  const getBranchScheduleTime = React.useCallback((branchName) => {
+    if (!regularHours || !regularHours[branchName] || regularHours[branchName].length === 0) return "Closed";
+
+    return regularHours[branchName]
+      .map(shift => `${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}`)
+      .join(', ');
+  }, [regularHours]);
+
+  const studios = React.useMemo(() => [
     {
       id: 'Men',
       name: t('home.menStudio'),
       desc: t('home.menDesc'),
-      time: "09:00 AM - 12:00 PM, 05:00 PM - 08:00 PM",
+      time: getBranchScheduleTime('Men'),
       location: t('home.menLoc'),
       img: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&q=80&w=800"
     },
@@ -72,55 +95,15 @@ export const Home = () => {
       id: 'Women',
       name: t('home.womenStudio'),
       desc: t('home.womenDesc'),
-      time: "01:00 PM - 04:00 PM",
+      time: getBranchScheduleTime('Women'),
       location: t('home.womenLoc'),
       img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&q=80&w=800"
     }
-  ]);
+  ], [t, getBranchScheduleTime]);
 
-  const getBranchScheduleTime = React.useCallback((branchName) => {
-    const branchSchedules = schedules.filter(s => s.branchName === branchName && !s.isClosed);
-    if (branchSchedules.length === 0) return "Closed";
-
-    // Just take the first day's shifts for summary display
-    const firstDayShifts = branchSchedules[0].shifts;
-    if (firstDayShifts.length === 0) return "Closed";
-
-    // Format to 12h AM/PM
-    const formatTime = (timeStr) => {
-      let [h, m] = timeStr.split(':');
-      h = parseInt(h);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12;
-      h = h ? h : 12; // the hour '0' should be '12'
-      return `${h.toString().padStart(2, '0')}:${m} ${ampm}`;
-    };
-
-    // Join all shifts with commas
-    return firstDayShifts
-      .map(shift => `${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}`)
-      .join(', ');
-  }, [schedules]);
-
-  React.useEffect(() => {
-    fetchAds();
-    fetchSchedules();
-    getGalleryPhotosApi()
-      .then(setGalleryPhotos)
-      .catch(err => console.error("Gallery fetch failed:", err));
-  }, [fetchAds, fetchSchedules]);
-
-  React.useEffect(() => {
-    if (schedules.length > 0) {
-      setStudios(prev => prev.map(studio => ({
-        ...studio,
-        name: studio.id === 'Men' ? t('home.menStudio') : t('home.womenStudio'),
-        desc: studio.id === 'Men' ? t('home.menDesc') : t('home.womenDesc'),
-        location: studio.id === 'Men' ? t('home.menLoc') : t('home.womenLoc'),
-        time: getBranchScheduleTime(studio.id)
-      })));
-    }
-  }, [schedules, getBranchScheduleTime, t]);
+  const handleSelectStudio = (branchId) => {
+    navigate('/booking', { state: { selectedBranch: branchId } });
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -295,7 +278,7 @@ export const Home = () => {
         </section>
       )}
 
-      {/* Our Studios Section - Repositioned and Updated */}
+      {/* Our Studios Section */}
       <section className="home-branches-section bg-white border-bottom shadow-sm">
         <div className="container-fluid px-md-5">
           <div className="text-center mb-4">
@@ -339,8 +322,6 @@ export const Home = () => {
           </div>
         </div>
       </section>
-
-
 
       {/* Featured Services */}
       <section className="home-featured-services">
@@ -408,62 +389,79 @@ export const Home = () => {
             <h2 className="h1 mb-0 font-weight-black">{t('home.galleryTitle')}</h2>
           </div>
 
-          <ResponsiveMasonry columnsCountBreakPoints={{ 350: 1, 750: 2, 900: 3, 1200: 4 }}>
-            <Masonry gutter="20px">
-              {/* Static Showcase Photos */}
-              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
-                <img src="/hair-style.png" alt="Hair Styling" className="w-100 h-auto d-block" />
+          <div className="row g-4 justify-content-center">
+            {/* Static Showcase Photos */}
+            <div className="col-lg-3 col-md-4 col-sm-6">
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm h-100">
+                <div className="home-gallery-image-container">
+                  <img src="/hair-style.png" alt="Hair Styling" className="w-100 h-100 d-block object-cover" />
+                </div>
                 <div className="home-gallery-overlay">
                   <h4 className="home-gallery-title">{t('home.galleryHaircuts')}</h4>
                   <span className="home-gallery-tag">{t('home.galleryBestStyle')}</span>
                 </div>
               </div>
-              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
-                <img src="/skincare.png" alt="Skincare" className="w-100 h-auto d-block" />
+            </div>
+            <div className="col-lg-3 col-md-4 col-sm-6">
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm h-100">
+                <div className="home-gallery-image-container">
+                  <img src="/skincare.png" alt="Skincare" className="w-100 h-100 d-block object-cover" />
+                </div>
                 <div className="home-gallery-overlay">
                   <h4 className="home-gallery-title">{t('home.gallerySkincare')}</h4>
                   <span className="home-gallery-tag">{t('home.galleryTopQuality')}</span>
                 </div>
               </div>
-              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
-                <img src="/hero.png" alt="Interior" className="w-100 h-auto d-block" />
+            </div>
+            <div className="col-lg-3 col-md-4 col-sm-6">
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm h-100">
+                <div className="home-gallery-image-container">
+                  <img src="/hero.png" alt="Interior" className="w-100 h-100 d-block object-cover" />
+                </div>
                 <div className="home-gallery-overlay">
                   <h4 className="home-gallery-title">{t('home.gallerySalon')}</h4>
                   <span className="home-gallery-tag">{t('home.galleryBestSpace')}</span>
                 </div>
               </div>
-              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm">
-                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" className="w-100 h-auto d-block" />
+            </div>
+            <div className="col-lg-3 col-md-4 col-sm-6">
+              <div className="home-gallery-item rounded-4 overflow-hidden shadow-sm h-100">
+                <div className="home-gallery-image-container">
+                  <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" alt="Grooming" className="w-100 h-100 d-block object-cover" />
+                </div>
                 <div className="home-gallery-overlay">
                   <h4 className="home-gallery-title">{t('home.galleryModernLook')}</h4>
                   <span className="home-gallery-tag">{t('home.galleryBeardStyle')}</span>
                 </div>
               </div>
+            </div>
 
-              {/* Dynamic Service Result Photos */}
-              {galleryPhotos.map((photo, idx) => (
+            {/* Dynamic Service Result Photos */}
+            {galleryPhotos.map((photo, idx) => (
+              <div key={`dynamic-${idx}`} className="col-lg-3 col-md-4 col-sm-6">
                 <motion.div 
-                  key={`dynamic-${idx}`}
                   initial={{ opacity: 0, scale: 0.9 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, delay: idx * 0.05 }}
                   viewport={{ once: true }}
-                  className="home-gallery-item dynamic-gallery-item rounded-4 overflow-hidden shadow-sm border"
+                  className="home-gallery-item dynamic-gallery-item rounded-4 overflow-hidden shadow-sm border h-100"
                 >
-                  <img 
-                    src={`${API_BASE_URL}${photo}`} 
-                    alt={`Service Result ${idx + 1}`} 
-                    className="w-100 h-auto d-block cursor-pointer transition-all"
-                    onClick={() => window.open(`${API_BASE_URL}${photo}`, '_blank')}
-                  />
+                  <div className="home-gallery-image-container">
+                    <img 
+                      src={`${API_BASE_URL}${photo}`} 
+                      alt={`Service Result ${idx + 1}`} 
+                      className="w-100 h-100 d-block cursor-pointer transition-all object-cover"
+                      onClick={() => window.open(`${API_BASE_URL}${photo}`, '_blank')}
+                    />
+                  </div>
                   <div className="home-gallery-overlay">
                     <h4 className="home-gallery-title small uppercase">{t('home.galleryResult') || 'Real Results'}</h4>
                     <span className="home-gallery-tag x-small">{t('home.galleryServiceSuccess') || 'Verified Service'}</span>
                   </div>
                 </motion.div>
-              ))}
-            </Masonry>
-          </ResponsiveMasonry>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

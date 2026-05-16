@@ -58,6 +58,18 @@ public class AppointmentService {
         }
     }
 
+    public boolean checkDiscountEligibility(String phoneNumber) {
+        // Rule 1: Must be one of the first 50 unique users to get the discount ever
+        long discountedUsersCount = appointmentRepository.countDistinctDiscountedUsers();
+        if (discountedUsersCount >= 50) {
+            return false;
+        }
+
+        // Rule 2: This specific user (phone number) must not have any prior appointments
+        List<Appointment> userAppointments = appointmentRepository.findByPhoneNumberOrderByAppointmentDateDescCreatedAtDesc(phoneNumber);
+        return userAppointments.isEmpty();
+    }
+
     @Transactional
     public AppointmentResponseDto createAppointment(AppointmentRequestDto requestDto) {
         if (requestDto.getServiceIds() == null || requestDto.getServiceIds().isEmpty()) {
@@ -116,7 +128,20 @@ public class AppointmentService {
         appointment.setAppointmentDate(requestDto.getAppointmentDate());
         appointment.setTimeSlot(requestDto.getTimeSlot());
         appointment.setStatus(AppointmentStatus.PENDING);
-        appointment.setTotalAmount(requestDto.getTotalAmount());
+        
+        // Calculate Total Amount from services
+        double subtotal = allServices.stream().mapToDouble(SalonService::getPrice).sum();
+        double finalTotal = subtotal;
+
+        // Check for first 50 users discount eligibility
+        if (checkDiscountEligibility(requestDto.getPhoneNumber())) {
+            finalTotal = subtotal * 0.8; // Apply 20% discount
+            appointment.setIsFirstUserDiscountApplied(true);
+        } else {
+            appointment.setIsFirstUserDiscountApplied(false);
+        }
+
+        appointment.setTotalAmount(finalTotal);
         appointment.setAmountPaid(requestDto.getAmountPaid());
 
         // Calculate expected end time
@@ -179,18 +204,18 @@ public class AppointmentService {
         int hour = Integer.parseInt(upperSlot.split(":")[0].trim());
 
         if ("Men".equalsIgnoreCase(branch)) {
-            // Men's: 9 AM - 12 PM (Morning) and 5 PM - 8 PM (Evening)
+            // Men's: 9 AM - 12 PM (Morning) and 4 PM - 8 PM (Evening)
             boolean validMorning = isAM && (hour >= 9 && hour < 12);
-            boolean validEvening = isPM && (hour >= 5 && hour < 8);
+            boolean validEvening = isPM && (hour >= 4 && hour < 8);
             
             if (!validMorning && !validEvening) {
-                throw new RuntimeException("Man Saloon bookings are only allowed between 9:00 AM - 12:00 PM and 5:00 PM - 8:00 PM");
+                throw new RuntimeException("Man Saloon bookings are only allowed between 9:00 AM - 12:00 PM and 4:00 PM - 8:00 PM");
             }
         } else if ("Women".equalsIgnoreCase(branch)) {
-            // Women's: 1 PM - 4 PM
-            boolean validAfternoon = isPM && (hour >= 1 && hour < 4);
+            // Women's: 1 PM - 3 PM
+            boolean validAfternoon = isPM && (hour >= 1 && hour < 3);
             if (!validAfternoon) {
-                throw new RuntimeException("Women Saloon bookings are only allowed between 1:00 PM - 4:00 PM");
+                throw new RuntimeException("Women Saloon bookings are only allowed between 1:00 PM - 3:00 PM");
             }
         }
     }
