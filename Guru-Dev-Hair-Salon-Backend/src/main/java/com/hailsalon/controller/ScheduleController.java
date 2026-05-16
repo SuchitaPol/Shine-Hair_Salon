@@ -30,6 +30,11 @@ public class ScheduleController {
         return ResponseEntity.ok(slots);
     }
 
+    @GetMapping("/public/regular")
+    public ResponseEntity<java.util.Map<String, List<ShiftDto>>> getPublicRegularHours() {
+        return ResponseEntity.ok(scheduleService.getPublicRegularHours());
+    }
+
     // ─── Weekly Schedule (Admin) ──────────────────────────────────────
 
     @GetMapping("/regular")

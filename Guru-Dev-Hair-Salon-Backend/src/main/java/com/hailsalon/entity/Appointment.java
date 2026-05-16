@@ -67,6 +67,9 @@ public class Appointment {
     @Column(name = "service_photo", length = 1000)
     private String servicePhoto;
 
+    @Column(name = "is_first_user_discount_applied")
+    private Boolean isFirstUserDiscountApplied = false;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "employee_id")
     private Employee employee;
@@ -209,6 +212,14 @@ public class Appointment {
 
     public void setServicePhoto(String servicePhoto) {
         this.servicePhoto = servicePhoto;
+    }
+
+    public Boolean getIsFirstUserDiscountApplied() {
+        return isFirstUserDiscountApplied;
+    }
+
+    public void setIsFirstUserDiscountApplied(Boolean firstUserDiscountApplied) {
+        isFirstUserDiscountApplied = firstUserDiscountApplied;
     }
 
     public Employee getEmployee() {

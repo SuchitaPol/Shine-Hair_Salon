@@ -3,6 +3,7 @@ package com.hailsalon.repository;
 import com.hailsalon.entity.Appointment;
 import com.hailsalon.entity.AppointmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,4 +17,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByPhoneNumberOrderByAppointmentDateDescCreatedAtDesc(String phoneNumber);
 
     List<Appointment> findByStatus(AppointmentStatus status);
+
+    @Query("SELECT COUNT(DISTINCT a.phoneNumber) FROM Appointment a WHERE a.isFirstUserDiscountApplied = true")
+    long countDistinctDiscountedUsers();
 }

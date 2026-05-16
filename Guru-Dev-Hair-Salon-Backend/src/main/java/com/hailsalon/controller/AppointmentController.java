@@ -23,11 +23,19 @@ public class AppointmentController {
     private AppointmentService appointmentService;
 
     @PostMapping
-    public ResponseEntity<AppointmentResponseDto> createAppointment(@Valid @RequestBody AppointmentRequestDto requestDto) {
+    public ResponseEntity<AppointmentResponseDto> createAppointment(@RequestBody AppointmentRequestDto requestDto) {
         return ResponseEntity.ok(appointmentService.createAppointment(requestDto));
     }
 
-    @PatchMapping("/{id}/payment-proof")
+    @GetMapping("/check-discount")
+    public ResponseEntity<java.util.Map<String, Boolean>> checkDiscountEligibility(@RequestParam String phone) {
+        boolean eligible = appointmentService.checkDiscountEligibility(phone);
+        java.util.Map<String, Boolean> response = new java.util.HashMap<>();
+        response.put("eligible", eligible);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/payment-proof")
     public ResponseEntity<AppointmentResponseDto> uploadPaymentProof(
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file) {

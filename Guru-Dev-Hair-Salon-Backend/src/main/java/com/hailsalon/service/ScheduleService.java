@@ -14,10 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -62,7 +59,7 @@ public class ScheduleService {
         // Seed weekly schedules if none exist
         if (weeklyScheduleRepository.count() == 0) {
             for (int day = 1; day <= 7; day++) {
-                // Men's requested timing: 9AM - 12PM, 5PM - 8PM
+                // Men's requested timing: 9AM - 12PM, 4PM - 8PM
                 WeeklySchedule menSchedule = new WeeklySchedule();
                 menSchedule.setBranchId(menBranch.getId());
                 menSchedule.setDayOfWeek(day);
@@ -70,16 +67,16 @@ public class ScheduleService {
                 menSchedule = weeklyScheduleRepository.save(menSchedule);
 
                 weeklyShiftRepository.save(new WeeklyShift("Morning", LocalTime.of(9, 0), LocalTime.of(12, 0)).withScheduleId(menSchedule.getId()));
-                weeklyShiftRepository.save(new WeeklyShift("Evening", LocalTime.of(17, 0), LocalTime.of(20, 0)).withScheduleId(menSchedule.getId()));
+                weeklyShiftRepository.save(new WeeklyShift("Evening", LocalTime.of(16, 0), LocalTime.of(20, 0)).withScheduleId(menSchedule.getId()));
 
-                // Women's requested timing: 1PM - 4PM
+                // Women's requested timing: 1PM - 3PM
                 WeeklySchedule womenSchedule = new WeeklySchedule();
                 womenSchedule.setBranchId(womenBranch.getId());
                 womenSchedule.setDayOfWeek(day);
                 womenSchedule.setIsClosed(false);
                 womenSchedule = weeklyScheduleRepository.save(womenSchedule);
 
-                weeklyShiftRepository.save(new WeeklyShift("Afternoon", LocalTime.of(13, 0), LocalTime.of(16, 0)).withScheduleId(womenSchedule.getId()));
+                weeklyShiftRepository.save(new WeeklyShift("Afternoon", LocalTime.of(13, 0), LocalTime.of(15, 0)).withScheduleId(womenSchedule.getId()));
             }
         }
     }
@@ -349,5 +346,23 @@ public class ScheduleService {
         }
 
         return dto;
+    }
+
+    public Map<String, List<ShiftDto>> getPublicRegularHours() {
+        Map<String, List<ShiftDto>> result = new HashMap<>();
+        List<Branch> branches = branchRepository.findAll();
+        for (Branch branch : branches) {
+            // Get shifts for Monday (day 1) as representative of regular hours
+            Optional<WeeklySchedule> mondaySchedule = weeklyScheduleRepository.findByBranchIdAndDayOfWeek(branch.getId(), 1);
+            if (mondaySchedule.isPresent()) {
+                List<WeeklyShift> shifts = weeklyShiftRepository.findByWeeklyScheduleId(mondaySchedule.get().getId());
+                result.put(branch.getName(), shifts.stream()
+                        .map(s -> new ShiftDto(s.getId(), s.getShiftName(), s.getStartTime(), s.getEndTime()))
+                        .collect(Collectors.toList()));
+            } else {
+                result.put(branch.getName(), new ArrayList<>());
+            }
+        }
+        return result;
     }
 }

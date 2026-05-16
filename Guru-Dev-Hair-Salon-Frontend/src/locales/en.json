@@ -17,6 +17,7 @@
     "women": "Women",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "edit": "Edit",
     "anyAvailableMaster": "Any Available Master",
     "technicallyAssigned": "Technically assigned",
     "noSpecialists": "No specialists available",
@@ -90,8 +91,8 @@
     "womenStudio": "WOMEN'S STUDIO",
     "menDesc": "HAIRCUTS • SKINCARE",
     "womenDesc": "HAIR STYLING • COLORING",
-    "menLoc": "DOWNTOWN ELITE DISTRICT",
-    "womenLoc": "ROYAL PLAZA LUXURY WING",
+    "menLoc": "Ambedkar Chouk, Kinwat",
+    "womenLoc": "VIP Road, Kinwat",
     "bookMen": "BOOK MEN'S NOW",
     "bookWomen": "BOOK WOMEN'S NOW",
     "servicesTag": "SERVICES",
@@ -203,10 +204,10 @@
     "eveningSession": "Evening Session",
     "afternoonSession": "Afternoon Session",
     "sendMessage": "SEND US A MESSAGE",
-    "addressMen": "78 High Street, Downtown District",
-    "addressWomen": "ROYAL PLAZA LUXURY WING",
-    "downtownSalon": "DOWNTOWN SALON",
-    "royalPlazaSalon": "ROYAL PLAZA SALON",
+    "addressMen": "Aambedkar chouk, (SHRI Ram chouk), dr chinnawar complex kinwat",
+    "addressWomen": "Swami Vivekanand colony V I P road kinwat, Aruna Beauty parlour",
+    "downtownSalon": "MEN'S SALON",
+    "royalPlazaSalon": "WOMEN'S SALON",
     "formLead": "Fill out the form below and we will get back to you soon.",
     "yourName": "YOUR NAME",
     "emailAddress": "EMAIL ADDRESS",
@@ -301,7 +302,9 @@
       "afternoon": "Afternoon Sessions",
       "evening": "Evening Sessions",
       "scanning": "Scanning Availability...",
-      "booked": "Booked"
+      "booked": "Booked",
+      "shopClosed": "Shop is closed today",
+      "noSlotsAvailable": "No slots available for the selected date"
     },
     "step4": {
       "title": "CLIENT INFORMATION",
@@ -328,7 +331,11 @@
       "scanDeposit": "SCAN TO DEPOSIT",
       "secureGateway": "SECURE UPI GATEWAY • INSTANT VERIFICATION",
       "confirmPay": "CONFIRM & PAY",
-      "processing": "PROCESSING..."
+      "processing": "PROCESSING...",
+      "discountCongrats": "🎉 Congratulations, you get a flat 20% discount!",
+      "discountExclusive": "First 50 users get this discount only!",
+      "discountLabel": "Discount Applied (20%)",
+      "discountedTotal": "DISCOUNTED TOTAL"
     },
     "step6": {
       "title": "UPLOAD PAYMENT PROOF",
@@ -342,7 +349,8 @@
     "errorValidation": "Please correct the errors in your information.",
     "errorGeneral": "An unexpected error occurred. Please try again.",
     "errorBooking": "Booking failed. Please try again or select a different date.",
-    "errorUpload": "Failed to upload payment proof. Please try again."
+    "errorUpload": "Failed to upload payment proof. Please try again.",
+    "errorNoId": "Booking session not found. Please restart the booking process."
   },
   "admin": {
     "login": {
@@ -529,6 +537,7 @@
       "addException": "Add Exception",
       "dynamicActive": "Dynamic Scheduling Active:",
       "dynamicDesc": "Use this page to add specific date exceptions (like closing early or taking a day off). The regular salon hours are managed by the system, and these overrides will take priority on the selected dates.",
+      "standardHours": "Standard Hours",
       "currentOverrides": "Current Overrides",
       "overridesSubtitle": "List of all active and upcoming schedule modifications.",
       "date": "Date",
@@ -538,6 +547,10 @@
       "actions": "Actions",
       "closed": "Closed",
       "custom": "Custom",
+      "morning": "Morning",
+      "evening": "Evening",
+      "afternoon": "Afternoon",
+      "noShifts": "No shifts defined for this branch",
       "noExceptions": "No exceptions found",
       "regularApply": "The regular schedule will apply to all dates.",
       "addModalTitle": "Add Schedule Exception",
@@ -550,6 +563,7 @@
       "editRoutineTitle": "Edit Routine - {{branch}}'s Salon",
       "routineDesc": "These shifts will apply to every day of the week by default.",
       "shiftName": "Shift Name",
+      "shift": "Shift",
       "addNewShift": "Add New Shift",
       "saveRoutine": "Save Routine",
       "toast": {
@@ -649,7 +663,7 @@
     "menStudio": "Men's Studio",
     "womenStudio": "Women's Studio",
     "getInTouch": "Get in Touch",
-    "address": "123 Style Boulevard, Suite 456\nLuxury District, City 560001",
+    "address": "Aambedkar chouk, dr chinnawar complex kinwat",
     "allRightsReserved": "All rights reserved.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",

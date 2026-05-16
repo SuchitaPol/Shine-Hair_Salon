@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router';
-import { Scissors, Menu, X, Calendar as CalendarIcon, Instagram, Facebook, Twitter, MapPin, Phone, Mail } from 'lucide-react';
+import { Scissors, Menu, X, Calendar as CalendarIcon, Instagram, MapPin, Phone } from 'lucide-react';
 import '../../styles/layouts/CustomerLayout.css';
 import { useSalonStore } from '../../store';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ export const CustomerLayout = () => {
   const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const location = useLocation();
-  const { schedules, fetchSchedules } = useSalonStore();
+  const { schedules, fetchSchedules, regularHours, fetchRegularHours } = useSalonStore();
 
   const links = [
     { name: t('common.home'), path: '/' },
@@ -24,38 +24,25 @@ export const CustomerLayout = () => {
     if (schedules.length === 0) {
       fetchSchedules();
     }
-  }, [schedules.length, fetchSchedules]);
+    if (!regularHours) {
+      fetchRegularHours();
+    }
+  }, [schedules.length, regularHours, fetchSchedules, fetchRegularHours]);
 
-  const getGlobalWorkingHours = React.useCallback(() => {
-    if (schedules.length === 0) return { week: "09:00 - 20:00", weekend: "09:00 - 20:00" };
+  const formatTime = (timeString) => {
+    if (!timeString) return '';
+    // Format: HH:mm:ss
+    const [hours, minutes] = timeString.split(':');
+    let h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+  };
 
-    const getRange = (days) => {
-      const activeSchedules = schedules.filter(s => days.includes(s.dayOfWeek) && !s.isClosed);
-      if (activeSchedules.length === 0) return "Closed";
-
-      let minStart = "23:59:59";
-      let maxEnd = "00:00:00";
-
-      activeSchedules.forEach(s => {
-        s.shifts?.forEach(shift => {
-          if (shift.startTime < minStart) minStart = shift.startTime;
-          if (shift.endTime > maxEnd) maxEnd = shift.endTime;
-        });
-      });
-
-      if (minStart === "23:59:59") return "Closed";
-
-      const format = (t) => t.split(':').slice(0, 2).join(':');
-      return `${format(minStart)} - ${format(maxEnd)}`;
-    };
-
-    return {
-      week: getRange([1, 2, 3, 4, 5]),
-      weekend: getRange([6, 7])
-    };
-  }, [schedules]);
-
-  const hours = getGlobalWorkingHours();
+  const getBranchHours = (branchName) => {
+    if (!regularHours || !regularHours[branchName]) return [];
+    return regularHours[branchName];
+  };
 
   return (
     <div className="customer-layout-wrapper">
@@ -152,9 +139,8 @@ export const CustomerLayout = () => {
                   {t('footer.aboutText')}
                 </p>
                 <div className="footer-social-group">
-                  <a href="#" className="footer-social-link"><Instagram size={18} /></a>
-                  <a href="#" className="footer-social-link"><Facebook size={18} /></a>
-                  <a href="#" className="footer-social-link"><Twitter size={18} /></a>
+                  <a href="https://www.instagram.com/haladkarssalonspa?utm_source=qr&igsh=cmZ6Y2J0NGFwM3Bx" target="_blank" rel="noopener noreferrer" className="footer-social-link" title={t('home.menStudio')}><Instagram size={18} /></a>
+                  <a href="https://www.instagram.com/aruna_beauty_parlour_?utm_source=qr&igsh=Nmp6a3MwM25vbXlk" target="_blank" rel="noopener noreferrer" className="footer-social-link" title={t('home.womenStudio')}><Instagram size={18} /></a>
                 </div>
               </div>
             </div>
@@ -175,12 +161,23 @@ export const CustomerLayout = () => {
               <div className="footer-hours-grid">
                 <div className="hour-item">
                   <span className="hour-label">{t('footer.menStudio')}</span>
-                  <span className="hour-value">09:00 AM - 12:00 PM</span>
-                  <span className="hour-value">05:00 PM - 08:00 PM</span>
+                  {getBranchHours('Men').length > 0 ? getBranchHours('Men').map((shift, idx) => (
+                    <span key={idx} className="hour-value">
+                      {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                    </span>
+                  )) : (
+                    <span className="hour-value text-muted small">{t('admin.schedules.closed')}</span>
+                  )}
                 </div>
                 <div className="hour-item">
                   <span className="hour-label">{t('footer.womenStudio')}</span>
-                  <span className="hour-value">01:00 PM - 04:00 PM</span>
+                  {getBranchHours('Women').length > 0 ? getBranchHours('Women').map((shift, idx) => (
+                    <span key={idx} className="hour-value">
+                      {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                    </span>
+                  )) : (
+                    <span className="hour-value text-muted small">{t('admin.schedules.closed')}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -188,22 +185,23 @@ export const CustomerLayout = () => {
             <div className="col-lg-3 col-md-4">
               <h3 className="footer-heading">{t('footer.getInTouch')}</h3>
               <ul className="footer-contact-info">
-                <li>
+                <li className="align-items-start mb-3">
                   <MapPin size={18} className="customer-accent-text mt-1" />
-                  <span>{t('footer.address').split('\n').map((line, i) => (
-                    <React.Fragment key={i}>
-                      {line}
-                      {i === 0 && <br />}
-                    </React.Fragment>
-                  ))}</span>
+                  <div>
+                    <div className="small fw-bold text-white mb-1">{t('home.menStudio')}</div>
+                    <div className="small text-white-50">{t('contact.addressMen')}</div>
+                  </div>
+                </li>
+                <li className="align-items-start mb-3">
+                  <MapPin size={18} className="customer-accent-text mt-1" />
+                  <div>
+                    <div className="small fw-bold text-white mb-1">{t('home.womenStudio')}</div>
+                    <div className="small text-white-50">{t('contact.addressWomen')}</div>
+                  </div>
                 </li>
                 <li>
                   <Phone size={18} className="customer-accent-text" />
-                  <span>+91 98765 43210</span>
-                </li>
-                <li>
-                  <Mail size={18} className="customer-accent-text" />
-                  <span>concierge@gurudevsalon.com</span>
+                  <span className="small text-white-50">+91 98220 24094</span>
                 </li>
               </ul>
             </div>

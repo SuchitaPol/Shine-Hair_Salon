@@ -194,6 +194,87 @@ export const AdminSchedules = () => {
         </div>
       </div>
 
+      {/* Regular Routine Section */}
+      <div className="row g-4 mb-5">
+        <div className="col-lg-6">
+          <div className="admin-schedules-card">
+            <div className="d-flex justify-content-between align-items-start mb-4">
+              <div className="d-flex align-items-center gap-3">
+                <div className="admin-schedules-branch-letter men">M</div>
+                <div>
+                  <h3 className="h6 fw-black text-dark mb-1 uppercase letter-spacing-1">{t('admin.services.mensSalon')}</h3>
+                  <p className="x-small text-muted mb-0 uppercase fw-bold">{t('admin.schedules.standardHours')}</p>
+                </div>
+              </div>
+              <button onClick={() => handleOpenRoutineModal('Men')} className="btn admin-schedules-btn-edit">
+                <Edit3 size={14} className="me-1" /> {t('common.edit')}
+              </button>
+            </div>
+            
+            <div className="d-grid gap-2">
+              {menShifts.length > 0 ? menShifts.map((shift, idx) => (
+                <div key={idx} className="admin-schedules-shift-item d-flex align-items-center justify-content-between">
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="admin-schedules-shift-icon">
+                      <Clock size={18} />
+                    </div>
+                    <div>
+                      <div className="small fw-bold text-dark">{t(`admin.schedules.${shift.shiftName.toLowerCase()}`, shift.shiftName)}</div>
+                    </div>
+                  </div>
+                  <div className="admin-schedules-time-badge">
+                    {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                  </div>
+                </div>
+              )) : (
+                <div className="text-center py-4 bg-light rounded-3 border">
+                  <span className="small text-muted">{t('admin.schedules.noShifts')}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-6">
+          <div className="admin-schedules-card women-card">
+            <div className="d-flex justify-content-between align-items-start mb-4">
+              <div className="d-flex align-items-center gap-3">
+                <div className="admin-schedules-branch-letter women">W</div>
+                <div>
+                  <h3 className="h6 fw-black text-dark mb-1 uppercase letter-spacing-1">{t('admin.services.womensSalon')}</h3>
+                  <p className="x-small text-muted mb-0 uppercase fw-bold">{t('admin.schedules.standardHours')}</p>
+                </div>
+              </div>
+              <button onClick={() => handleOpenRoutineModal('Women')} className="btn admin-schedules-btn-edit">
+                <Edit3 size={14} className="me-1" /> {t('common.edit')}
+              </button>
+            </div>
+            
+            <div className="d-grid gap-2">
+              {womenShifts.length > 0 ? womenShifts.map((shift, idx) => (
+                <div key={idx} className="admin-schedules-shift-item d-flex align-items-center justify-content-between">
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="admin-schedules-shift-icon">
+                      <Clock size={18} />
+                    </div>
+                    <div>
+                      <div className="small fw-bold text-dark">{t(`admin.schedules.${shift.shiftName.toLowerCase()}`, shift.shiftName)}</div>
+                    </div>
+                  </div>
+                  <div className="admin-schedules-time-badge">
+                    {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                  </div>
+                </div>
+              )) : (
+                <div className="text-center py-4 bg-light rounded-3 border">
+                  <span className="small text-muted">{t('admin.schedules.noShifts')}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Date Exceptions Section */}
       <div className="admin-schedules-exceptions-card">
         <div className="admin-schedules-exceptions-header">
@@ -346,7 +427,11 @@ export const AdminSchedules = () => {
         <div className="admin-schedules-modal-overlay">
           <div className="admin-schedules-modal-card">
             <div className="admin-schedules-modal-header">
-              <h5 className="modal-title fw-bold">{t('admin.schedules.editRoutineTitle', { branch: editingBranch })}</h5>
+              <h5 className="modal-title fw-bold">
+                {t('admin.schedules.editRoutineTitle', { 
+                  branch: editingBranch === 'Men' ? t('admin.services.mensSalon') : t('admin.services.womensSalon') 
+                })}
+              </h5>
               <button type="button" className="btn-close" onClick={() => setShowRoutineModal(false)}></button>
             </div>
             <form onSubmit={handleUpdateRoutine}>
@@ -355,61 +440,69 @@ export const AdminSchedules = () => {
                   {t('admin.schedules.routineDesc')}
                 </p>
 
-                <div className="d-grid gap-3 mb-4">
+                <div className="admin-schedules-routine-list mb-4">
                   {routineShifts.map((shift, idx) => (
-                    <div key={idx} className="admin-schedules-routine-item">
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <input 
-                          type="text"
-                          className="admin-schedules-shift-name-input"
-                          value={shift.shiftName || `Shift ${idx + 1}`}
-                          onChange={(e) => {
-                            const newShifts = [...routineShifts];
-                            newShifts[idx].shiftName = e.target.value;
-                            setRoutineShifts(newShifts);
-                          }}
-                          placeholder={t('admin.schedules.shiftName')}
-                        />
-                        <button 
-                          type="button" 
-                          onClick={() => {
-                            const newShifts = [...routineShifts];
-                            newShifts.splice(idx, 1);
-                            setRoutineShifts(newShifts);
-                          }}
-                          className="btn btn-sm text-danger p-0"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                      <div className="row g-2">
-                        <div className="col-6">
-                          <label className="admin-schedules-form-label-small">{t('admin.schedules.startTime')}</label>
-                          <input 
-                            type="time" 
-                            className="form-control form-control-sm"
-                            value={shift.startTime}
-                            onChange={(e) => {
-                              const newShifts = [...routineShifts];
-                              newShifts[idx].startTime = e.target.value;
-                              setRoutineShifts(newShifts);
-                            }}
-                            required
-                          />
+                    <div key={idx} className="admin-schedules-routine-item-compact">
+                      <div className="row g-3 align-items-center">
+                        <div className="col-md-5">
+                          <div className="admin-schedules-input-wrapper">
+                            <label className="admin-schedules-label-mini">{t('admin.schedules.shiftName')}</label>
+                            <input 
+                              type="text"
+                              className="admin-schedules-shift-name-input-compact"
+                              value={shift.shiftName || `${t('admin.schedules.shift')} ${idx + 1}`}
+                              onChange={(e) => {
+                                const newShifts = [...routineShifts];
+                                newShifts[idx].shiftName = e.target.value;
+                                setRoutineShifts(newShifts);
+                              }}
+                            />
+                          </div>
                         </div>
-                        <div className="col-6">
-                          <label className="admin-schedules-form-label-small">{t('admin.schedules.endTime')}</label>
-                          <input 
-                            type="time" 
-                            className="form-control form-control-sm"
-                            value={shift.endTime}
-                            onChange={(e) => {
+                        <div className="col-md-3 col-5">
+                          <div className="admin-schedules-input-wrapper">
+                            <label className="admin-schedules-label-mini">{t('admin.schedules.startTime')}</label>
+                            <input 
+                              type="time" 
+                              className="form-control form-control-sm border-0 bg-transparent p-0 fw-bold"
+                              value={shift.startTime}
+                              onChange={(e) => {
+                                const newShifts = [...routineShifts];
+                                newShifts[idx].startTime = e.target.value;
+                                setRoutineShifts(newShifts);
+                              }}
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-3 col-5">
+                          <div className="admin-schedules-input-wrapper">
+                            <label className="admin-schedules-label-mini">{t('admin.schedules.endTime')}</label>
+                            <input 
+                              type="time" 
+                              className="form-control form-control-sm border-0 bg-transparent p-0 fw-bold"
+                              value={shift.endTime}
+                              onChange={(e) => {
+                                const newShifts = [...routineShifts];
+                                newShifts[idx].endTime = e.target.value;
+                                setRoutineShifts(newShifts);
+                              }}
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-1 col-2 text-end">
+                          <button 
+                            type="button" 
+                            onClick={() => {
                               const newShifts = [...routineShifts];
-                              newShifts[idx].endTime = e.target.value;
+                              newShifts.splice(idx, 1);
                               setRoutineShifts(newShifts);
                             }}
-                            required
-                          />
+                            className="btn btn-link text-danger p-0 mt-2"
+                          >
+                            <Trash2 size={18} />
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -418,7 +511,7 @@ export const AdminSchedules = () => {
 
                 <button 
                   type="button"
-                  onClick={() => setRoutineShifts([...routineShifts, { startTime: '09:00', endTime: '17:00' }])}
+                  onClick={() => setRoutineShifts([...routineShifts, { startTime: '09:00', endTime: '20:00' }])}
                   className="btn admin-schedules-btn-add-shift"
                 >
                   <PlusCircle size={18} className="me-2" /> {t('admin.schedules.addNewShift')}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Phone, Mail, Send, Instagram, Facebook, MessageSquare, Clock } from 'lucide-react';
+import { MapPin, Phone, Send, Instagram, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import Swal from 'sweetalert2';
@@ -8,44 +8,32 @@ import { useSalonStore } from '../../store';
 
 export const Contact = () => {
   const { t } = useTranslation();
-  const { schedules, fetchSchedules } = useSalonStore();
+  const { schedules, fetchSchedules, regularHours, fetchRegularHours } = useSalonStore();
 
   React.useEffect(() => {
     if (schedules.length === 0) {
       fetchSchedules();
     }
-  }, [schedules.length, fetchSchedules]);
+    if (!regularHours) {
+      fetchRegularHours();
+    }
+  }, [schedules.length, regularHours, fetchSchedules, fetchRegularHours]);
 
-  const getContactWorkingHours = React.useCallback(() => {
-    if (schedules.length === 0) return { week: "09:00 - 20:00", weekend: "10:00 - 18:00" };
+  const formatTime = (timeString) => {
+    if (!timeString) return '';
+    const [hours, minutes] = timeString.split(':');
+    let h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+  };
 
-    const getRange = (days) => {
-      const activeSchedules = schedules.filter(s => days.includes(s.dayOfWeek) && !s.isClosed);
-      if (activeSchedules.length === 0) return "Closed";
+  const getBranchShifts = (branchName) => {
+    if (!regularHours || !regularHours[branchName]) return [];
+    return regularHours[branchName];
+  };
 
-      let minStart = "23:59:59";
-      let maxEnd = "00:00:00";
-
-      activeSchedules.forEach(s => {
-        s.shifts.forEach(shift => {
-          if (shift.startTime < minStart) minStart = shift.startTime;
-          if (shift.endTime > maxEnd) maxEnd = shift.endTime;
-        });
-      });
-
-      if (minStart === "23:59:59") return "Closed";
-
-      const format = (t) => t.split(':').slice(0, 2).join(':');
-      return `${format(minStart)} - ${format(maxEnd)}`;
-    };
-
-    return {
-      week: getRange([1, 2, 3, 4, 5]),
-      weekend: getRange([6, 7])
-    };
-  }, [schedules]);
-
-  const hours = getContactWorkingHours();
+  const hours = { week: "09:00 - 20:00", weekend: "10:00 - 18:00" };
 
   return (
     <div className="contact-page-wrapper">
@@ -111,17 +99,7 @@ export const Contact = () => {
                   </div>
                   <div>
                     <h4 className="contact-info-label-small">{t('contact.phone')}</h4>
-                    <p className="mb-0 text-dark fw-bold">+91 98765 00001</p>
-                  </div>
-                </div>
-
-                <div className="d-flex align-items-start gap-3">
-                  <div className="contact-icon-box-small">
-                    <Mail size={20} />
-                  </div>
-                  <div>
-                    <h4 className="contact-info-label-small">{t('contact.email')}</h4>
-                    <p className="mb-0 text-dark fw-bold">hello@gurudevsalon.com</p>
+                    <p className="mb-0 text-dark fw-bold">+91 98220 24094</p>
                   </div>
                 </div>
               </div>
@@ -129,9 +107,8 @@ export const Contact = () => {
               <div className="mt-5 pt-4 border-top">
                 <h4 className="contact-info-label-small mb-3">{t('contact.followUs')}</h4>
                 <div className="d-flex gap-2">
-                  <a href="#" className="contact-social-btn"><Instagram size={18} /></a>
-                  <a href="#" className="contact-social-btn"><Facebook size={18} /></a>
-                  <a href="#" className="contact-social-btn"><MessageSquare size={18} /></a>
+                  <a href="https://www.instagram.com/haladkarssalonspa?utm_source=qr&igsh=cmZ6Y2J0NGFwM3Bx" target="_blank" rel="noopener noreferrer" className="contact-social-btn" title={t('home.menStudio')}><Instagram size={18} /></a>
+                  <a href="https://www.instagram.com/aruna_beauty_parlour_?utm_source=qr&igsh=Nmp6a3MwM25vbXlk" target="_blank" rel="noopener noreferrer" className="contact-social-btn" title={t('home.womenStudio')}><Instagram size={18} /></a>
                 </div>
               </div>
 
@@ -139,21 +116,25 @@ export const Contact = () => {
                 <h4 className="contact-info-label-small mb-3">{t('contact.workingHours')}</h4>
                 <div className="working-hours-item mb-4">
                   <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">{t('home.menStudio')}</div>
-                  <div className="small fw-bold text-muted d-flex justify-content-between mb-1">
-                    <span>{t('contact.morningSession')}</span>
-                    <span className="text-dark">09:00 AM - 12:00 PM</span>
-                  </div>
-                  <div className="small fw-bold text-muted d-flex justify-content-between">
-                    <span>{t('contact.eveningSession')}</span>
-                    <span className="text-dark">05:00 PM - 08:00 PM</span>
-                  </div>
+                  {getBranchShifts('Men').length > 0 ? getBranchShifts('Men').map((shift, idx) => (
+                    <div key={idx} className="small fw-bold text-muted d-flex justify-content-between mb-1">
+                      <span>{shift.shiftName}</span>
+                      <span className="text-dark">{formatTime(shift.startTime)} - {formatTime(shift.endTime)}</span>
+                    </div>
+                  )) : (
+                    <div className="small text-muted">{t('admin.schedules.closed')}</div>
+                  )}
                 </div>
                 <div className="working-hours-item">
                   <div className="fw-black text-dark mb-2 uppercase letter-spacing-1">{t('home.womenStudio')}</div>
-                  <div className="small fw-bold text-muted d-flex justify-content-between">
-                    <span>{t('contact.afternoonSession')}</span>
-                    <span className="text-dark">01:00 PM - 04:00 PM</span>
-                  </div>
+                  {getBranchShifts('Women').length > 0 ? getBranchShifts('Women').map((shift, idx) => (
+                    <div key={idx} className="small fw-bold text-muted d-flex justify-content-between mb-1">
+                      <span>{shift.shiftName}</span>
+                      <span className="text-dark">{formatTime(shift.startTime)} - {formatTime(shift.endTime)}</span>
+                    </div>
+                  )) : (
+                    <div className="small text-muted">{t('admin.schedules.closed')}</div>
+                  )}
                 </div>
               </div>
             </div>

@@ -5,10 +5,15 @@ export const createAppointment = async (apptData) => {
   return response.data;
 };
 
+export const checkDiscountEligibilityApi = async (phone) => {
+  const response = await apiClient.get(`/appointments/check-discount?phone=${phone}`);
+  return response.data;
+};
+
 export const uploadPaymentProofApi = async (id, file) => {
   const formData = new FormData();
   formData.append('file', file);
-  const response = await apiClient.patch(`/appointments/${id}/payment-proof`, formData, {
+  const response = await apiClient.post(`/appointments/${id}/payment-proof`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }

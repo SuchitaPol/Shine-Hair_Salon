@@ -208,6 +208,54 @@
   padding: 20px;
 }
 
+.admin-schedules-routine-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.admin-schedules-routine-item-compact {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.admin-schedules-routine-item-compact:hover {
+  border-color: #cbd5e1;
+  background-color: #f1f5f9;
+}
+
+.admin-schedules-input-wrapper {
+  background-color: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.admin-schedules-label-mini {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 2px;
+  letter-spacing: 0.5px;
+}
+
+.admin-schedules-shift-name-input-compact {
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1e293b;
+  padding: 0;
+  outline: none;
+}
+
 .admin-schedules-btn-add-shift {
   width: 100%;
   border: 2px dashed #cbd5e1;

@@ -6,6 +6,11 @@ export const getAvailableSlots = async (branch, date) => {
   return response.data;
 };
 
+export const getPublicRegularHours = async () => {
+  const response = await apiClient.get('/schedules/public/regular');
+  return response.data;
+};
+
 // ─── Weekly Schedule (Admin) ──────────────────────────────────────
 
 export const getAllRegularSchedules = async () => {
